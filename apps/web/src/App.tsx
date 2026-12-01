@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { APP_NAME } from "@tapforge/shared";
 import { BottomNav, type Tab } from "./components/BottomNav";
 import { SummaryModal } from "./components/SummaryModal";
@@ -15,6 +15,7 @@ export function App() {
   const [tapping, setTapping] = useState(false);
   const [punch, setPunch] = useState(false);
   const [lastEarned, setLastEarned] = useState<string | null>(null);
+  const comboTierRef = useRef(0);
   const [summary, setSummary] = useState<{
     offline: string;
     autoclick: string;
@@ -46,15 +47,26 @@ export function App() {
     return () => clearInterval(id);
   }, [token, loading, runSync]);
 
+  useEffect(() => {
+    if (me) comboTierRef.current = me.combo.tier;
+  }, [me]);
+
   const onTap = async () => {
     if (!token || !me || tapping) return;
     setTapping(true);
     setPunch(true);
+    window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("light");
     try {
       const res = await postClick(token, 1);
       setLastEarned(res.earned);
+      if (res.combo.tier > comboTierRef.current) {
+        window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("medium");
+      }
+      comboTierRef.current = res.combo.tier;
       setMe((prev) =>
-        prev ? { ...prev, profile: res.profile } : prev,
+        prev
+          ? { ...prev, profile: res.profile, combo: res.combo }
+          : prev,
       );
       setTimeout(() => setLastEarned(null), 600);
       setTimeout(() => setPunch(false), 100);
@@ -107,6 +119,8 @@ export function App() {
             tapping={tapping}
             punch={punch}
             lastEarned={lastEarned}
+            comboMult={me.combo.mult}
+            comboTier={me.combo.tier}
           />
         )}
         {tab === "mine" && (

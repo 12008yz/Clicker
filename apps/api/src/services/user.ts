@@ -1,6 +1,6 @@
 import type { TelegramWebAppUser } from "../auth/telegram-init-data.js";
 import { prisma } from "../lib/prisma.js";
-import type { MeResponse } from "@tapforge/shared";
+import { comboStateFromStreak, type MeResponse } from "@tapforge/shared";
 import { getActiveBoosts } from "./boost.js";
 
 function toMeResponse(
@@ -17,6 +17,7 @@ function toMeResponse(
       energyMax: number;
       lastActiveAt: Date | null;
       lastSyncAt: Date | null;
+      comboStreak: number;
     };
   },
   boosts: MeResponse["boosts"],
@@ -38,6 +39,7 @@ function toMeResponse(
       lastSyncAt: user.profile.lastSyncAt?.toISOString() ?? null,
     },
     boosts,
+    combo: comboStateFromStreak(user.profile.comboStreak),
   };
 }
 

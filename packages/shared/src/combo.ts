@@ -1,0 +1,162 @@
+/** Пауза между успешными /game/click — сброс и старт новой серии. */
+export const COMBO_GAP_RESET_MS = 2_500;
+
+/** Быстрее этого — не наращиваем streak (пачки допустимы, сверхчастые — нет). */
+export const COMBO_MIN_REQUEST_GAP_MS = 334;
+
+/** Верх коридора = сброс: дольше дырки combo обнуляется, а не «висит». */
+export const COMBO_MAX_REQUEST_GAP_MS = COMBO_GAP_RESET_MS;
+
+export const COMBO_MAX_MULT = 1.3;
+
+/** Сколько одинаково «ровных» интервалов подряд до anomaly hit. */
+export const COMBO_MACHINE_MIN_SAMPLES = 6;
+
+/** CV = stdev/mean; ниже порога — слишком ровная сетка. */
+export const COMBO_MACHINE_MAX_CV = 0.08;
+
+/** Порог anomaly hits на пользователя → fraud_suspect (на API). */
+export const COMBO_FRAUD_HIT_THRESHOLD = 8;
+
+export const COMBO_TIERS = [
+  { tier: 0, minStreak: 0, mult: 1.0 },
+  { tier: 1, minStreak: 5, mult: 1.05 },
+  { tier: 2, minStreak: 12, mult: 1.1 },
+  { tier: 3, minStreak: 20, mult: 1.2 },
+  { tier: 4, minStreak: 30, mult: 1.3 },
+] as const;
+
+export type ComboTier = (typeof COMBO_TIERS)[number]["tier"];
+
+export function comboMultForStreak(streak: number): number {
+  let mult = 1.0;
+  for (const row of COMBO_TIERS) {
+    if (streak >= row.minStreak) mult = row.mult;
+  }
+  return Math.min(COMBO_MAX_MULT, mult);
+}
+
+export function comboStateFromStreak(streak: number): {
+  streak: number;
+  tier: ComboTier;
+  mult: number;
+} {
+  return {
+    streak,
+    tier: comboTierForStreak(streak),
+    mult: comboMultForStreak(streak),
+  };
+}
+
+export function comboTierForStreak(streak: number): ComboTier {
+  let tier: ComboTier = 0;
+  for (const row of COMBO_TIERS) {
+    if (streak >= row.minStreak) tier = row.tier;
+  }
+  return tier;
+}
+
+function coefficientOfVariation(samples: number[]): number {
+  if (samples.length < 2) return 1;
+  const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
+  if (mean <= 0) return 1;
+  const variance =
+    samples.reduce((acc, x) => acc + (x - mean) ** 2, 0) / samples.length;
+  return Math.sqrt(variance) / mean;
+}
+
+export function isMachineLikeIntervalGrid(intervalsMs: number[]): boolean {
+  if (intervalsMs.length < COMBO_MACHINE_MIN_SAMPLES) return false;
+  const tail = intervalsMs.slice(-COMBO_MACHINE_MIN_SAMPLES);
+  const cv = coefficientOfVariation(tail);
+  return cv < COMBO_MACHINE_MAX_CV;
+}
+
+export type ComboClickInput = {
+  streak: number;
+  lastRequestAtMs: number | null;
+  recentIntervalsMs: number[];
+  nowMs: number;
+  /** Хотя бы один клик прошёл (allowed > 0). */
+  clickAccepted: boolean;
+};
+
+export type ComboClickResult = {
+  streak: number;
+  tier: ComboTier;
+  mult: number;
+  machineAnomaly: boolean;
+  recentIntervalsMs: number[];
+  lastRequestAtMs: number;
+};
+
+/**
+ * Обновляет combo только по серверному времени между POST /game/click.
+ * Timestamps с клиента не используются.
+ */
+export function advanceComboState(input: ComboClickInput): ComboClickResult {
+  const { nowMs, clickAccepted } = input;
+  let streak = input.streak;
+  let recent = [...input.recentIntervalsMs];
+  let machineAnomaly = false;
+
+  const prevAt = input.lastRequestAtMs;
+
+  if (!clickAccepted) {
+    return {
+      streak,
+      tier: comboTierForStreak(streak),
+      mult: comboMultForStreak(streak),
+      machineAnomaly: false,
+      recentIntervalsMs: recent,
+      lastRequestAtMs: prevAt ?? nowMs,
+    };
+  }
+
+  if (prevAt == null) {
+    streak = 1;
+  } else {
+    const gap = nowMs - prevAt;
+    if (gap > COMBO_GAP_RESET_MS) {
+      streak = 1;
+      recent = [];
+    } else if (
+      gap >= COMBO_MIN_REQUEST_GAP_MS &&
+      gap <= COMBO_MAX_REQUEST_GAP_MS
+    ) {
+      recent = [...recent, gap].slice(-COMBO_MACHINE_MIN_SAMPLES);
+      if (isMachineLikeIntervalGrid(recent)) {
+        machineAnomaly = true;
+        streak = 0;
+        recent = [];
+      } else {
+        streak += 1;
+      }
+    }
+  }
+
+  const tier = comboTierForStreak(streak);
+  const mult = comboMultForStreak(streak);
+
+  return {
+    streak,
+    tier,
+    mult,
+    machineAnomaly,
+    recentIntervalsMs: recent,
+    lastRequestAtMs: nowMs,
+  };
+}
+
+export function parseComboIntervals(raw: string | null | undefined): number[] {
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((s) => Number(s.trim()))
+    .filter((n) => Number.isFinite(n) && n > 0)
+    .slice(-COMBO_MACHINE_MIN_SAMPLES);
+}
+
+export function serializeComboIntervals(intervals: number[]): string {
+  return intervals.slice(-COMBO_MACHINE_MIN_SAMPLES).join(",");
+}

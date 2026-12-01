@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  advanceComboState,
+  COMBO_GAP_RESET_MS,
+  COMBO_MIN_REQUEST_GAP_MS,
+  comboTierForStreak,
+  isMachineLikeIntervalGrid,
+} from "./combo.js";
+
+describe("comboTierForStreak", () => {
+  it("maps streak to tiers", () => {
+    assert.equal(comboTierForStreak(0), 0);
+    assert.equal(comboTierForStreak(5), 1);
+    assert.equal(comboTierForStreak(30), 4);
+  });
+});
+
+describe("isMachineLikeIntervalGrid", () => {
+  it("flags perfectly uniform intervals", () => {
+    const uniform = Array(6).fill(500);
+    assert.equal(isMachineLikeIntervalGrid(uniform), true);
+  });
+
+  it("ignores human jitter", () => {
+    const human = [480, 520, 610, 440, 505, 530];
+    assert.equal(isMachineLikeIntervalGrid(human), false);
+  });
+});
+
+describe("advanceComboState", () => {
+  const base = 1_000_000;
+
+  it("starts streak on first accepted click", () => {
+    const r = advanceComboState({
+      streak: 0,
+      lastRequestAtMs: null,
+      recentIntervalsMs: [],
+      nowMs: base,
+      clickAccepted: true,
+    });
+    assert.equal(r.streak, 1);
+    assert.equal(r.tier, 0);
+  });
+
+  it("starts a new streak after long gap", () => {
+    const r = advanceComboState({
+      streak: 10,
+      lastRequestAtMs: base,
+      recentIntervalsMs: [],
+      nowMs: base + COMBO_GAP_RESET_MS + 1,
+      clickAccepted: true,
+    });
+    assert.equal(r.streak, 1);
+  });
+
+  it("does not mutate combo on rejected click", () => {
+    const r = advanceComboState({
+      streak: 8,
+      lastRequestAtMs: base,
+      recentIntervalsMs: [500],
+      nowMs: base + 400,
+      clickAccepted: false,
+    });
+    assert.equal(r.streak, 8);
+    assert.equal(r.lastRequestAtMs, base);
+  });
+
+  it("grows streak on human-paced requests", () => {
+    let streak = 0;
+    let last: number | null = null;
+    const intervals: number[] = [];
+    const gaps = [520, 610, 480, 550, 590, 505, 530, 575];
+    let t = base;
+    for (let i = 0; i < gaps.length; i++) {
+      if (i > 0) t += gaps[i - 1]!;
+      const now = t;
+      const r = advanceComboState({
+        streak,
+        lastRequestAtMs: last,
+        recentIntervalsMs: intervals,
+        nowMs: now,
+        clickAccepted: true,
+      });
+      streak = r.streak;
+      last = r.lastRequestAtMs;
+      intervals.splice(0, intervals.length, ...r.recentIntervalsMs);
+    }
+    assert.ok(streak >= 5);
+  });
+
+  it("does not grow if requests too fast", () => {
+    const r = advanceComboState({
+      streak: 5,
+      lastRequestAtMs: base,
+      recentIntervalsMs: [],
+      nowMs: base + COMBO_MIN_REQUEST_GAP_MS - 50,
+      clickAccepted: true,
+    });
+    assert.equal(r.streak, 5);
+  });
+});

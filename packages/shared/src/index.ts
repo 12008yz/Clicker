@@ -1,3 +1,14 @@
+export type ComboState = {
+  streak: number;
+  tier: number;
+  mult: number;
+};
+
+export type ActiveBoost = {
+  sku: string;
+  expiresAt: string;
+};
+
 export type MeResponse = {
   user: {
     id: string;
@@ -15,11 +26,7 @@ export type MeResponse = {
     lastSyncAt: string | null;
   };
   boosts: ActiveBoost[];
-};
-
-export type ActiveBoost = {
-  sku: string;
-  expiresAt: string;
+  combo: ComboState;
 };
 
 export type GameProfile = MeResponse["profile"];
@@ -28,6 +35,7 @@ export type ClickResponse = {
   profile: GameProfile;
   earned: string;
   rejected: number;
+  combo: ComboState;
 };
 
 export type SyncResponse = {
@@ -53,3 +61,4 @@ export type ShopInvoiceResponse = {
 export const APP_NAME = "TapForge";
 
 export * from "./game.js";
+export * from "./combo.js";

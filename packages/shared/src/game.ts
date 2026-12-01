@@ -97,6 +97,21 @@ export function applyXpGain(
 }
 
 export function coinsForClicks(level: number, count: number, mult = 1): bigint {
-  const per = baseClickValue(level) * mult;
-  return BigInt(per * count);
+  const total = baseClickValue(level) * mult * count;
+  return BigInt(Math.floor(total));
+}
+
+/** Дробный combo (×1.05) иначе теряется на низком baseClickValue. */
+export function settleClickEarn(
+  level: number,
+  count: number,
+  mult: number,
+  remainderMilli: number,
+): { coins: bigint; remainderMilli: number } {
+  const rawMilli = Math.floor(baseClickValue(level) * count * mult * 1000);
+  const totalMilli = remainderMilli + rawMilli;
+  return {
+    coins: BigInt(Math.floor(totalMilli / 1000)),
+    remainderMilli: totalMilli % 1000,
+  };
 }

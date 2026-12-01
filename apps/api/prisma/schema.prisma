@@ -15,6 +15,7 @@ model User {
   createdAt         DateTime  @default(now()) @map("created_at")
   bannedAt          DateTime? @map("banned_at")
   fraudSuspect      Boolean   @default(false) @map("fraud_suspect")
+  comboAnomalyHits  Int       @default(0) @map("combo_anomaly_hits")
   pendingStartParam String?   @map("pending_start_param")
   profile           Profile?
   userBoosts        UserBoost[]
@@ -36,6 +37,10 @@ model Profile {
   energy           Int       @default(1000)
   energyMax        Int       @default(1000) @map("energy_max")
   lastEnergyAt     DateTime? @map("last_energy_at")
+  comboStreak           Int       @default(0) @map("combo_streak")
+  lastClickRequestAt    DateTime? @map("last_click_request_at")
+  comboRecentIntervals  String?   @map("combo_recent_intervals")
+  earnRemainderMilli    Int       @default(0) @map("earn_remainder_milli")
 
   @@map("profiles")
 }

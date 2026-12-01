@@ -1,13 +1,18 @@
 import {
+  advanceComboState,
   AUTOCLICK_INTERVAL_MS,
   AUTOCLICK_MAX_TICKS_PER_SYNC,
   AUTOCLICK_PER_TICK,
+  COMBO_FRAUD_HIT_THRESHOLD,
   OFFLINE_CAP_MS,
   OFFLINE_PCT_DEFAULT,
   applyXpGain,
   baseClickValue,
-  coinsForClicks,
+  comboStateFromStreak,
+  settleClickEarn,
   ENERGY_PER_TAP,
+  parseComboIntervals,
+  serializeComboIntervals,
 } from "@tapforge/shared";
 import { regenEnergy } from "./energy.js";
 import type { Prisma } from "@prisma/client";
@@ -84,11 +89,42 @@ export async function processClick(
         profile: toGameProfile(rested),
         earned: "0",
         rejected: count,
+        combo: comboStateFromStreak(profile.comboStreak),
       };
     }
 
-    const earned = coinsForClicks(profile.level, allowed);
-    const xpGain = BigInt(baseClickValue(profile.level) * allowed);
+    const comboNow = advanceComboState({
+      streak: profile.comboStreak,
+      lastRequestAtMs: profile.lastClickRequestAt?.getTime() ?? null,
+      recentIntervalsMs: parseComboIntervals(profile.comboRecentIntervals),
+      nowMs: now.getTime(),
+      clickAccepted: true,
+    });
+
+    if (comboNow.machineAnomaly) {
+      const user = await tx.user.findUnique({ where: { id: userId } });
+      if (user && !user.fraudSuspect) {
+        const hits = user.comboAnomalyHits + 1;
+        await tx.user.update({
+          where: { id: userId },
+          data: {
+            comboAnomalyHits: hits,
+            ...(hits >= COMBO_FRAUD_HIT_THRESHOLD
+              ? { fraudSuspect: true }
+              : {}),
+          },
+        });
+      }
+    }
+
+    const settled = settleClickEarn(
+      profile.level,
+      allowed,
+      comboNow.mult,
+      profile.earnRemainderMilli,
+    );
+    const earned = settled.coins;
+    const xpGain = earned;
     const leveled = applyXpGain(profile.level, profile.xp, xpGain);
     const energySpent = allowed * ENERGY_PER_TAP;
 
@@ -101,6 +137,12 @@ export async function processClick(
         lastActiveAt: now,
         energy: regen.energy - energySpent,
         lastEnergyAt: regen.lastEnergyAt,
+        comboStreak: comboNow.streak,
+        lastClickRequestAt: now,
+        comboRecentIntervals: serializeComboIntervals(
+          comboNow.recentIntervalsMs,
+        ),
+        earnRemainderMilli: settled.remainderMilli,
       },
     });
 
@@ -110,6 +152,7 @@ export async function processClick(
       profile: toGameProfile(updated),
       earned: earned.toString(),
       rejected,
+      combo: comboStateFromStreak(comboNow.streak),
     };
   });
 }

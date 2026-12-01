@@ -17,6 +17,8 @@ type Props = {
   tapping: boolean;
   lastEarned: string | null;
   punch: boolean;
+  comboMult: number;
+  comboTier: number;
 };
 
 export function GameScreen({
@@ -26,6 +28,8 @@ export function GameScreen({
   tapping,
   lastEarned,
   punch,
+  comboMult,
+  comboTier,
 }: Props) {
   const rank = rankForLevel(me.profile.level);
   const hasAutoclick = me.boosts.some((b) => b.sku === "autoclick_2h");
@@ -81,6 +85,9 @@ export function GameScreen({
         />
         {lastEarned && lastEarned !== "0" && (
           <p className="float-earn">+{formatCoins(lastEarned)}</p>
+        )}
+        {comboTier > 0 && (
+          <p className="combo-badge">combo ×{comboMult.toFixed(2)}</p>
         )}
         <button type="button" className="boost-fab" onClick={onBoost}>
           🚀 Усиление

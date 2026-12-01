@@ -10,7 +10,8 @@
     "lint": "pnpm -r lint",
     "db:generate": "pnpm --filter @tapforge/api db:generate",
     "db:migrate": "pnpm --filter @tapforge/api db:migrate",
-    "db:push": "pnpm --filter @tapforge/api db:push"
+    "db:push": "pnpm --filter @tapforge/api db:push",
+    "test": "pnpm --filter @tapforge/shared test"
   },
   "engines": {
     "node": ">=20"

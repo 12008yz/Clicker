@@ -8,8 +8,11 @@ Telegram Mini App — кликер с streak, combo, квестами, сезо�
 - [Концепция](./docs/CONCEPT.md)
 - [План разработки](./docs/DEV_PLAN.md)
 - [Гайд по текстам](./docs/COPY_GUIDE.md)
+- [v1 (в работе)](./docs/V1.md)
 
 ## Статус
+
+**v1:** combo + haptic в коде — чеклист [docs/V1.md](./docs/V1.md).
 
 ## MVP (игра + 1 буст)
 
@@ -24,5 +27,6 @@ docker compose up -d postgres redis
 pnpm install
 pnpm --filter @tapforge/shared build
 pnpm db:push
+pnpm test
 pnpm dev
 ```
