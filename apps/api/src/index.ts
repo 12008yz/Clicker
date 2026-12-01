@@ -1,0 +1,70 @@
+import Fastify from "fastify";
+import cors from "@fastify/cors";
+import { webhookCallback } from "grammy";
+import { env } from "./config/env.js";
+import { createBot, registerBotHandlers } from "./bot/telegram.js";
+import { authRoutes } from "./routes/auth.js";
+import { meRoutes } from "./routes/me.js";
+import { healthRoutes } from "./routes/health.js";
+import { prisma } from "./lib/prisma.js";
+import { redis } from "./lib/redis.js";
+
+const app = Fastify({
+  logger: { level: env.LOG_LEVEL },
+});
+
+await app.register(cors, {
+  origin: env.CORS_ORIGIN,
+  methods: ["GET", "POST", "PATCH", "OPTIONS"],
+});
+
+await healthRoutes(app);
+await meRoutes(app);
+await authRoutes(app, env.BOT_TOKEN);
+
+const bot = createBot();
+if (bot) {
+  registerBotHandlers(bot);
+
+  if (env.USE_POLLING) {
+    app.log.info("Telegram bot: long polling (dev)");
+    void bot.start({
+      onStart: () => app.log.info("grammY polling started"),
+    });
+  } else {
+    const path = env.TELEGRAM_WEBHOOK_PATH.startsWith("/")
+      ? env.TELEGRAM_WEBHOOK_PATH
+      : `/${env.TELEGRAM_WEBHOOK_PATH}`;
+    const handler = env.BOT_SECRET_TOKEN
+      ? webhookCallback(bot, "fastify", { secretToken: env.BOT_SECRET_TOKEN })
+      : webhookCallback(bot, "fastify");
+    app.post(path, handler);
+    app.log.info({ path }, "Telegram webhook registered");
+  }
+} else {
+  app.log.warn("BOT_TOKEN not set — only mock auth works");
+}
+
+const shutdown = async () => {
+  try {
+    if (bot?.isRunning()) {
+      await bot.stop();
+    }
+  } catch {
+    /* ignore */
+  }
+  await prisma.$disconnect();
+  redis.disconnect();
+  await app.close();
+  process.exit(0);
+};
+
+process.on("SIGINT", () => void shutdown());
+process.on("SIGTERM", () => void shutdown());
+
+try {
+  await app.listen({ port: env.PORT, host: "0.0.0.0" });
+} catch (err) {
+  app.log.error(err);
+  process.exit(1);
+}

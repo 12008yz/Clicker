@@ -1,0 +1,51 @@
+.app header h1 {
+  margin: 0 0 4px;
+  font-size: 1.75rem;
+}
+
+.subtitle {
+  margin: 0 0 24px;
+  color: var(--tg-theme-hint-color, #888);
+}
+
+.card {
+  background: var(--tg-theme-secondary-bg-color, #2a2a2a);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.card h2 {
+  margin-top: 0;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+}
+
+dt {
+  color: var(--tg-theme-hint-color, #888);
+}
+
+dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--tg-theme-hint-color, #888);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.mono {
+  font-family: ui-monospace, monospace;
+  word-break: break-all;
+}
+
+.error {
+  color: #f66;
+}

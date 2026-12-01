@@ -1,0 +1,50 @@
+import { config as loadDotenv } from "dotenv";
+import { existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { z } from "zod";
+
+function loadRootEnv(): void {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    resolve(here, "../../../../.env"),
+    resolve(process.cwd(), ".env"),
+    resolve(process.cwd(), "../../.env"),
+  ];
+  const envPath = candidates.find((p) => existsSync(p));
+  if (envPath) {
+    loadDotenv({ path: envPath });
+  }
+}
+
+loadRootEnv();
+
+const emptyToUndef = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
+
+const envSchema = z.object({
+  BOT_TOKEN: z.preprocess(emptyToUndef, z.string().min(1).optional()),
+  BOT_SECRET_TOKEN: z.preprocess(emptyToUndef, z.string().min(1).optional()),
+  WEBAPP_URL: z.string().url().default("http://localhost:5173"),
+  PUBLIC_API_URL: z.string().url().default("http://localhost:3000"),
+  TELEGRAM_WEBHOOK_PATH: z.string().default("/webhook/telegram"),
+  USE_POLLING: z.preprocess(
+    (v) => v === "1" || v === "true" || v === true,
+    z.boolean().default(false),
+  ),
+  PORT: z.coerce.number().default(3000),
+  CORS_ORIGIN: z.string().default("http://localhost:5173"),
+  JWT_SECRET: z.string().min(8),
+  JWT_TTL_SEC: z.coerce.number().default(86400),
+  DEV_ALLOW_MOCK_AUTH: z.preprocess(
+    (v) => v === "1" || v === "true" || v === true,
+    z.boolean().default(false),
+  ),
+  LOG_LEVEL: z.string().default("info"),
+  DATABASE_URL: z.string().min(1),
+  REDIS_URL: z.string().min(1),
+  GAME_TIMEZONE: z.string().default("Europe/Moscow"),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export const env: Env = envSchema.parse(process.env);
