@@ -210,10 +210,10 @@ HTTPS, 5–10 тестеров, ≥1 реальная покупка Stars (те
 
 ### 7.3 Топ (#10)
 
-- [ ] `game_config` (веса score, double_day — поле можно пустым до v1.5)
-- [ ] Расчёт score live + снепшот Пн 00:05 (или stage timer)
-- [ ] `GET /leaderboard/week?limit=50` без telegram_id
-- [ ] UI: бейджи, «как считается», блок приза (COPY_GUIDE)
+- [x] `game_config` (веса score, double_day — поле можно пустым до v1.5)
+- [x] Расчёт score live + снепшот Пн 00:05 (или stage timer)
+- [x] `GET /leaderboard/week?limit=50` без telegram_id
+- [x] UI: бейджи, «как считается», блок приза (COPY_GUIDE)
 
 ### 7.4 Админ
 

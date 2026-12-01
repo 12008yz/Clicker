@@ -6,6 +6,7 @@ import type {
   ShopInvoiceResponse,
   ShopItem,
   SyncResponse,
+  LeaderboardWeekResponse,
 } from "@tapforge/shared";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
@@ -94,4 +95,10 @@ export async function createInvoice(
     token,
     body: JSON.stringify({ sku }),
   });
+}
+
+export async function fetchLeaderboardWeek(
+  token: string,
+): Promise<LeaderboardWeekResponse> {
+  return api<LeaderboardWeekResponse>("/leaderboard/week", { token });
 }

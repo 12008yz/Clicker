@@ -1,0 +1,214 @@
+import {
+  computeActivityScore,
+  gameDateFromKey,
+  type GameConfigWeights,
+  type LeaderboardWeekEntry,
+  type LeaderboardWeekResponse,
+  type WeeklyScoreInput,
+  weekBoundsForNow,
+} from "@tapforge/shared";
+import { env } from "../config/env.js";
+import { prisma } from "../lib/prisma.js";
+import { loadGameConfigWeights } from "./game-config.js";
+
+/** COPY_GUIDE — экран «Топ / приз». */
+const PRIZE_COPY =
+  "Мы смотрим на активность за неделю и сами решаем, кому отправить подарок. Это не вывод и не обмен очков. Участие автоматическое. Размер и вид подарка могут меняться; гарантий нет.";
+
+export type WeeklyRawRow = {
+  userId: string;
+  validClicks: number;
+  questPoints: number;
+  loginDays: number;
+  comboTierSum: number;
+  banned: boolean;
+  fraudSuspect: boolean;
+  firstName: string | null;
+  username: string | null;
+};
+
+function displayName(row: Pick<WeeklyRawRow, "firstName" | "username">): string {
+  const first = row.firstName?.trim();
+  if (first) return first;
+  const user = row.username?.trim();
+  if (user) return user.startsWith("@") ? user : `@${user}`;
+  return "Игрок";
+}
+
+function rankBadge(rank: number): LeaderboardWeekEntry["badge"] {
+  if (rank === 1) return "gold";
+  if (rank === 2) return "silver";
+  if (rank === 3) return "bronze";
+  return null;
+}
+
+export async function aggregateWeekScores(
+  weekStartKey: string,
+  weekEndKey: string,
+): Promise<WeeklyRawRow[]> {
+  const weekStart = gameDateFromKey(weekStartKey);
+  const weekEnd = gameDateFromKey(weekEndKey);
+
+  const [clickRows, questRows, loginRows] = await Promise.all([
+    prisma.dailyActivity.groupBy({
+      by: ["userId"],
+      where: { gameDate: { gte: weekStart, lte: weekEnd } },
+      _sum: { clicks: true, maxComboTier: true },
+    }),
+    prisma.dailyQuestProgress.groupBy({
+      by: ["userId"],
+      where: {
+        gameDate: { gte: weekStart, lte: weekEnd },
+        claimedAt: { not: null },
+      },
+      _sum: { pointsAwarded: true },
+    }),
+    prisma.dailyLogin.groupBy({
+      by: ["userId"],
+      where: { gameDate: { gte: weekStart, lte: weekEnd } },
+      _count: { _all: true },
+    }),
+  ]);
+
+  const userIds = new Set<string>([
+    ...clickRows.map((r) => r.userId),
+    ...questRows.map((r) => r.userId),
+    ...loginRows.map((r) => r.userId),
+  ]);
+  const users =
+    userIds.size === 0
+      ? []
+      : await prisma.user.findMany({
+          where: { id: { in: [...userIds] } },
+          select: {
+            id: true,
+            firstName: true,
+            username: true,
+            bannedAt: true,
+            fraudSuspect: true,
+          },
+        });
+
+  const questMap = new Map(questRows.map((r) => [r.userId, r._sum.pointsAwarded ?? 0]));
+  const loginMap = new Map(loginRows.map((r) => [r.userId, r._count._all]));
+  const clickMap = new Map(
+    clickRows.map((r) => [
+      r.userId,
+      {
+        clicks: r._sum.clicks ?? 0,
+        comboTierSum: r._sum.maxComboTier ?? 0,
+      },
+    ]),
+  );
+
+  return users
+    .map((u) => {
+      const click = clickMap.get(u.id);
+      const validClicks = click?.clicks ?? 0;
+      const comboTierSum = click?.comboTierSum ?? 0;
+      const questPoints = questMap.get(u.id) ?? 0;
+      const loginDays = loginMap.get(u.id) ?? 0;
+      if (
+        validClicks === 0 &&
+        questPoints === 0 &&
+        loginDays === 0 &&
+        comboTierSum === 0
+      ) {
+        return null;
+      }
+      return {
+        userId: u.id,
+        validClicks,
+        questPoints,
+        loginDays,
+        comboTierSum,
+        banned: u.bannedAt != null,
+        fraudSuspect: u.fraudSuspect,
+        firstName: u.firstName,
+        username: u.username,
+      };
+    })
+    .filter((r): r is WeeklyRawRow => r != null);
+}
+
+export function scoreFromRow(
+  row: WeeklyRawRow,
+  weights: Awaited<ReturnType<typeof loadGameConfigWeights>>,
+): number {
+  const input: WeeklyScoreInput = {
+    validClicks: row.validClicks,
+    questPoints: row.questPoints,
+    loginDays: row.loginDays,
+    comboTierSum: row.comboTierSum,
+    banned: row.banned,
+    fraudSuspect: row.fraudSuspect,
+  };
+  return computeActivityScore(input, weights);
+}
+
+export type RankedWeeklyRow = {
+  row: WeeklyRawRow;
+  score: number;
+  rank: number;
+};
+
+/** Единая сортировка live-рейтинга и снепшота: fraud/banned (score 0) не в списке. */
+export function rankWeeklyRows(
+  rows: WeeklyRawRow[],
+  weights: GameConfigWeights,
+): RankedWeeklyRow[] {
+  return rows
+    .map((row) => ({ row, score: scoreFromRow(row, weights) }))
+    .filter((s) => s.score > 0)
+    .sort((a, b) => b.score - a.score || a.row.userId.localeCompare(b.row.userId))
+    .map((item, i) => ({ ...item, rank: i + 1 }));
+}
+
+export async function getLeaderboardWeek(
+  viewerUserId: string,
+  limit = 50,
+): Promise<LeaderboardWeekResponse> {
+  const weights = await loadGameConfigWeights();
+  const { weekStart, weekEnd } = weekBoundsForNow(new Date(), env.GAME_TIMEZONE);
+  const rows = await aggregateWeekScores(weekStart, weekEnd);
+
+  const ranked = rankWeeklyRows(rows, weights);
+
+  let viewer: { rank: number | null; score: number } | null = null;
+  const entries: LeaderboardWeekEntry[] = [];
+
+  for (const item of ranked) {
+    if (item.row.userId === viewerUserId) {
+      viewer = { rank: item.rank, score: item.score };
+    }
+    if (entries.length < limit) {
+      entries.push({
+        rank: item.rank,
+        displayName: displayName(item.row),
+        score: item.score,
+        badge: rankBadge(item.rank),
+      });
+    }
+  }
+
+  if (!viewer) {
+    const raw = rows.find((r) => r.userId === viewerUserId);
+    if (raw) {
+      const score = scoreFromRow(raw, weights);
+      viewer = { rank: null, score };
+    } else {
+      viewer = { rank: null, score: 0 };
+    }
+  }
+
+  return {
+    weekStart,
+    weekEnd,
+    formula: {
+      ...weights,
+      note: PRIZE_COPY,
+    },
+    entries,
+    me: viewer,
+  };
+}

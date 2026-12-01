@@ -25,6 +25,7 @@ model User {
   dailyQuestProgress DailyQuestProgress[]
   dailyLogins        DailyLogin[]
   userCosmetics      UserCosmetic[]
+  weeklyActivities   WeeklyActivity[]
 
   @@map("users")
 }
@@ -154,4 +155,34 @@ model ClickAggregate {
 
   @@id([userId, hour])
   @@map("clicks_aggregate")
+}
+
+model GameConfig {
+  id                String @id @default("main")
+  wClicks           Float  @default(1) @map("w_clicks")
+  wQuests           Float  @default(8) @map("w_quests")
+  wStreak           Float  @default(40) @map("w_streak")
+  wCombo            Float  @default(25) @map("w_combo")
+  streakCap         Int    @default(7) @map("streak_cap")
+  doubleDayWeekday  Int?   @map("double_day_weekday")
+
+  @@map("game_config")
+}
+
+model WeeklyActivity {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  weekStart      DateTime @db.Date @map("week_start")
+  validClicks    Int      @default(0) @map("valid_clicks")
+  questPoints    Int      @default(0) @map("quest_points")
+  loginDays      Int      @default(0) @map("login_days")
+  comboTierSum   Int      @default(0) @map("combo_tier_sum")
+  activityScore  Int      @default(0) @map("activity_score")
+  rank           Int?
+  snapshottedAt  DateTime @default(now()) @map("snapshotted_at")
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekStart])
+  @@index([weekStart, activityScore(sort: Desc)])
+  @@map("weekly_activity")
 }

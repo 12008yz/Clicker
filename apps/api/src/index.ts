@@ -10,8 +10,11 @@ import { gameRoutes } from "./routes/game.js";
 import { shopRoutes } from "./routes/shop.js";
 import { questRoutes } from "./routes/quests.js";
 import { cosmeticsRoutes } from "./routes/cosmetics.js";
+import { leaderboardRoutes } from "./routes/leaderboard.js";
 import { ensureCatalogSeeded } from "./services/shop.js";
 import { ensureCosmeticsSeeded } from "./services/quests.js";
+import { ensureGameConfigSeeded } from "./services/game-config.js";
+import { startWeeklyCron } from "./jobs/weekly-cron.js";
 import { prisma } from "./lib/prisma.js";
 import { redis } from "./lib/redis.js";
 
@@ -31,8 +34,11 @@ await gameRoutes(app);
 await shopRoutes(app);
 await questRoutes(app);
 await cosmeticsRoutes(app);
+await leaderboardRoutes(app);
 await ensureCatalogSeeded();
 await ensureCosmeticsSeeded();
+await ensureGameConfigSeeded();
+startWeeklyCron(app.log);
 
 const bot = createBot();
 if (bot) {

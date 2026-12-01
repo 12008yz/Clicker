@@ -1,0 +1,94 @@
+.leaderboard-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 8px;
+}
+
+.leaderboard-screen__head h2 {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+}
+
+.leaderboard-screen__me {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+}
+
+.leaderboard-prize,
+.leaderboard-formula {
+  background: var(--bg-card);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+}
+
+.leaderboard-prize {
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.leaderboard-prize p {
+  margin: 0;
+}
+
+.leaderboard-formula {
+  padding: 10px 14px;
+}
+
+.leaderboard-formula ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.leaderboard-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 36px 40px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  padding: 10px 12px;
+}
+
+.leaderboard-row__rank {
+  font-weight: 700;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.leaderboard-row__avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent-dim, rgba(255, 180, 80, 0.2));
+  border: 1px solid var(--stroke);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.leaderboard-row__name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboard-row__score {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--accent);
+}

@@ -8,6 +8,7 @@ import { GameScreen } from "./screens/GameScreen";
 import { ShopScreen } from "./screens/ShopScreen";
 import { QuestsScreen } from "./screens/QuestsScreen";
 import { SoonScreen } from "./screens/SoonScreen";
+import { LeaderboardScreen } from "./screens/LeaderboardScreen";
 import "./App.css";
 
 export function App() {
@@ -130,11 +131,8 @@ export function App() {
             hint="Пассивная добыча и апгрейды шахты — в следующем обновлении."
           />
         )}
-        {tab === "friends" && (
-          <SoonScreen
-            title="Друзья"
-            hint="Рефералы и кланы по чатам — фаза v2."
-          />
+        {tab === "friends" && token && (
+          <LeaderboardScreen token={token} active={tab === "friends"} />
         )}
         {tab === "rewards" && token && (
           <QuestsScreen

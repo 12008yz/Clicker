@@ -43,6 +43,10 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().min(1),
   GAME_TIMEZONE: z.string().default("Europe/Moscow"),
+  STAGE_WEEK_SECONDS: z.preprocess(
+    (v) => (v === "" || v == null ? undefined : Number(v)),
+    z.number().int().positive().optional(),
+  ),
 });
 
 export type Env = z.infer<typeof envSchema>;

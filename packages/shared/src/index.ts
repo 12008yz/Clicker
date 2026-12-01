@@ -64,3 +64,5 @@ export * from "./game.js";
 export * from "./combo.js";
 export * from "./quests.js";
 export * from "./game-day.js";
+export * from "./game-week.js";
+export * from "./score.js";

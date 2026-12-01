@@ -8,7 +8,7 @@ const items: Item[] = [
   { id: "game", label: "Кузница", icon: "⚒" },
   { id: "shop", label: "Усиления", icon: "🛒" },
   { id: "rewards", label: "Награды", icon: "🎁" },
-  { id: "friends", label: "Друзья", icon: "👥" },
+  { id: "friends", label: "Топ", icon: "🏆" },
   { id: "mine", label: "Шахта", icon: "⛏" },
 ];
 

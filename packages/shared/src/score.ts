@@ -1,0 +1,40 @@
+export type GameConfigWeights = {
+  wClicks: number;
+  wQuests: number;
+  wStreak: number;
+  wCombo: number;
+  streakCap: number;
+};
+
+export type WeeklyScoreInput = {
+  validClicks: number;
+  questPoints: number;
+  loginDays: number;
+  comboTierSum: number;
+  banned: boolean;
+  fraudSuspect: boolean;
+};
+
+export const DEFAULT_GAME_CONFIG: GameConfigWeights = {
+  wClicks: 1,
+  wQuests: 8,
+  wStreak: 40,
+  wCombo: 25,
+  streakCap: 7,
+};
+
+export function computeActivityScore(
+  input: WeeklyScoreInput,
+  weights: GameConfigWeights = DEFAULT_GAME_CONFIG,
+): number {
+  if (input.banned || input.fraudSuspect) return 0;
+
+  const streakPart = Math.min(input.loginDays, weights.streakCap);
+  const raw =
+    weights.wClicks * input.validClicks +
+    weights.wQuests * input.questPoints +
+    weights.wStreak * streakPart +
+    weights.wCombo * input.comboTierSum;
+
+  return Math.floor(raw);
+}
