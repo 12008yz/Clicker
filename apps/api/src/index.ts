@@ -8,7 +8,10 @@ import { meRoutes } from "./routes/me.js";
 import { healthRoutes } from "./routes/health.js";
 import { gameRoutes } from "./routes/game.js";
 import { shopRoutes } from "./routes/shop.js";
+import { questRoutes } from "./routes/quests.js";
+import { cosmeticsRoutes } from "./routes/cosmetics.js";
 import { ensureCatalogSeeded } from "./services/shop.js";
+import { ensureCosmeticsSeeded } from "./services/quests.js";
 import { prisma } from "./lib/prisma.js";
 import { redis } from "./lib/redis.js";
 
@@ -26,7 +29,10 @@ await meRoutes(app);
 await authRoutes(app, env.BOT_TOKEN);
 await gameRoutes(app);
 await shopRoutes(app);
+await questRoutes(app);
+await cosmeticsRoutes(app);
 await ensureCatalogSeeded();
+await ensureCosmeticsSeeded();
 
 const bot = createBot();
 if (bot) {

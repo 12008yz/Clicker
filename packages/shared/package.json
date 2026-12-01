@@ -14,7 +14,7 @@
   "scripts": {
     "build": "tsc",
     "lint": "tsc --noEmit",
-    "test": "pnpm build && node --test dist/combo.test.js dist/game.test.js"
+    "test": "pnpm build && node --test dist/combo.test.js dist/game.test.js dist/game-day.test.js"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

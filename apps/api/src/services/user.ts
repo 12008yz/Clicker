@@ -2,6 +2,7 @@ import type { TelegramWebAppUser } from "../auth/telegram-init-data.js";
 import { prisma } from "../lib/prisma.js";
 import { comboStateFromStreak, type MeResponse } from "@tapforge/shared";
 import { getActiveBoosts } from "./boost.js";
+import { recordDailyLogin } from "./quests.js";
 
 function toMeResponse(
   user: {
@@ -83,6 +84,7 @@ export async function getMeByUserId(userId: string): Promise<MeResponse | null> 
     include: { profile: true },
   });
   if (!user || user.bannedAt || !user.profile) return null;
+  await recordDailyLogin(userId);
   const boosts = await getActiveBoosts(userId);
   return toMeResponse({ ...user, profile: user.profile }, boosts);
 }
@@ -98,6 +100,7 @@ export async function ensureMockUser(): Promise<MeResponse> {
     null,
   );
   if (!user.profile) throw new Error("profile_missing");
+  await recordDailyLogin(user.id);
   const boosts = await getActiveBoosts(user.id);
   return toMeResponse(
     {

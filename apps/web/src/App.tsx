@@ -6,6 +6,7 @@ import { useAuth } from "./hooks/useAuth";
 import { postClick, postSync } from "./api";
 import { GameScreen } from "./screens/GameScreen";
 import { ShopScreen } from "./screens/ShopScreen";
+import { QuestsScreen } from "./screens/QuestsScreen";
 import { SoonScreen } from "./screens/SoonScreen";
 import "./App.css";
 
@@ -135,10 +136,15 @@ export function App() {
             hint="Рефералы и кланы по чатам — фаза v2."
           />
         )}
-        {tab === "rewards" && (
-          <SoonScreen
-            title="Награды"
-            hint="Ежедневные квесты и призы за активность — фаза v1."
+        {tab === "rewards" && token && (
+          <QuestsScreen
+            token={token}
+            active={tab === "rewards"}
+            onCoinsChange={(coins) =>
+              setMe((prev) =>
+                prev ? { ...prev, profile: { ...prev.profile, coins } } : prev,
+              )
+            }
           />
         )}
         {tab === "shop" && (

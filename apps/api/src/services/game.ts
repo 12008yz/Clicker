@@ -20,6 +20,7 @@ import { prisma } from "../lib/prisma.js";
 import { hasActiveAutoclick } from "./boost.js";
 import { allowClickBurst } from "./rate-limit.js";
 import { toGameProfile } from "./profile-map.js";
+import { recordQuestActivity } from "./quests.js";
 import type { ClickResponse, SyncResponse } from "@tapforge/shared";
 
 /** Офлайн только если игрок не кликал столько миллисекунд. */
@@ -58,7 +59,13 @@ export async function processClick(
     count,
   );
 
-  return prisma.$transaction(async (tx) => {
+  let questPatch: {
+    clicks: number;
+    coinsEarned: bigint;
+    comboTier: number;
+  } | null = null;
+
+  const result = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT user_id FROM profiles WHERE user_id = ${userId} FOR UPDATE`;
 
     const profile = await tx.profile.findUnique({
@@ -148,6 +155,12 @@ export async function processClick(
 
     await recordClickAggregate(tx, userId, allowed);
 
+    questPatch = {
+      clicks: allowed,
+      coinsEarned: earned,
+      comboTier: comboNow.tier,
+    };
+
     return {
       profile: toGameProfile(updated),
       earned: earned.toString(),
@@ -155,10 +168,15 @@ export async function processClick(
       combo: comboStateFromStreak(comboNow.streak),
     };
   });
+
+  if (questPatch) {
+    await recordQuestActivity(userId, questPatch);
+  }
+  return result;
 }
 
 export async function processSync(userId: string): Promise<SyncResponse | null> {
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT user_id FROM profiles WHERE user_id = ${userId} FOR UPDATE`;
 
     const profile = await tx.profile.findUnique({ where: { userId } });
@@ -232,4 +250,7 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
       showSummary,
     };
   });
+
+  if (result) await recordQuestActivity(userId, { sync: true });
+  return result;
 }

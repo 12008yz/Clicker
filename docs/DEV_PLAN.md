@@ -202,11 +202,11 @@ HTTPS, 5–10 тестеров, ≥1 реальная покупка Stars (те
 
 ### 7.2 Квесты (#3)
 
-- [ ] 3 шаблона/день, сброс 00:00 MSK
-- [ ] `GET /quests/today`, `POST /quests/claim/:questId`
-- [ ] `daily_logins` для бонуса score до полноценного streak
-- [ ] `cosmetics`, `user_cosmetics`; `GET /cosmetics`
-- [ ] UI квестов
+- [x] 3 шаблона/день, сброс 00:00 MSK
+- [x] `GET /quests/today`, `POST /quests/claim/:questId`
+- [x] `daily_logins` для бонуса score до полноценного streak
+- [x] `cosmetics`, `user_cosmetics`; `GET /cosmetics`
+- [x] UI квестов
 
 ### 7.3 Топ (#10)
 

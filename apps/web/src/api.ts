@@ -1,6 +1,8 @@
 import type {
   ClickResponse,
   MeResponse,
+  QuestClaimResponse,
+  QuestsTodayResponse,
   ShopInvoiceResponse,
   ShopItem,
   SyncResponse,
@@ -64,6 +66,23 @@ export async function postSync(token: string): Promise<SyncResponse> {
 
 export async function fetchShop(): Promise<ShopItem[]> {
   return api<ShopItem[]>("/shop");
+}
+
+export async function fetchQuestsToday(
+  token: string,
+): Promise<QuestsTodayResponse> {
+  return api<QuestsTodayResponse>("/quests/today", { token });
+}
+
+export async function claimQuest(
+  token: string,
+  templateId: string,
+): Promise<QuestClaimResponse> {
+  return api<QuestClaimResponse>(`/quests/claim/${templateId}`, {
+    method: "POST",
+    token,
+    body: JSON.stringify({}),
+  });
 }
 
 export async function createInvoice(

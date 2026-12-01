@@ -12,7 +12,7 @@ Telegram Mini App — кликер с streak, combo, квестами, сезо�
 
 ## Статус
 
-**v1:** combo + haptic в коде — чеклист [docs/V1.md](./docs/V1.md).
+**v1:** combo + ежедневные квесты в коде — [docs/V1.md](./docs/V1.md).
 
 ## MVP (игра + 1 буст)
 
