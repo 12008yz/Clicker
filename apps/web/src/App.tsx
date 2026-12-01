@@ -1,96 +1,141 @@
-import { useEffect, useState } from "react";
-import type { MeResponse } from "@tapforge/shared";
+import { useCallback, useEffect, useState } from "react";
 import { APP_NAME } from "@tapforge/shared";
-import { fetchMe, loginMock, loginWithInitData } from "./api";
+import { BottomNav, type Tab } from "./components/BottomNav";
+import { SummaryModal } from "./components/SummaryModal";
+import { useAuth } from "./hooks/useAuth";
+import { postClick, postSync } from "./api";
+import { GameScreen } from "./screens/GameScreen";
+import { ShopScreen } from "./screens/ShopScreen";
+import { SoonScreen } from "./screens/SoonScreen";
 import "./App.css";
 
-declare global {
-  interface Window {
-    Telegram?: {
-      WebApp: {
-        ready: () => void;
-        expand: () => void;
-        initData: string;
-        platform?: string;
-      };
-    };
-  }
-}
-
 export function App() {
-  const [me, setMe] = useState<MeResponse | null>(null);
-  const [mode, setMode] = useState<"telegram" | "mock" | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { token, me, setMe, mode, error, loading, refreshMe } = useAuth();
+  const [tab, setTab] = useState<Tab>("game");
+  const [tapping, setTapping] = useState(false);
+  const [punch, setPunch] = useState(false);
+  const [lastEarned, setLastEarned] = useState<string | null>(null);
+  const [summary, setSummary] = useState<{
+    offline: string;
+    autoclick: string;
+  } | null>(null);
+
+  const runSync = useCallback(
+    async (allowSummaryModal: boolean) => {
+      if (!token) return;
+      try {
+        const data = await postSync(token);
+        await refreshMe(token);
+        if (allowSummaryModal && data.showSummary) {
+          setSummary({
+            offline: data.offlineEarned,
+            autoclick: data.autoclickEarned,
+          });
+        }
+      } catch {
+        /* ignore heartbeat errors */
+      }
+    },
+    [token, refreshMe],
+  );
 
   useEffect(() => {
-    const tg = window.Telegram?.WebApp;
-    tg?.ready();
-    tg?.expand();
+    if (!token || loading) return;
+    void runSync(true);
+    const id = setInterval(() => void runSync(false), 20_000);
+    return () => clearInterval(id);
+  }, [token, loading, runSync]);
 
-    const initData = tg?.initData ?? "";
-    const inTelegram = initData.length > 0;
+  const onTap = async () => {
+    if (!token || !me || tapping) return;
+    setTapping(true);
+    setPunch(true);
+    try {
+      const res = await postClick(token, 1);
+      setLastEarned(res.earned);
+      setMe((prev) =>
+        prev ? { ...prev, profile: res.profile } : prev,
+      );
+      setTimeout(() => setLastEarned(null), 600);
+      setTimeout(() => setPunch(false), 100);
+    } catch {
+      setPunch(false);
+    } finally {
+      setTapping(false);
+    }
+  };
 
-    let cancelled = false;
+  if (loading) {
+    return (
+      <div className="app-shell">
+        <p className="muted center">Загрузка {APP_NAME}…</p>
+      </div>
+    );
+  }
 
-    (async () => {
-      try {
-        setError(null);
-        const auth = inTelegram
-          ? await loginWithInitData(initData)
-          : await loginMock();
-        if (cancelled) return;
-        setMode(inTelegram ? "telegram" : "mock");
-        setMe(auth.me);
-        const fresh = await fetchMe(auth.token);
-        if (cancelled) return;
-        setMe(fresh);
-      } catch (e) {
-        if (!cancelled) {
-          setError(e instanceof Error ? e.message : "unknown_error");
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  if (error || !token || !me) {
+    return (
+      <div className="app-shell">
+        <p className="error center">{error ?? "auth_required"}</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="app">
-      <header>
-        <h1>{APP_NAME}</h1>
-        <p className="subtitle">Phase 0 — вход и профиль</p>
+    <div className="app-shell">
+      <header className="app-user muted small">
+        {me.user.firstName ?? "Игрок"}
+        {me.user.username ? ` · @${me.user.username}` : ""}
+        <span className="app-user__mode">
+          {mode === "telegram" ? " · TG" : " · mock"}
+        </span>
       </header>
-
-      {loading && <p className="muted">Подключаемся…</p>}
-      {error && <p className="error">{error}</p>}
-
-      {me && (
-        <section className="card">
-          <h2>Профиль</h2>
-          <dl>
-            <dt>Telegram ID</dt>
-            <dd>{me.user.telegramId}</dd>
-            <dt>Имя</dt>
-            <dd>{me.user.firstName ?? "—"}</dd>
-            <dt>Username</dt>
-            <dd>{me.user.username ? `@${me.user.username}` : "—"}</dd>
-            <dt>Уровень</dt>
-            <dd>{me.profile.level}</dd>
-            <dt>Монеты</dt>
-            <dd>{me.profile.coins}</dd>
-          </dl>
-          <p className="muted small">
-            {mode === "telegram"
-              ? "Режим: Telegram Mini App"
-              : "Режим: браузер (mock auth)"}
-          </p>
-        </section>
+      {summary && (
+        <SummaryModal
+          offline={summary.offline}
+          autoclick={summary.autoclick}
+          onClose={() => setSummary(null)}
+        />
       )}
+
+      <main className="app-main">
+        {tab === "game" && (
+          <GameScreen
+            me={me}
+            onTap={() => void onTap()}
+            onBoost={() => setTab("shop")}
+            tapping={tapping}
+            punch={punch}
+            lastEarned={lastEarned}
+          />
+        )}
+        {tab === "mine" && (
+          <SoonScreen
+            title="Шахта"
+            hint="Пассивная добыча и апгрейды шахты — в следующем обновлении."
+          />
+        )}
+        {tab === "friends" && (
+          <SoonScreen
+            title="Друзья"
+            hint="Рефералы и кланы по чатам — фаза v2."
+          />
+        )}
+        {tab === "rewards" && (
+          <SoonScreen
+            title="Награды"
+            hint="Ежедневные квесты и призы за активность — фаза v1."
+          />
+        )}
+        {tab === "shop" && (
+          <ShopScreen
+            token={token}
+            onPurchased={() => void refreshMe(token)}
+          />
+        )}
+      </main>
+
+      <BottomNav tab={tab} onTab={setTab} />
     </div>
   );
 }

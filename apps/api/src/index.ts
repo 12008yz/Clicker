@@ -6,6 +6,9 @@ import { createBot, registerBotHandlers } from "./bot/telegram.js";
 import { authRoutes } from "./routes/auth.js";
 import { meRoutes } from "./routes/me.js";
 import { healthRoutes } from "./routes/health.js";
+import { gameRoutes } from "./routes/game.js";
+import { shopRoutes } from "./routes/shop.js";
+import { ensureCatalogSeeded } from "./services/shop.js";
 import { prisma } from "./lib/prisma.js";
 import { redis } from "./lib/redis.js";
 
@@ -21,6 +24,9 @@ await app.register(cors, {
 await healthRoutes(app);
 await meRoutes(app);
 await authRoutes(app, env.BOT_TOKEN);
+await gameRoutes(app);
+await shopRoutes(app);
+await ensureCatalogSeeded();
 
 const bot = createBot();
 if (bot) {

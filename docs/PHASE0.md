@@ -45,7 +45,7 @@ pnpm dev
 - [x] API: `POST /auth/telegram`, `GET /me`, `GET /health`
 - [x] Проверка `initData` + JWT; mock-auth (`DEV_ALLOW_MOCK_AUTH=1`)
 - [x] grammY: `/start`, `/help`, кнопка Web App; polling если `USE_POLLING=1`
-- [x] Web: экран профиля Phase 0
+- [x] Web: auth + игровой экран (кузница)
 - [x] `docker-compose.yml`, `.env.example`
 
 ## DoD — осталось на твоей машине

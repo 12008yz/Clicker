@@ -17,18 +17,73 @@ model User {
   fraudSuspect      Boolean   @default(false) @map("fraud_suspect")
   pendingStartParam String?   @map("pending_start_param")
   profile           Profile?
+  userBoosts        UserBoost[]
+  purchases         Purchase[]
+  clickAggregates   ClickAggregate[]
 
   @@map("users")
 }
 
 model Profile {
-  userId       String    @id @map("user_id")
-  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  coins        BigInt    @default(0)
-  level        Int       @default(1)
-  xp           BigInt    @default(0)
-  lastActiveAt DateTime? @map("last_active_at")
-  lastSyncAt   DateTime? @map("last_sync_at")
+  userId          String    @id @map("user_id")
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  coins           BigInt    @default(0)
+  level           Int       @default(1)
+  xp              BigInt    @default(0)
+  lastActiveAt    DateTime? @map("last_active_at")
+  lastSyncAt      DateTime? @map("last_sync_at")
+  lastAutoclickAt DateTime? @map("last_autoclick_at")
+  energy           Int       @default(1000)
+  energyMax        Int       @default(1000) @map("energy_max")
+  lastEnergyAt     DateTime? @map("last_energy_at")
 
   @@map("profiles")
+}
+
+model BoostCatalog {
+  sku          String  @id
+  starsPrice   Int     @map("stars_price")
+  durationSec  Int     @map("duration_sec")
+  title        String
+  description  String
+  active       Boolean @default(true)
+
+  @@map("boost_catalog")
+}
+
+model UserBoost {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  sku       String
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, sku])
+  @@index([userId, expiresAt])
+  @@map("user_boosts")
+}
+
+model Purchase {
+  id                       String    @id @default(cuid())
+  userId                   String    @map("user_id")
+  sku                      String
+  status                   String    @default("pending")
+  starsAmount              Int       @map("stars_amount")
+  telegramPaymentChargeId  String?   @unique @map("telegram_payment_charge_id")
+  createdAt                DateTime  @default(now()) @map("created_at")
+  user                     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("purchases")
+}
+
+model ClickAggregate {
+  userId String   @map("user_id")
+  hour   DateTime
+  count  Int      @default(0)
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, hour])
+  @@map("clicks_aggregate")
 }

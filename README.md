@@ -4,13 +4,18 @@ Telegram Mini App — кликер с streak, combo, квестами, сезо�
 
 ## Документация
 
+- [Дизайн (Bang Studio → TapForge)](./docs/DESIGN.md)
 - [Концепция](./docs/CONCEPT.md)
 - [План разработки](./docs/DEV_PLAN.md)
 - [Гайд по текстам](./docs/COPY_GUIDE.md)
 
 ## Статус
 
-## Phase 0 (в работе)
+## MVP (игра + 1 буст)
+
+См. [docs/MVP.md](./docs/MVP.md). Запуск как Phase 0.
+
+## Phase 0
 
 Каркас monorepo готов. Запуск: [docs/PHASE0.md](./docs/PHASE0.md).
 

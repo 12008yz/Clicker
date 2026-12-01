@@ -1,0 +1,28 @@
+.soon-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.soon-screen h2 {
+  margin: 0 0 12px;
+}
+
+.soon-screen p {
+  color: var(--text-muted);
+  max-width: 280px;
+}
+
+.soon-screen__badge {
+  margin-top: 20px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+  border: 1px solid var(--stroke);
+  color: var(--accent);
+  font-weight: 600;
+}

@@ -1,6 +1,7 @@
 import type { TelegramWebAppUser } from "../auth/telegram-init-data.js";
 import { prisma } from "../lib/prisma.js";
 import type { MeResponse } from "@tapforge/shared";
+import { getActiveBoosts } from "./boost.js";
 
 function toMeResponse(
   user: {
@@ -12,10 +13,13 @@ function toMeResponse(
       coins: bigint;
       level: number;
       xp: bigint;
+      energy: number;
+      energyMax: number;
       lastActiveAt: Date | null;
       lastSyncAt: Date | null;
     };
   },
+  boosts: MeResponse["boosts"],
 ): MeResponse {
   return {
     user: {
@@ -28,9 +32,12 @@ function toMeResponse(
       coins: user.profile.coins.toString(),
       level: user.profile.level,
       xp: user.profile.xp.toString(),
+      energy: user.profile.energy,
+      energyMax: user.profile.energyMax,
       lastActiveAt: user.profile.lastActiveAt?.toISOString() ?? null,
       lastSyncAt: user.profile.lastSyncAt?.toISOString() ?? null,
     },
+    boosts,
   };
 }
 
@@ -74,7 +81,8 @@ export async function getMeByUserId(userId: string): Promise<MeResponse | null> 
     include: { profile: true },
   });
   if (!user || user.bannedAt || !user.profile) return null;
-  return toMeResponse({ ...user, profile: user.profile });
+  const boosts = await getActiveBoosts(userId);
+  return toMeResponse({ ...user, profile: user.profile }, boosts);
 }
 
 export async function ensureMockUser(): Promise<MeResponse> {
@@ -88,11 +96,15 @@ export async function ensureMockUser(): Promise<MeResponse> {
     null,
   );
   if (!user.profile) throw new Error("profile_missing");
-  return toMeResponse({
-    id: user.id,
-    telegramId: user.telegramId,
-    username: user.username,
-    firstName: user.firstName,
-    profile: user.profile,
-  });
+  const boosts = await getActiveBoosts(user.id);
+  return toMeResponse(
+    {
+      id: user.id,
+      telegramId: user.telegramId,
+      username: user.username,
+      firstName: user.firstName,
+      profile: user.profile,
+    },
+    boosts,
+  );
 }

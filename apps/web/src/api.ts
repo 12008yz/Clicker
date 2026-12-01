@@ -1,4 +1,10 @@
-import type { MeResponse } from "@tapforge/shared";
+import type {
+  ClickResponse,
+  MeResponse,
+  ShopInvoiceResponse,
+  ShopItem,
+  SyncResponse,
+} from "@tapforge/shared";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
@@ -7,30 +13,66 @@ export type AuthResult = {
   me: MeResponse;
 };
 
+async function api<T>(
+  path: string,
+  opts: RequestInit & { token?: string } = {},
+): Promise<T> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(opts.headers as Record<string, string>),
+  };
+  if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
+
+  const res = await fetch(`${API_URL}${path}`, { ...opts, headers });
+  if (!res.ok) throw new Error(`${path}_${res.status}`);
+  return res.json() as Promise<T>;
+}
+
 export async function loginWithInitData(initData: string): Promise<AuthResult> {
-  const res = await fetch(`${API_URL}/auth/telegram`, {
+  return api<AuthResult>("/auth/telegram", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ initData }),
   });
-  if (!res.ok) throw new Error(`auth_failed_${res.status}`);
-  return res.json() as Promise<AuthResult>;
 }
 
 export async function loginMock(): Promise<AuthResult> {
-  const res = await fetch(`${API_URL}/auth/telegram`, {
+  return api<AuthResult>("/auth/telegram", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ mock: true }),
   });
-  if (!res.ok) throw new Error(`mock_auth_failed_${res.status}`);
-  return res.json() as Promise<AuthResult>;
 }
 
 export async function fetchMe(token: string): Promise<MeResponse> {
-  const res = await fetch(`${API_URL}/me`, {
-    headers: { Authorization: `Bearer ${token}` },
+  return api<MeResponse>("/me", { token });
+}
+
+export async function postClick(token: string, count = 1): Promise<ClickResponse> {
+  return api<ClickResponse>("/game/click", {
+    method: "POST",
+    token,
+    body: JSON.stringify({ count }),
   });
-  if (!res.ok) throw new Error(`me_failed_${res.status}`);
-  return res.json() as Promise<MeResponse>;
+}
+
+export async function postSync(token: string): Promise<SyncResponse> {
+  return api<SyncResponse>("/game/sync", {
+    method: "POST",
+    token,
+    body: JSON.stringify({}),
+  });
+}
+
+export async function fetchShop(): Promise<ShopItem[]> {
+  return api<ShopItem[]>("/shop");
+}
+
+export async function createInvoice(
+  token: string,
+  sku: string,
+): Promise<ShopInvoiceResponse> {
+  return api<ShopInvoiceResponse>("/shop/invoice", {
+    method: "POST",
+    token,
+    body: JSON.stringify({ sku }),
+  });
 }

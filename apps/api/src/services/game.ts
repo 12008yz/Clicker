@@ -1,0 +1,192 @@
+import {
+  AUTOCLICK_INTERVAL_MS,
+  AUTOCLICK_MAX_TICKS_PER_SYNC,
+  AUTOCLICK_PER_TICK,
+  OFFLINE_CAP_MS,
+  OFFLINE_PCT_DEFAULT,
+  applyXpGain,
+  baseClickValue,
+  coinsForClicks,
+  ENERGY_PER_TAP,
+} from "@tapforge/shared";
+import { regenEnergy } from "./energy.js";
+import type { Prisma } from "@prisma/client";
+import { prisma } from "../lib/prisma.js";
+import { hasActiveAutoclick } from "./boost.js";
+import { allowClickBurst } from "./rate-limit.js";
+import { toGameProfile } from "./profile-map.js";
+import type { ClickResponse, SyncResponse } from "@tapforge/shared";
+
+/** Офлайн только если игрок не кликал столько миллисекунд. */
+const OFFLINE_IDLE_MS = 60_000;
+
+function hourBucketUtc(d: Date): Date {
+  return new Date(
+    Date.UTC(
+      d.getUTCFullYear(),
+      d.getUTCMonth(),
+      d.getUTCDate(),
+      d.getUTCHours(),
+    ),
+  );
+}
+
+async function recordClickAggregate(
+  db: Prisma.TransactionClient,
+  userId: string,
+  count: number,
+) {
+  const hour = hourBucketUtc(new Date());
+  await db.clickAggregate.upsert({
+    where: { userId_hour: { userId, hour } },
+    create: { userId, hour, count },
+    update: { count: { increment: count } },
+  });
+}
+
+export async function processClick(
+  userId: string,
+  count: number,
+): Promise<ClickResponse | null> {
+  const { allowed: rlAllowed, rejected: rlRejected } = await allowClickBurst(
+    userId,
+    count,
+  );
+
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT user_id FROM profiles WHERE user_id = ${userId} FOR UPDATE`;
+
+    const profile = await tx.profile.findUnique({
+      where: { userId },
+    });
+    if (!profile) return null;
+
+    const now = new Date();
+    const regen = regenEnergy(
+      profile.energy,
+      profile.energyMax,
+      profile.lastEnergyAt,
+      now,
+    );
+    const maxByEnergy = Math.floor(regen.energy / ENERGY_PER_TAP);
+    const allowed = Math.min(rlAllowed, maxByEnergy);
+    const rejected = count - allowed + rlRejected;
+
+    if (allowed <= 0) {
+      const rested = await tx.profile.update({
+        where: { userId },
+        data: {
+          energy: regen.energy,
+          lastEnergyAt: regen.lastEnergyAt,
+        },
+      });
+      return {
+        profile: toGameProfile(rested),
+        earned: "0",
+        rejected: count,
+      };
+    }
+
+    const earned = coinsForClicks(profile.level, allowed);
+    const xpGain = BigInt(baseClickValue(profile.level) * allowed);
+    const leveled = applyXpGain(profile.level, profile.xp, xpGain);
+    const energySpent = allowed * ENERGY_PER_TAP;
+
+    const updated = await tx.profile.update({
+      where: { userId },
+      data: {
+        coins: profile.coins + earned,
+        level: leveled.level,
+        xp: leveled.xp,
+        lastActiveAt: now,
+        energy: regen.energy - energySpent,
+        lastEnergyAt: regen.lastEnergyAt,
+      },
+    });
+
+    await recordClickAggregate(tx, userId, allowed);
+
+    return {
+      profile: toGameProfile(updated),
+      earned: earned.toString(),
+      rejected,
+    };
+  });
+}
+
+export async function processSync(userId: string): Promise<SyncResponse | null> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT user_id FROM profiles WHERE user_id = ${userId} FOR UPDATE`;
+
+    const profile = await tx.profile.findUnique({ where: { userId } });
+    if (!profile) return null;
+
+    const now = new Date();
+    const regen = regenEnergy(
+      profile.energy,
+      profile.energyMax,
+      profile.lastEnergyAt,
+      now,
+    );
+    const lastSync = profile.lastSyncAt ?? profile.lastActiveAt ?? now;
+    let offlineEarned = 0n;
+    let autoclickEarned = 0n;
+    let nextAutoclickAt = profile.lastAutoclickAt;
+
+    const lastActive = profile.lastActiveAt ?? lastSync;
+    const idleMs = now.getTime() - lastActive.getTime();
+    const deltaMs = Math.max(0, now.getTime() - lastSync.getTime());
+    const cappedMs = Math.min(deltaMs, OFFLINE_CAP_MS);
+
+    const autoclick = await hasActiveAutoclick(userId, tx);
+
+    if (autoclick) {
+      const tickFrom = profile.lastAutoclickAt ?? lastSync;
+      const rawTicks = Math.floor(
+        (now.getTime() - tickFrom.getTime()) / AUTOCLICK_INTERVAL_MS,
+      );
+      const ticks = Math.min(
+        Math.max(0, rawTicks),
+        AUTOCLICK_MAX_TICKS_PER_SYNC,
+      );
+      autoclickEarned = BigInt(
+        AUTOCLICK_PER_TICK * ticks * baseClickValue(profile.level),
+      );
+      if (ticks > 0) {
+        nextAutoclickAt = new Date(
+          tickFrom.getTime() + ticks * AUTOCLICK_INTERVAL_MS,
+        );
+      }
+    } else if (idleMs >= OFFLINE_IDLE_MS && cappedMs > 1000 && lastSync < now) {
+      const rate = baseClickValue(profile.level) * OFFLINE_PCT_DEFAULT;
+      const ticks = Math.floor(cappedMs / 1000);
+      offlineEarned = BigInt(Math.floor(rate * ticks));
+    }
+
+    const totalGain = offlineEarned + autoclickEarned;
+    const leveled = applyXpGain(profile.level, profile.xp, totalGain);
+
+    const updated = await tx.profile.update({
+      where: { userId },
+      data: {
+        coins: profile.coins + totalGain,
+        level: leveled.level,
+        xp: leveled.xp,
+        lastSyncAt: now,
+        lastActiveAt: now,
+        lastAutoclickAt: nextAutoclickAt,
+        energy: regen.energy,
+        lastEnergyAt: regen.lastEnergyAt,
+      },
+    });
+
+    const showSummary = offlineEarned > 0n || autoclickEarned > 0n;
+
+    return {
+      profile: toGameProfile(updated),
+      offlineEarned: offlineEarned.toString(),
+      autoclickEarned: autoclickEarned.toString(),
+      showSummary,
+    };
+  });
+}

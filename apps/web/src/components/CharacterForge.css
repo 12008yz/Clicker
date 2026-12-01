@@ -1,0 +1,341 @@
+.forge-arena {
+  position: relative;
+  width: min(88vw, 320px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.forge-arena:disabled {
+  cursor: not-allowed;
+  opacity: 0.88;
+}
+
+.forge-arena__glow {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(123, 97, 255, 0.35) 0%,
+    rgba(255, 159, 67, 0.15) 45%,
+    transparent 70%
+  );
+  border: 2px solid rgba(123, 97, 255, 0.45);
+  box-shadow: 0 0 48px rgba(123, 97, 255, 0.35);
+  pointer-events: none;
+}
+
+.chip-smith {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.chip-limb {
+  stroke-width: 13;
+}
+
+.chip-smith--s1 .chip-body,
+.chip-smith--s1 .chip-head-shell {
+  fill: #9a8468;
+}
+.chip-smith--s1 .chip-limb {
+  stroke: #b8956a;
+}
+.chip-smith--s1 .chip-metal-dark {
+  fill: #5c4d3d;
+}
+.chip-smith--s1 .chip-boot {
+  fill: #4a3f32;
+}
+.chip-smith--s1 .chip-core {
+  fill: #3d3428;
+}
+.chip-smith--s1 .chip-pin {
+  fill: #c4a574;
+}
+.chip-smith--s1 .chip-hammer-head {
+  fill: #6a5a48;
+}
+
+.chip-smith--s2 .chip-body,
+.chip-smith--s2 .chip-head-shell {
+  fill: #6d7d92;
+}
+.chip-smith--s2 .chip-limb {
+  stroke: #8a9bb2;
+}
+.chip-smith--s2 .chip-metal-dark {
+  fill: #3a4250;
+}
+.chip-smith--s2 .chip-boot {
+  fill: #2e3540;
+}
+.chip-smith--s2 .chip-core {
+  fill: #252b36;
+}
+.chip-smith--s2 .chip-pin {
+  fill: #aab4c8;
+}
+.chip-smith--s2 .chip-hammer-head {
+  fill: #707a8e;
+}
+.chip-smith--s2 .chip-apron {
+  fill: #ff9f43;
+}
+
+.chip-smith--s3 .chip-body,
+.chip-smith--s3 .chip-head-shell {
+  fill: #5c6e8a;
+}
+.chip-smith--s3 .chip-limb {
+  stroke: #9aa8c4;
+}
+.chip-smith--s3 .chip-metal-dark {
+  fill: #3d4658;
+}
+.chip-smith--s3 .chip-boot {
+  fill: #2a3040;
+}
+.chip-smith--s3 .chip-core {
+  fill: #1a2030;
+}
+.chip-smith--s3 .chip-pin {
+  fill: #ffd666;
+}
+.chip-smith--s3 .chip-hammer-head {
+  fill: #e8c547;
+}
+.chip-smith--s3 .chip-apron {
+  fill: #ffb347;
+}
+.chip-smith--s3 .chip-visor {
+  fill: rgba(123, 97, 255, 0.55);
+}
+.chip-smith--s3 .chip-crown {
+  fill: #7b61ff;
+}
+
+.chip-anvil-body {
+  fill: #3a3a4a;
+}
+.chip-anvil-face {
+  fill: #6a6a80;
+}
+.chip-ingot {
+  fill: #ff9f43;
+  filter: drop-shadow(0 0 4px rgba(255, 159, 67, 0.7));
+  animation: ingot-heat 1.6s ease-in-out infinite;
+}
+
+@keyframes ingot-heat {
+  0%,
+  100% {
+    fill: #ff9f43;
+  }
+  50% {
+    fill: #ffb347;
+  }
+}
+
+.chip-forge-fire {
+  pointer-events: none;
+  transform-origin: 99px 112px;
+  transform-box: view-box;
+}
+
+.chip-forge-glow {
+  fill: url(#forgeGlow);
+  opacity: 0.75;
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: forge-glow-pulse 1.4s ease-in-out infinite;
+}
+
+.chip-flame {
+  fill: url(#flameGrad);
+  transform-origin: 99px 112px;
+  transform-box: fill-box;
+}
+
+.chip-flame--1 {
+  animation: flame-flicker 0.55s ease-in-out infinite alternate;
+}
+
+.chip-flame--2 {
+  opacity: 0.85;
+  animation: flame-flicker 0.4s ease-in-out infinite alternate-reverse;
+}
+
+.chip-ember {
+  fill: #ffcc66;
+  opacity: 0.9;
+}
+
+.chip-ember--1 {
+  animation: ember-rise 1.8s ease-out infinite;
+}
+
+.chip-ember--2 {
+  animation: ember-rise 2.2s ease-out 0.4s infinite;
+}
+
+.chip-ember--3 {
+  animation: ember-rise 1.6s ease-out 0.8s infinite;
+}
+
+@keyframes forge-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes flame-flicker {
+  0% {
+    transform: scaleY(0.92) scaleX(0.96);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scaleY(1.12) scaleX(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes ember-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+
+.forge-arena--tired .chip-forge-fire {
+  opacity: 0.35;
+}
+
+.forge-arena--tired .chip-forge-fire .chip-flame,
+.forge-arena--tired .chip-forge-fire .chip-ember {
+  animation-play-state: paused;
+}
+
+.forge-arena--punch .chip-forge-fire {
+  animation: forge-burst 320ms ease-out;
+}
+
+@keyframes forge-burst {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.chip-eye {
+  fill: #5dffc8;
+}
+.chip-smith--s1 .chip-eye {
+  fill: #a8e6cf;
+}
+
+.forge-arena--tired .chip-eye {
+  fill: #4a5568;
+  transform: scaleY(0.35);
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.chip-led {
+  fill: #ff9f43;
+  animation: chip-pulse 1.8s ease-in-out infinite;
+}
+.chip-led--delay {
+  animation-delay: 0.25s;
+}
+.chip-led--delay2 {
+  animation-delay: 0.5s;
+}
+.forge-arena--tired .chip-led {
+  animation: none;
+  fill: #3d4455;
+}
+
+@keyframes chip-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.chip-hammer-pivot {
+  transform-origin: 128px 86px;
+  transform-box: view-box;
+  transition: transform 90ms cubic-bezier(0.25, 0.9, 0.35, 1.05);
+}
+
+.forge-arena:not(.forge-arena--punch) .chip-hammer-pivot {
+  animation: chip-hammer-idle 2.4s ease-in-out infinite;
+}
+
+@keyframes chip-hammer-idle {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+.forge-arena--punch .chip-hammer-pivot {
+  animation: none;
+  transform: rotate(48deg);
+}
+
+.chip-sparks {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.forge-arena--punch .chip-sparks {
+  animation: chip-spark-pop 280ms ease-out forwards;
+}
+
+@keyframes chip-spark-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.5);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px) scale(1.05);
+  }
+}
