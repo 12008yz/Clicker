@@ -354,11 +354,11 @@ DoD: 2 тестовых чата + 1 реферал.
 
 ## 15. Compliance перед публичным релизом
 
-- [ ] COPY_GUIDE: бот, Mini App, инвойсы, канал, реклама
-- [ ] `docs/PRIVACY.md`, `docs/TERMS.md` — ссылка в профиле и `/help`
-- [ ] Нет withdraw / курса / гарантии GRAM
-- [ ] Только XTR
-- [ ] Храним минимум: telegram_id, username, игровой прогресс
+- [x] COPY_GUIDE: бот, Mini App, инвойсы, канал, реклама (см. PRE_LAUNCH.md)
+- [x] `docs/PRIVACY.md`, `docs/TERMS.md` — ссылка в профиле и `/help`
+- [x] Нет withdraw / курса / гарантии GRAM (UI + legal)
+- [x] Только XTR (Stars в магазине)
+- [x] Храним минимум: telegram_id, username, игровой прогресс (privacy)
 
 Privacy/Terms **черновик** можно в Phase 0, обязательны к публичному трафику.
 

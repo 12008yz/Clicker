@@ -33,6 +33,18 @@
   background: var(--accent);
 }
 
+.profile-legal__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+
+.profile-legal__links a {
+  color: var(--accent);
+}
+
 .profile-cosmetics {
   list-style: none;
   margin: 0;

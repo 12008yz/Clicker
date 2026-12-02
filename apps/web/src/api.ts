@@ -13,6 +13,8 @@ import type {
   ClanLeaderboardResponse,
   SeasonClaimTierResponse,
   SeasonCurrentResponse,
+  LegalDoc,
+  LegalDocId,
 } from "@tapforge/shared";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
@@ -166,6 +168,10 @@ export async function claimChest(
     token,
     body: JSON.stringify({}),
   });
+}
+
+export async function fetchLegalDoc(doc: LegalDocId): Promise<LegalDoc> {
+  return api<LegalDoc>(`/legal/${doc}`);
 }
 
 export async function fetchSeasonCurrent(

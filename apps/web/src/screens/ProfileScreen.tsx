@@ -189,6 +189,18 @@ export function ProfileScreen({ token, me, active, onMe }: Props) {
         )}
       </section>
 
+      <section className="profile-card profile-legal">
+        <h3>Правовая информация</h3>
+        <p className="muted small">
+          Игра для развлечения. Монеты не выводятся. Подарки за активность — на
+          усмотрение команды, без гарантии.
+        </p>
+        <div className="profile-legal__links">
+          <a href="#legal/privacy">Конфиденциальность</a>
+          <a href="#legal/terms">Пользовательское соглашение</a>
+        </div>
+      </section>
+
       <section className="profile-card">
         <h3>Косметика</h3>
         {loading ? (

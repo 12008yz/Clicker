@@ -30,7 +30,7 @@ export const DAILY_QUEST_TEMPLATES: QuestTemplate[] = [
   {
     id: "earn_250",
     title: "Добыча за смену",
-    description: "Заработай 250 монет ударами",
+    description: "Собери 250 монет ударами",
     kind: "coins_earned",
     target: 250,
     rewardCoins: 200,

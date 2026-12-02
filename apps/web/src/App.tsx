@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { APP_NAME } from "@tapforge/shared";
+import { APP_NAME, type LegalDocId } from "@tapforge/shared";
+import { LegalOverlay } from "./components/LegalOverlay";
 import { BottomNav, type Tab } from "./components/BottomNav";
 import { SummaryModal } from "./components/SummaryModal";
 import { useAuth } from "./hooks/useAuth";
@@ -11,9 +12,18 @@ import { LeaderboardScreen } from "./screens/LeaderboardScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
 import "./App.css";
 
+function legalFromHash(): LegalDocId | null {
+  if (window.location.hash === "#legal/privacy") return "privacy";
+  if (window.location.hash === "#legal/terms") return "terms";
+  return null;
+}
+
 export function App() {
   const { token, me, setMe, mode, error, loading, refreshMe } = useAuth();
   const [tab, setTab] = useState<Tab>("game");
+  const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(() =>
+    legalFromHash(),
+  );
   const [tapping, setTapping] = useState(false);
   const [punch, setPunch] = useState(false);
   const [lastEarned, setLastEarned] = useState<string | null>(null);
@@ -52,6 +62,17 @@ export function App() {
   useEffect(() => {
     if (me) comboTierRef.current = me.combo.tier;
   }, [me]);
+
+  useEffect(() => {
+    const onHash = () => {
+      const doc = legalFromHash();
+      setLegalDoc(doc);
+      if (doc) setTab("mine");
+    };
+    onHash();
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   const onTap = async () => {
     if (!token || !me || tapping) return;
@@ -119,6 +140,19 @@ export function App() {
           offline={summary.offline}
           autoclick={summary.autoclick}
           onClose={() => setSummary(null)}
+        />
+      )}
+      {legalDoc && (
+        <LegalOverlay
+          docId={legalDoc}
+          onClose={() => {
+            history.replaceState(
+              null,
+              "",
+              `${window.location.pathname}${window.location.search}`,
+            );
+            setLegalDoc(null);
+          }}
         />
       )}
 
