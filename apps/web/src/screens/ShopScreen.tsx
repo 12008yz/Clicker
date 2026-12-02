@@ -46,13 +46,13 @@ export function ShopScreen({ token, onPurchased }: Props) {
 
   return (
     <div className="shop-screen">
-      <h2>Усиления</h2>
-      <p className="shop-disclaimer">
+      <h2 className="screen-title">Усиления</h2>
+      <p className="screen-sub">
         Усилители за Telegram Stars. Покупка только внутри Telegram.
       </p>
       {error && <p className="error">{error}</p>}
       {items.map((item) => (
-        <article key={item.sku} className="shop-card">
+        <article key={item.sku} className="shop-card glass-card">
           <h3>
             {item.title}
             {item.sku === SKU_AUTOCLICK_2H && (
@@ -60,7 +60,7 @@ export function ShopScreen({ token, onPurchased }: Props) {
             )}
           </h3>
           <p>{item.description}</p>
-          <button type="button" onClick={() => buy(item.sku)}>
+          <button type="button" className="btn-primary" onClick={() => buy(item.sku)}>
             {item.starsPrice} ⭐
           </button>
         </article>

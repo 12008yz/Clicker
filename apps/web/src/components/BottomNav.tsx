@@ -2,14 +2,136 @@ import "./BottomNav.css";
 
 export type Tab = "game" | "mine" | "friends" | "rewards" | "shop";
 
-type Item = { id: Tab; label: string; icon: string };
+type Item = {
+  id: Tab;
+  label: string;
+  Icon: (props: { active: boolean }) => JSX.Element;
+};
+
+function IconForge({ active }: { active: boolean }) {
+  const c = active ? "var(--accent)" : "currentColor";
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M7 14h10l-1.5 5h-7L7 14Z"
+        stroke={c}
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9 14V9.5c0-1.5 1.2-2.5 3-2.5s3 1 3 2.5V14"
+        stroke={c}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12 7V4M10 5.5l2-1.5 2 1.5"
+        stroke={c}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function IconShop({ active }: { active: boolean }) {
+  const c = active ? "var(--accent)" : "currentColor";
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M5 10h14l-1 9H6L5 10Z"
+        stroke={c}
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9 10V7a3 3 0 0 1 6 0v3"
+        stroke={c}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12 13v3"
+        stroke={c}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function IconGift({ active }: { active: boolean }) {
+  const c = active ? "var(--accent)" : "currentColor";
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect
+        x="4"
+        y="10"
+        width="16"
+        height="10"
+        rx="2"
+        stroke={c}
+        strokeWidth="1.75"
+      />
+      <path d="M4 14h16M12 10v10" stroke={c} strokeWidth="1.75" />
+      <path
+        d="M12 10c-2-3-5-3-5-1.2S9.5 11 12 10c2.5 1 5 .6 5-1.2S14 7 12 10Z"
+        stroke={c}
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function IconTrophy({ active }: { active: boolean }) {
+  const c = active ? "var(--accent)" : "currentColor";
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M8 5h8v5a4 4 0 0 1-8 0V5Z"
+        stroke={c}
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8 7H5.5A2.5 2.5 0 0 0 5.5 12H8M16 7h2.5A2.5 2.5 0 0 1 18.5 12H16"
+        stroke={c}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+      <path
+        d="M10 14h4v2a2 2 0 0 1-2 2h0a2 2 0 0 1-2-2v-2ZM9 20h6"
+        stroke={c}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function IconUser({ active }: { active: boolean }) {
+  const c = active ? "var(--accent)" : "currentColor";
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <circle cx="12" cy="8" r="3.25" stroke={c} strokeWidth="1.75" />
+      <path
+        d="M5.5 19c1.5-3 4-4.5 6.5-4.5S17 16 18.5 19"
+        stroke={c}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 
 const items: Item[] = [
-  { id: "game", label: "Кузница", icon: "⚒" },
-  { id: "shop", label: "Усиления", icon: "🛒" },
-  { id: "rewards", label: "Награды", icon: "🎁" },
-  { id: "friends", label: "Топ", icon: "🏆" },
-  { id: "mine", label: "Профиль", icon: "👤" },
+  { id: "game", label: "Кузница", Icon: IconForge },
+  { id: "shop", label: "Усиления", Icon: IconShop },
+  { id: "rewards", label: "Награды", Icon: IconGift },
+  { id: "friends", label: "Топ", Icon: IconTrophy },
+  { id: "mine", label: "Профиль", Icon: IconUser },
 ];
 
 type Props = {
@@ -20,17 +142,22 @@ type Props = {
 export function BottomNav({ tab, onTab }: Props) {
   return (
     <nav className="bottom-nav bottom-nav--five">
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          className={tab === item.id ? "active" : ""}
-          onClick={() => onTab(item.id)}
-        >
-          <span className="bottom-nav__icon">{item.icon}</span>
-          <span className="bottom-nav__label">{item.label}</span>
-        </button>
-      ))}
+      {items.map((item) => {
+        const active = tab === item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            className={active ? "active" : ""}
+            onClick={() => onTab(item.id)}
+          >
+            <span className="bottom-nav__icon">
+              <item.Icon active={active} />
+            </span>
+            <span className="bottom-nav__label">{item.label}</span>
+          </button>
+        );
+      })}
     </nav>
   );
 }

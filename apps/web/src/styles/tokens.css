@@ -1,15 +1,18 @@
-/* TapForge — Forge Night (ref: Bang Studio Telegram Clicker) */
+/* TapForge — Forge Night */
 
 :root {
   --bg-0: #0a0a12;
   --bg-1: #12121f;
   --bg-card: rgba(255, 255, 255, 0.06);
+  --bg-card-strong: rgba(255, 255, 255, 0.09);
   --stroke: rgba(255, 255, 255, 0.1);
+  --stroke-strong: rgba(255, 255, 255, 0.16);
 
   --accent: #ff9f43;
   --accent-dim: #e88a2d;
   --accent-glow: rgba(255, 159, 67, 0.45);
   --secondary: #7b61ff;
+  --secondary-glow: rgba(123, 97, 255, 0.4);
 
   --text: var(--tg-theme-text-color, #f4f4f8);
   --text-muted: var(--tg-theme-hint-color, #8b8ba3);
@@ -17,9 +20,12 @@
   --bg-secondary: var(--tg-theme-secondary-bg-color, var(--bg-1));
 
   --radius-sm: 12px;
+  --radius-md: 16px;
   --radius-lg: 20px;
   --radius-pill: 999px;
   --tap-size: min(72vw, 280px);
 
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.35);
 }
+

@@ -10,15 +10,6 @@
 .game-hud {
   flex-shrink: 0;
   padding: 12px 14px;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(
-    165deg,
-    rgba(123, 97, 255, 0.12) 0%,
-    rgba(255, 255, 255, 0.04) 45%,
-    rgba(10, 10, 18, 0.85) 100%
-  );
-  border: 1px solid var(--stroke);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
 }
 
 .game-hud__top {

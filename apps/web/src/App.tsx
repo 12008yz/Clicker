@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { APP_NAME, type LegalDocId } from "@tapforge/shared";
+import type { LegalDocId } from "@tapforge/shared";
 import { LegalOverlay } from "./components/LegalOverlay";
 import { BottomNav, type Tab } from "./components/BottomNav";
+import { SplashScreen } from "./components/SplashScreen";
 import { SummaryModal } from "./components/SummaryModal";
 import { useAuth } from "./hooks/useAuth";
 import { useComboDisplay } from "./hooks/useComboDisplay";
@@ -87,11 +88,7 @@ export function App() {
   const comboDisplay = useComboDisplay(me?.combo ?? { streak: 0, tier: 0, mult: 1 }, tapSeq);
 
   if (loading) {
-    return (
-      <div className="app-shell">
-        <p className="muted center">Загрузка {APP_NAME}…</p>
-      </div>
-    );
+    return <SplashScreen />;
   }
 
   if (error || !token || !me) {

@@ -53,16 +53,19 @@
 
 .forge-arena__glow {
   position: absolute;
-  inset: 8%;
+  inset: 6%;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(123, 97, 255, 0.35) 0%,
-    rgba(255, 159, 67, 0.15) 45%,
-    transparent 70%
+    rgba(255, 159, 67, 0.28) 0%,
+    rgba(123, 97, 255, 0.22) 42%,
+    transparent 72%
   );
-  border: 2px solid rgba(123, 97, 255, 0.45);
-  box-shadow: 0 0 48px rgba(123, 97, 255, 0.35);
+  border: 2px solid rgba(255, 159, 67, 0.35);
+  box-shadow:
+    0 0 40px rgba(255, 159, 67, 0.35),
+    0 0 72px rgba(123, 97, 255, 0.28),
+    inset 0 0 28px rgba(255, 159, 67, 0.12);
   pointer-events: none;
 }
 

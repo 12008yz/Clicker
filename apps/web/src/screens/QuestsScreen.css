@@ -5,16 +5,6 @@
   padding-bottom: 8px;
 }
 
-.quests-screen__head h2 {
-  margin: 0 0 6px;
-  font-size: 1.25rem;
-}
-
-.quests-screen__points {
-  margin: 8px 0 0;
-  font-size: 0.9rem;
-}
-
 .quest-list {
   list-style: none;
   margin: 0;
@@ -22,13 +12,6 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.quest-card {
-  background: var(--bg-card);
-  border: 1px solid var(--stroke);
-  border-radius: var(--radius-lg);
-  padding: 14px;
 }
 
 .quest-card__top {
@@ -51,38 +34,12 @@
 }
 
 .quest-card__bar {
-  height: 8px;
-  background: #0d0d12;
-  border-radius: var(--radius-pill);
-  overflow: hidden;
   margin: 10px 0 6px;
-}
-
-.quest-card__fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--secondary), var(--accent));
-  border-radius: var(--radius-pill);
 }
 
 .quest-card__progress {
   margin: 0 0 10px;
   font-size: 0.8rem;
-}
-
-.quest-card__claim {
-  width: 100%;
-  padding: 10px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: #0a0a12;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.quest-card__claim:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 .quest-card__done {

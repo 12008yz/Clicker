@@ -72,13 +72,12 @@ export function QuestsScreen({
         onPremiumPurchased={onStreakMaybe}
       />
       <header className="quests-screen__head">
-        <h2>Ежедневные задания</h2>
-        <p className="muted small">
+        <h2 className="screen-title">Ежедневные задания</h2>
+        <p className="screen-sub">
           День {data.gameDate}
           {data.dailyLogin ? " · в кузнице" : ""}
-        </p>
-        <p className="quests-screen__points">
-          Очки за сегодня: <strong>{data.questPointsToday}</strong>
+          {" · "}
+          очки сегодня: <strong>{data.questPointsToday}</strong>
         </p>
       </header>
 
@@ -87,15 +86,15 @@ export function QuestsScreen({
           const pct = Math.min(100, (q.progress / q.target) * 100);
           const canClaim = q.completed && !q.claimed;
           return (
-            <li key={q.templateId} className="quest-card">
+            <li key={q.templateId} className="quest-card glass-card">
               <div className="quest-card__top">
                 <h3>{q.title}</h3>
-                <span className="quest-card__reward">+{q.rewardCoins} 🪙</span>
+                <span className="quest-card__reward">+{q.rewardCoins}</span>
               </div>
               <p className="muted small">{q.description}</p>
-              <div className="quest-card__bar">
+              <div className="progress-track quest-card__bar">
                 <div
-                  className="quest-card__fill"
+                  className="progress-fill"
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -110,7 +109,7 @@ export function QuestsScreen({
               ) : (
                 <button
                   type="button"
-                  className="quest-card__claim"
+                  className={canClaim ? "btn-primary" : "btn-ghost"}
                   disabled={!canClaim || claiming === q.templateId}
                   onClick={() => void onClaim(q.templateId)}
                 >

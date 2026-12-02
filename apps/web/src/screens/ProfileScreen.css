@@ -8,13 +8,6 @@
   margin: 0 0 4px;
 }
 
-.profile-card {
-  background: var(--bg-card);
-  border: 1px solid var(--stroke);
-  border-radius: var(--radius-lg);
-  padding: 14px;
-}
-
 .profile-card h3 {
   margin: 0 0 8px;
   font-size: 1rem;
@@ -30,7 +23,7 @@
 
 .profile-bar__fill {
   height: 100%;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--secondary), var(--accent));
 }
 
 .profile-legal__links {

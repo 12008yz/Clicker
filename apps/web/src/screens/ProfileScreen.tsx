@@ -92,7 +92,7 @@ export function ProfileScreen({ token, me, active, onMe }: Props) {
       </header>
 
       {referral && (
-        <section className="profile-card">
+        <section className="profile-card glass-card">
           <h3>Пригласить друга</h3>
           <p className="muted small">{referral.hint}</p>
           {referral.botStartUrl ? (
@@ -149,7 +149,7 @@ export function ProfileScreen({ token, me, active, onMe }: Props) {
         </section>
       )}
 
-      <section className="profile-card">
+      <section className="profile-card glass-card">
         <h3>Клан</h3>
         {clan?.clan ? (
           <>
@@ -210,7 +210,7 @@ export function ProfileScreen({ token, me, active, onMe }: Props) {
         {clanError ? <p className="error small">{clanError}</p> : null}
       </section>
 
-      <section className="profile-card">
+      <section className="profile-card glass-card">
         <h3>Сундук недели</h3>
         <p className="muted small">
           {chest.weekStart} · {chest.progress}/{chest.target} кликов
@@ -232,7 +232,7 @@ export function ProfileScreen({ token, me, active, onMe }: Props) {
         )}
       </section>
 
-      <section className="profile-card profile-legal">
+      <section className="profile-card glass-card profile-legal">
         <h3>Правовая информация</h3>
         <p className="muted small">
           Игра для развлечения. Монеты не выводятся. Подарки за активность — на
@@ -244,7 +244,7 @@ export function ProfileScreen({ token, me, active, onMe }: Props) {
         </div>
       </section>
 
-      <section className="profile-card">
+      <section className="profile-card glass-card">
         <h3>Косметика</h3>
         {loading ? (
           <p className="muted">Загрузка…</p>

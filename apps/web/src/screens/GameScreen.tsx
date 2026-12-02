@@ -63,7 +63,7 @@ export function GameScreen({
 
   return (
     <div className="game-screen game-screen--full">
-      <header className="game-hud">
+      <header className="game-hud glass-card">
         <div className="game-hud__top">
           <div className="game-hud__balance">
             <span className="coin-ico" aria-hidden />
@@ -72,7 +72,7 @@ export function GameScreen({
             </span>
           </div>
           <div className="game-hud__meta">
-            <span className="game-hud__rank">{rank.tier}</span>
+            <span className="game-hud__rank">{rankLabel(rank.tier)}</span>
             <span className="game-hud__level">Ур. {me.profile.level}</span>
           </div>
         </div>
@@ -158,4 +158,19 @@ function formatCompact(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
   return String(Math.floor(n));
+}
+
+function rankLabel(tier: string): string {
+  const map: Record<string, string> = {
+    Bronze: "Бронза",
+    Silver: "Серебро",
+    Steel: "Сталь",
+    Gold: "Золото",
+    Platinum: "Платина",
+    Mythril: "Мифрил",
+    Epic: "Эпик",
+    Legend: "Легенда",
+    "Forge Master": "Мастер кузни",
+  };
+  return map[tier] ?? tier;
 }
