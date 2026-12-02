@@ -9,7 +9,18 @@ export default defineConfig({
   // Прод на том же домене, что и pyBot: VITE_BASE_PATH=/tapforge/
   base: process.env.VITE_BASE_PATH || "/",
   envDir: repoRoot,
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: "strip-crossorigin",
+      transformIndexHtml(html) {
+        return html.replace(/\s+crossorigin(="[^"]*")?/g, "");
+      },
+    },
+  ],
+  build: {
+    target: "es2020",
+  },
   server: {
     port: 5173,
     host: true,
