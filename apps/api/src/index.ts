@@ -30,7 +30,14 @@ const app = Fastify({
 });
 
 await app.register(cors, {
-  origin: env.CORS_ORIGIN,
+  origin: (origin, cb) => {
+    // Mini App и браузер: тот же домен; на части Android Origin пустой/null
+    if (!origin || origin === "null" || origin === env.CORS_ORIGIN) {
+      cb(null, true);
+      return;
+    }
+    cb(new Error("CORS"), false);
+  },
   methods: ["GET", "POST", "PATCH", "OPTIONS"],
 });
 

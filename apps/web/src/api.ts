@@ -17,7 +17,10 @@ import type {
   LegalDocId,
 } from "@tapforge/shared";
 
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
+// Прод на том же домене: пустой URL → запросы на /auth, /game… (важно для Mini App на телефоне)
+const API_URL =
+  import.meta.env.VITE_API_URL ??
+  (import.meta.env.DEV ? "http://localhost:3000" : "");
 
 export type AuthResult = {
   token: string;
