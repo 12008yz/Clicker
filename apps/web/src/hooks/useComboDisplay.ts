@@ -26,31 +26,40 @@ export function useComboDisplay(combo: ComboState, tapSeq: number) {
   };
 
   useEffect(() => {
+    const prevStreak = streakRef.current;
+    streakRef.current = combo.streak;
+
     const serverReset =
-      combo.streak < streakRef.current ||
-      (combo.streak <= 1 && combo.mult <= 1.001 && peakRef.current > 1.001);
+      combo.streak < prevStreak ||
+      (combo.streak <= 1 && combo.mult <= 1.001 && peakRef.current > 1.02);
 
     if (serverReset) {
       sessionStreakRef.current = combo.streak;
       const next = comboMomentumMult(combo.streak);
       peakRef.current = next;
       targetRef.current = next;
-      if (combo.mult <= 1.001) setDisplay(next);
+      setDisplay(next);
+      if (combo.streak <= 0 && combo.tier === 0) {
+        setVisible(false);
+      }
+    } else if (combo.streak > sessionStreakRef.current) {
+      sessionStreakRef.current = combo.streak;
     }
 
-    sessionStreakRef.current = Math.max(sessionStreakRef.current, combo.streak);
-    streakRef.current = combo.streak;
+    const visual = comboMomentumMult(sessionStreakRef.current);
+    if (!serverReset) {
+      peakRef.current = Math.max(peakRef.current, visual, combo.mult);
+      targetRef.current = Math.max(targetRef.current, visual);
+    }
 
-    const visual = comboMomentumMult(
-      Math.max(combo.streak, sessionStreakRef.current),
-    );
-    peakRef.current = Math.max(peakRef.current, visual, combo.mult);
-    targetRef.current = Math.max(targetRef.current, visual);
-
-    if (combo.tier > 0 || targetRef.current > 1.001) {
+    if (
+      tapSeq > 0 &&
+      (combo.tier > 0 || sessionStreakRef.current > 0) &&
+      targetRef.current > 1.001
+    ) {
       setVisible(true);
     }
-  }, [combo.mult, combo.tier, combo.streak]);
+  }, [combo.mult, combo.tier, combo.streak, tapSeq]);
 
   useEffect(() => {
     if (tapSeq === 0) return;

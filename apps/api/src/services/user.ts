@@ -1,7 +1,7 @@
 import type { TelegramWebAppUser } from "../auth/telegram-init-data.js";
 import { prisma } from "../lib/prisma.js";
 import {
-  comboStateFromStreak,
+  comboStateEffective,
   streakFireTier,
   type MeResponse,
 } from "@tapforge/shared";
@@ -26,6 +26,7 @@ function toMeResponse(
       lastActiveAt: Date | null;
       lastSyncAt: Date | null;
       comboStreak: number;
+      lastClickRequestAt: Date | null;
       streakDays: number;
     };
   },
@@ -51,7 +52,10 @@ function toMeResponse(
       streakFireTier: streakFireTier(user.profile.streakDays),
     },
     boosts,
-    combo: comboStateFromStreak(user.profile.comboStreak),
+    combo: comboStateEffective(
+      user.profile.comboStreak,
+      user.profile.lastClickRequestAt?.getTime() ?? null,
+    ),
     ...extras,
   };
 }

@@ -9,6 +9,7 @@ import {
   applyXpGain,
   baseClickValue,
   comboMultForStreak,
+  comboStateEffective,
   comboStateFromStreak,
   comboTierForStreak,
   streakFireTier,
@@ -103,7 +104,10 @@ export async function processClick(
         profile: toGameProfile(rested),
         earned: "0",
         rejected: count,
-        combo: comboStateFromStreak(profile.comboStreak),
+        combo: comboStateEffective(
+          profile.comboStreak,
+          profile.lastClickRequestAt?.getTime() ?? null,
+        ),
       };
     }
 

@@ -4,6 +4,7 @@ import {
   advanceComboState,
   advanceComboStateBatch,
   comboMomentumMult,
+  comboStateEffective,
   COMBO_GAP_RESET_MS,
   COMBO_MIN_REQUEST_GAP_MS,
   comboTierForStreak,
@@ -35,6 +36,28 @@ describe("comboMomentumMult", () => {
     assert.ok(comboMomentumMult(0) === 1);
     assert.ok(comboMomentumMult(5) > 1 && comboMomentumMult(5) < 1.15);
     assert.equal(comboMomentumMult(10), 1.15);
+  });
+});
+
+describe("comboStateEffective", () => {
+  const base = 5_000_000;
+
+  it("returns zeroed combo after idle gap", () => {
+    const r = comboStateEffective(25, base, base + COMBO_GAP_RESET_MS + 1);
+    assert.equal(r.streak, 0);
+    assert.equal(r.tier, 0);
+    assert.equal(r.mult, 1);
+  });
+
+  it("keeps combo inside active gap", () => {
+    const r = comboStateEffective(25, base, base + 500);
+    assert.equal(r.streak, 25);
+    assert.ok(r.tier >= 2);
+  });
+
+  it("zeros stale streak without last click time", () => {
+    const r = comboStateEffective(12, null, base);
+    assert.equal(r.streak, 0);
   });
 });
 

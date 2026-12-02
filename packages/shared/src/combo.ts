@@ -96,6 +96,20 @@ export function comboStateFromStreak(streak: number): {
   };
 }
 
+/** Для /me и чтений: серия сброшена, если давно не было POST /game/click. */
+export function comboStateEffective(
+  streak: number,
+  lastClickRequestAtMs: number | null | undefined,
+  nowMs = Date.now(),
+): { streak: number; tier: ComboTier; mult: number } {
+  if (streak <= 0) return comboStateFromStreak(0);
+  if (lastClickRequestAtMs == null) return comboStateFromStreak(0);
+  if (nowMs - lastClickRequestAtMs > COMBO_GAP_RESET_MS) {
+    return comboStateFromStreak(0);
+  }
+  return comboStateFromStreak(streak);
+}
+
 export function comboTierForStreak(streak: number): ComboTier {
   let tier: ComboTier = 0;
   for (const row of COMBO_TIERS) {
