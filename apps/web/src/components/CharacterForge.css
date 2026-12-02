@@ -7,6 +7,9 @@
   background: transparent;
   cursor: pointer;
   padding: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 
 .forge-arena:disabled {

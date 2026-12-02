@@ -1,3 +1,4 @@
+import type { KeyboardEvent, PointerEvent } from "react";
 import { characterStage, type MeResponse } from "@tapforge/shared";
 import "./CharacterForge.css";
 
@@ -10,6 +11,24 @@ type Props = {
 };
 
 export function CharacterForge({ me, onTap, disabled, tired, punch }: Props) {
+  const handleTap = () => {
+    if (disabled) return;
+    onTap();
+  };
+
+  const handlePointerDown = (e: PointerEvent<HTMLButtonElement>) => {
+    if (disabled) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    handleTap();
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (disabled) return;
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    handleTap();
+  };
   const stage = characterStage(me.profile.level);
   const fire = me.profile.streakFireTier ?? 0;
   const frame = me.equippedCosmetics.find((c) => c.kind === "frame");
@@ -27,7 +46,8 @@ export function CharacterForge({ me, onTap, disabled, tired, punch }: Props) {
       ]
         .filter(Boolean)
         .join(" ")}
-      onClick={onTap}
+      onPointerDown={handlePointerDown}
+      onKeyDown={handleKeyDown}
       disabled={disabled}
       aria-label="Кузнец-чип — удар по наковальне"
     >

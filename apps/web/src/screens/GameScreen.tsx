@@ -14,7 +14,9 @@ type Props = {
   me: MeResponse;
   onTap: () => void;
   onBoost: () => void;
-  tapping: boolean;
+  canTap: boolean;
+  tired: boolean;
+  pendingTaps: number;
   lastEarned: string | null;
   punch: boolean;
   comboMult: number;
@@ -25,7 +27,9 @@ export function GameScreen({
   me,
   onTap,
   onBoost,
-  tapping,
+  canTap,
+  tired,
+  pendingTaps,
   lastEarned,
   punch,
   comboMult,
@@ -42,9 +46,10 @@ export function GameScreen({
     xpNeed > 0n
       ? Math.min(100, Number((xpNow * 10000n) / xpNeed) / 100)
       : 100;
+  const displayEnergy = Math.max(0, me.profile.energy - pendingTaps);
   const energyPct =
     me.profile.energyMax > 0
-      ? (me.profile.energy / me.profile.energyMax) * 100
+      ? (displayEnergy / me.profile.energyMax) * 100
       : 0;
 
   return (
@@ -88,8 +93,8 @@ export function GameScreen({
         <CharacterForge
           me={me}
           onTap={onTap}
-          disabled={tapping || me.profile.energy < 1}
-          tired={me.profile.energy < 1}
+          disabled={!canTap}
+          tired={tired}
           punch={punch}
         />
         {lastEarned && lastEarned !== "0" && (
@@ -114,7 +119,7 @@ export function GameScreen({
           />
         </div>
         <span className="energy-row__text">
-          {me.profile.energy}/{me.profile.energyMax}
+          {displayEnergy}/{me.profile.energyMax}
         </span>
       </div>
     </div>

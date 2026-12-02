@@ -4,7 +4,8 @@ import { LegalOverlay } from "./components/LegalOverlay";
 import { BottomNav, type Tab } from "./components/BottomNav";
 import { SummaryModal } from "./components/SummaryModal";
 import { useAuth } from "./hooks/useAuth";
-import { postClick, postSync } from "./api";
+import { useTapBurst } from "./hooks/useTapBurst";
+import { postSync } from "./api";
 import { GameScreen } from "./screens/GameScreen";
 import { ShopScreen } from "./screens/ShopScreen";
 import { QuestsScreen } from "./screens/QuestsScreen";
@@ -24,9 +25,6 @@ export function App() {
   const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(() =>
     legalFromHash(),
   );
-  const [tapping, setTapping] = useState(false);
-  const [punch, setPunch] = useState(false);
-  const [lastEarned, setLastEarned] = useState<string | null>(null);
   const comboTierRef = useRef(0);
   const [summary, setSummary] = useState<{
     offline: string;
@@ -74,41 +72,12 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  const onTap = async () => {
-    if (!token || !me || tapping) return;
-    setTapping(true);
-    setPunch(true);
-    window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("light");
-    try {
-      const res = await postClick(token, 1);
-      setLastEarned(res.earned);
-      if (res.combo.tier > comboTierRef.current) {
-        window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("medium");
-      }
-      comboTierRef.current = res.combo.tier;
-      setMe((prev) =>
-        prev
-          ? {
-              ...prev,
-              profile: {
-                ...prev.profile,
-                ...res.profile,
-                streakDays: res.streakDays,
-                streakFireTier: res.streakFireTier,
-              },
-              combo: res.combo,
-              chest: res.chest,
-            }
-          : prev,
-      );
-      setTimeout(() => setLastEarned(null), 600);
-      setTimeout(() => setPunch(false), 100);
-    } catch {
-      setPunch(false);
-    } finally {
-      setTapping(false);
-    }
-  };
+  const { onTap, punch, lastEarned, canTap, tired, queueLen } = useTapBurst({
+    token,
+    me,
+    setMe,
+    comboTierRef,
+  });
 
   if (loading) {
     return (
@@ -160,9 +129,11 @@ export function App() {
         {tab === "game" && (
           <GameScreen
             me={me}
-            onTap={() => void onTap()}
+            onTap={onTap}
             onBoost={() => setTab("shop")}
-            tapping={tapping}
+            canTap={canTap}
+            tired={tired}
+            pendingTaps={queueLen}
             punch={punch}
             lastEarned={lastEarned}
             comboMult={me.combo.mult}
