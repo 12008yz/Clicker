@@ -31,6 +31,9 @@
 .forge-arena--frame-frame_silver .forge-arena__glow {
   border-color: #c0c8d4;
 }
+.forge-arena--frame-frame_referral .forge-arena__glow {
+  border-color: #5bc0de;
+}
 
 .forge-arena__title {
   position: absolute;

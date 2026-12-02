@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import type { LeaderboardWeekEntry, LeaderboardWeekResponse } from "@tapforge/shared";
-import { fetchLeaderboardWeek } from "../api";
+import type {
+  ClanLeaderboardResponse,
+  LeaderboardWeekEntry,
+  LeaderboardWeekResponse,
+} from "@tapforge/shared";
+import { fetchClanLeaderboard, fetchLeaderboardWeek } from "../api";
 import "./LeaderboardScreen.css";
 
 type Props = {
@@ -22,14 +26,21 @@ function avatarLetter(name: string): string {
 
 export function LeaderboardScreen({ token, active }: Props) {
   const [data, setData] = useState<LeaderboardWeekResponse | null>(null);
+  const [clanData, setClanData] = useState<ClanLeaderboardResponse | null>(
+    null,
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
       setError(null);
-      const fresh = await fetchLeaderboardWeek(token);
+      const [fresh, clans] = await Promise.all([
+        fetchLeaderboardWeek(token),
+        fetchClanLeaderboard(token),
+      ]);
       setData(fresh);
+      setClanData(clans);
     } catch {
       setError("leaderboard_load_failed");
     } finally {
@@ -78,7 +89,7 @@ export function LeaderboardScreen({ token, active }: Props) {
         <ul>
           <li>Клики × {f.wClicks}</li>
           <li>Очки квестов × {f.wQuests}</li>
-          <li>Дни захода за неделю (до {f.streakCap}) × {f.wStreak}</li>
+          <li>Серия дней (до {f.streakCap}) × {f.wStreak}</li>
           <li>Комбо-тиеры за неделю × {f.wCombo}</li>
         </ul>
       </details>
@@ -102,6 +113,35 @@ export function LeaderboardScreen({ token, active }: Props) {
             </li>
           ))}
         </ul>
+      )}
+
+      {clanData && (
+        <section className="leaderboard-clans">
+          <h3>Топ кланов</h3>
+          <p className="muted small">{clanData.disclaimer}</p>
+          {clanData.myClan && (
+            <p className="leaderboard-screen__me">
+              Твой клан:{" "}
+              <strong>{clanData.myClan.score}</strong>
+              {clanData.myClan.rank != null
+                ? ` · место ${clanData.myClan.rank}`
+                : " · нет очков за неделю"}
+            </p>
+          )}
+          {clanData.entries.length === 0 ? (
+            <p className="muted small">Кланов с активностью за неделю пока нет.</p>
+          ) : (
+            <ul className="leaderboard-list">
+              {clanData.entries.map((c) => (
+                <li key={c.clanId} className="leaderboard-row">
+                  <span className="leaderboard-row__rank">{c.rank}</span>
+                  <span className="leaderboard-row__name">{c.title}</span>
+                  <span className="leaderboard-row__score">{c.score}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
     </div>
   );

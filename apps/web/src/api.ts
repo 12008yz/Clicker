@@ -8,6 +8,9 @@ import type {
   SyncResponse,
   LeaderboardWeekResponse,
   CosmeticItem,
+  ReferralLinkResponse,
+  ClanMeResponse,
+  ClanLeaderboardResponse,
 } from "@tapforge/shared";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
@@ -118,6 +121,39 @@ export async function patchCosmeticEquipped(
     token,
     body: JSON.stringify({ cosmeticId, equipped }),
   });
+}
+
+export async function fetchReferralLink(token: string): Promise<ReferralLinkResponse> {
+  return api<ReferralLinkResponse>("/referral/link", { token });
+}
+
+export async function fetchClanMe(token: string): Promise<ClanMeResponse> {
+  return api<ClanMeResponse>("/clan/me", { token });
+}
+
+export async function joinClan(
+  token: string,
+  code: string,
+): Promise<ClanMeResponse> {
+  return api<ClanMeResponse>("/clan/join", {
+    method: "POST",
+    token,
+    body: JSON.stringify({ code }),
+  });
+}
+
+export async function leaveClan(token: string): Promise<ClanMeResponse> {
+  return api<ClanMeResponse>("/clan/leave", {
+    method: "POST",
+    token,
+    body: JSON.stringify({}),
+  });
+}
+
+export async function fetchClanLeaderboard(
+  token: string,
+): Promise<ClanLeaderboardResponse> {
+  return api<ClanLeaderboardResponse>("/leaderboard/clan", { token });
 }
 
 export async function claimChest(

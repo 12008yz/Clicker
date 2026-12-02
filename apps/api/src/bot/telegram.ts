@@ -10,9 +10,34 @@ export function createBot(): Bot | null {
 
 export function registerBotHandlers(bot: Bot): void {
   bot.command("start", async (ctx) => {
+    const payload = typeof ctx.match === "string" ? ctx.match.trim() : "";
+    const from = ctx.from;
+    if (from && payload) {
+      const telegramId = BigInt(from.id);
+      await prisma.user.upsert({
+        where: { telegramId },
+        create: {
+          telegramId,
+          username: from.username ?? null,
+          firstName: from.first_name ?? null,
+          pendingStartParam: payload,
+          profile: { create: {} },
+        },
+        update: {
+          username: from.username ?? null,
+          firstName: from.first_name ?? null,
+          pendingStartParam: payload,
+        },
+      });
+    }
+
     const httpsApp = env.WEBAPP_URL.startsWith("https://");
+    const appUrl = payload
+      ? `${env.WEBAPP_URL}${env.WEBAPP_URL.includes("?") ? "&" : "?"}tgWebAppStartParam=${encodeURIComponent(payload)}`
+      : env.WEBAPP_URL;
+
     if (httpsApp) {
-      const keyboard = new InlineKeyboard().webApp("Играть", env.WEBAPP_URL);
+      const keyboard = new InlineKeyboard().webApp("Играть", appUrl);
       await ctx.reply(
         "TapForge — кликай, качай уровень и получай награды за активность.",
         { reply_markup: keyboard },
@@ -23,7 +48,8 @@ export function registerBotHandlers(bot: Bot): void {
     await ctx.reply(
       "TapForge — кликай, качай уровень и получай награды за активность.\n\n" +
         "Сейчас Mini App на HTTP (локальная разработка). Telegram откроет игру только по HTTPS: подними tunnel и пропиши WEBAPP_URL.\n\n" +
-        `Пока можно открыть в браузере: ${env.WEBAPP_URL}`,
+        `Пока можно открыть в браузере: ${env.WEBAPP_URL}` +
+        (payload ? `\n\nПараметр старта сохранён: ${payload}` : ""),
     );
   });
 

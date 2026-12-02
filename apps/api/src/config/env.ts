@@ -23,6 +23,7 @@ const emptyToUndef = (v: unknown) => (typeof v === "string" && v.trim() === "" ?
 
 const envSchema = z.object({
   BOT_TOKEN: z.preprocess(emptyToUndef, z.string().min(1).optional()),
+  BOT_USERNAME: z.preprocess(emptyToUndef, z.string().min(1).optional()),
   BOT_SECRET_TOKEN: z.preprocess(emptyToUndef, z.string().min(1).optional()),
   WEBAPP_URL: z.string().url().default("http://localhost:5173"),
   PUBLIC_API_URL: z.string().url().default("http://localhost:3000"),

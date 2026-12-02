@@ -248,14 +248,14 @@ DoD: 3 дня теста — все бусты, сундук, streak.
 
 ## 9. v2 — виральность (8–10 дней)
 
-- [ ] `ref_{internalUserId}` в `start_param`; таблица `referrals` unique (referrer, referee)
-- [ ] Награда после 3 streak-дней друга; max 20 наград/мес на реферера
-- [ ] Нельзя реферить самого себя; награда только косметика
-- [ ] `GET /referral/link`
-- [ ] Кланы: мягкий join (`chat_*` или код); `GET /clan/me`, `POST /clan/join`, `POST /clan/leave`
-- [ ] Клановый score = сумма top-20 участников за неделю
-- [ ] `GET /leaderboard/clan`
-- [ ] Дисклеймер: членство в TG-чате не проверяем (позже `getChatMember`)
+- [x] `ref_{internalUserId}` в `start_param`; таблица `referrals` unique (referrer, referee)
+- [x] Награда после 3 streak-дней друга; max 20 наград/мес на реферера
+- [x] Нельзя реферить самого себя; награда только косметика
+- [x] `GET /referral/link`
+- [x] Кланы: мягкий join (`chat_*` или код); `GET /clan/me`, `POST /clan/join`, `POST /clan/leave`
+- [x] Клановый score = сумма top-20 участников за неделю
+- [x] `GET /leaderboard/clan`
+- [x] Дисклеймер: членство в TG-чате не проверяем (позже `getChatMember`)
 
 DoD: 2 тестовых чата + 1 реферал.
 

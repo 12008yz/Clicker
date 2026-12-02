@@ -47,7 +47,7 @@ export async function tryUpdateStreakDay(userId: string, now = new Date()): Prom
   const key = todayKey(now);
   const gameDate = gameDateFromKey(key);
 
-  await prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const profile = await tx.profile.findUnique({ where: { userId } });
     if (!profile) return;
 
@@ -81,5 +81,12 @@ export async function tryUpdateStreakDay(userId: string, now = new Date()): Prom
     });
 
     await grantMilestoneCosmetics(tx, userId, streakDays);
+
+    return streakDays;
   });
+
+  if (typeof result === "number") {
+    const { tryRewardReferrerForReferee } = await import("./referral.js");
+    await tryRewardReferrerForReferee(userId, result);
+  }
 }

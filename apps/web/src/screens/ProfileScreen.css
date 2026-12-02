@@ -42,6 +42,21 @@
   gap: 10px;
 }
 
+.profile-share a {
+  color: var(--accent);
+}
+
+.profile-join-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.profile-join-row input {
+  flex: 1;
+  min-width: 0;
+}
+
 .profile-cosmetics li {
   display: flex;
   justify-content: space-between;

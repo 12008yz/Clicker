@@ -9,6 +9,7 @@ import { getActiveBoosts } from "./boost.js";
 import { getChestStatus } from "./chest.js";
 import { isDoubleDayActive } from "./game-config-runtime.js";
 import { recordDailyLogin } from "./quests.js";
+import { processPendingStartParam } from "./referral.js";
 
 function toMeResponse(
   user: {
@@ -115,6 +116,9 @@ export async function getMeByUserId(userId: string): Promise<MeResponse | null> 
     include: { profile: true },
   });
   if (!user || user.bannedAt || !user.profile) return null;
+  if (user.pendingStartParam) {
+    await processPendingStartParam(userId, user.pendingStartParam);
+  }
   await recordDailyLogin(userId);
   const boosts = await getActiveBoosts(userId);
   const extras = await loadMeExtras(userId);

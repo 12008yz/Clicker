@@ -280,6 +280,12 @@ const COSMETIC_SEED = [
     description: "За серию 30 дней",
     kind: "title",
   },
+  {
+    id: "frame_referral",
+    title: "Рамка: Союзник",
+    description: "За друга с серией 3 дня",
+    kind: "frame",
+  },
 ] as const;
 
 export async function ensureCosmeticsSeeded(): Promise<void> {
