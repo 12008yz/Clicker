@@ -47,6 +47,9 @@ const envSchema = z.object({
     (v) => (v === "" || v == null ? undefined : Number(v)),
     z.number().int().positive().optional(),
   ),
+  ADMIN_USER: z.string().min(1).default("admin"),
+  ADMIN_PASS: z.string().min(1).default("change-me"),
+  ADMIN_IP_ALLOWLIST: z.preprocess(emptyToUndef, z.string().optional()),
 });
 
 export type Env = z.infer<typeof envSchema>;

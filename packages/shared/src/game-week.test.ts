@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { weekBoundsForNow } from "./game-week.js";
+import { weekBoundsForDateKey, weekBoundsForNow } from "./game-week.js";
 
 describe("weekBoundsForNow", () => {
   it("returns Mon–Sun around a Tuesday in Moscow", () => {
@@ -20,6 +20,14 @@ describe("weekBoundsForNow", () => {
   it("Sunday closes the same week", () => {
     const sun = new Date("2026-03-08T12:00:00.000Z");
     const bounds = weekBoundsForNow(sun, "Europe/Moscow");
+    assert.equal(bounds.weekStart, "2026-03-02");
+    assert.equal(bounds.weekEnd, "2026-03-08");
+  });
+});
+
+describe("weekBoundsForDateKey", () => {
+  it("snaps a Wednesday to Mon–Sun", () => {
+    const bounds = weekBoundsForDateKey("2026-03-04");
     assert.equal(bounds.weekStart, "2026-03-02");
     assert.equal(bounds.weekEnd, "2026-03-08");
   });

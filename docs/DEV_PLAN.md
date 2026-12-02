@@ -217,10 +217,10 @@ HTTPS, 5–10 тестеров, ≥1 реальная покупка Stars (те
 
 ### 7.4 Админ
 
-- [ ] `GET /admin/weekly-export?top=5` — id, username, score, флаги
-- [ ] `POST /admin/gift-log`
-- [ ] `POST /admin/users/:id/ban`, `.../fraud-flag`
-- [ ] Basic auth + по возможности IP allowlist
+- [x] `GET /admin/weekly-export?top=5` — id, username, score, флаги
+- [x] `POST /admin/gift-log`
+- [x] `POST /admin/users/:id/ban`, `.../fraud-flag`
+- [x] Basic auth + по возможности IP allowlist
 
 ### 7.5 UI-навигация
 

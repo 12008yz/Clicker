@@ -17,16 +17,20 @@ export type WeekBounds = {
   weekEnd: string;
 };
 
-/** Игровая неделя рейтинга: понедельник … воскресенье (календарь MSK). */
+/** Игровая неделя, в которую попадает календарный день `YYYY-MM-DD`. */
+export function weekBoundsForDateKey(key: string): WeekBounds {
+  const off = weekdayIndex(key);
+  const weekStart = shiftGameDateKey(key, -off);
+  const weekEnd = shiftGameDateKey(weekStart, 6);
+  return { weekStart, weekEnd };
+}
+
+/** Игровая неделя рейтинга: понедельник … воскресенье. */
 export function weekBoundsForNow(
   now: Date,
   timeZone = "Europe/Moscow",
 ): WeekBounds {
-  const today = gameDateKey(now, timeZone);
-  const off = weekdayIndex(today);
-  const weekStart = shiftGameDateKey(today, -off);
-  const weekEnd = shiftGameDateKey(weekStart, 6);
-  return { weekStart, weekEnd };
+  return weekBoundsForDateKey(gameDateKey(now, timeZone));
 }
 
 export type LeaderboardWeekEntry = {

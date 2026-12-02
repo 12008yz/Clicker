@@ -1,24 +1,13 @@
-import { gameDateFromKey, weekBoundsForNow } from "@tapforge/shared";
+import { gameDateFromKey } from "@tapforge/shared";
 import type { Prisma } from "@prisma/client";
-import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
+import { previousWeekBounds } from "../lib/week-bounds.js";
 import {
   aggregateWeekScores,
   rankWeeklyRows,
   type WeeklyRawRow,
 } from "./leaderboard.js";
 import { loadGameConfigWeights } from "./game-config.js";
-
-function previousWeekBounds(now: Date): { weekStart: string; weekEnd: string } {
-  const current = weekBoundsForNow(now, env.GAME_TIMEZONE);
-  const prevStart = gameDateFromKey(current.weekStart);
-  prevStart.setUTCDate(prevStart.getUTCDate() - 7);
-  const weekStart = prevStart.toISOString().slice(0, 10);
-  const weekEndDate = gameDateFromKey(weekStart);
-  weekEndDate.setUTCDate(weekEndDate.getUTCDate() + 6);
-  const weekEnd = weekEndDate.toISOString().slice(0, 10);
-  return { weekStart, weekEnd };
-}
 
 export async function snapshotWeeklyActivity(
   forWeek?: { weekStart: string; weekEnd: string },

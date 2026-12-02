@@ -26,6 +26,7 @@ model User {
   dailyLogins        DailyLogin[]
   userCosmetics      UserCosmetic[]
   weeklyActivities   WeeklyActivity[]
+  adminGiftLogs      AdminGiftLog[]
 
   @@map("users")
 }
@@ -185,4 +186,16 @@ model WeeklyActivity {
   @@unique([userId, weekStart])
   @@index([weekStart, activityScore(sort: Desc)])
   @@map("weekly_activity")
+}
+
+model AdminGiftLog {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  weekStart DateTime @db.Date @map("week_start")
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, weekStart])
+  @@map("admin_gift_log")
 }
