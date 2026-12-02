@@ -104,13 +104,15 @@ export function App() {
 
   return (
     <div className="app-shell">
-      <header className="app-user muted small">
-        {me.user.firstName ?? "Игрок"}
-        {me.user.username ? ` · @${me.user.username}` : ""}
-        <span className="app-user__mode">
-          {mode === "telegram" ? " · TG" : " · mock"}
-        </span>
-      </header>
+      {tab !== "game" && (
+        <header className="app-user muted small">
+          {me.user.firstName ?? "Игрок"}
+          {me.user.username ? ` · @${me.user.username}` : ""}
+          <span className="app-user__mode">
+            {mode === "telegram" ? " · TG" : " · mock"}
+          </span>
+        </header>
+      )}
       {summary && (
         <SummaryModal
           offline={summary.offline}

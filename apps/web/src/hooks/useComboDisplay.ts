@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   COMBO_GAP_RESET_MS,
+  COMBO_MAX_MULT,
   comboMomentumMult,
   type ComboState,
 } from "@tapforge/shared";
@@ -105,7 +106,7 @@ export function useComboDisplay(combo: ComboState, tapSeq: number) {
 }
 
 export function comboBadgeColor(mult: number): string {
-  const t = Math.max(0, Math.min(1, (mult - 1) / 0.3));
+  const t = Math.max(0, Math.min(1, (mult - 1) / (COMBO_MAX_MULT - 1)));
   const stops = [
     { r: 110, g: 231, b: 183 },
     { r: 251, g: 191, b: 36 },

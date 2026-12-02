@@ -56,42 +56,59 @@ export function GameScreen({
       ? (displayEnergy / me.profile.energyMax) * 100
       : 0;
 
+  const hasBadges =
+    me.doubleDayActive ||
+    me.profile.streakDays > 0 ||
+    me.profile.streakFireTier > 0;
+
   return (
     <div className="game-screen game-screen--full">
-      {me.doubleDayActive && (
-        <p className="double-day-banner">День ×2 — все очки вдвое</p>
-      )}
-      {me.profile.streakDays > 0 && (
-        <p className="streak-line muted small">
-          Серия: {me.profile.streakDays} дн.
-          {me.profile.streakFireTier > 0 ? " · огонь на кузне" : ""}
-        </p>
-      )}
-      <StatsStrip perTap={perTap} toNext={toNext} perHour={perHour} />
-
-      <div className="balance-row">
-        <span className="coin-ico" aria-hidden />
-        <span className="balance-row__value">
-          {Number(displayCoins).toLocaleString("ru-RU")}
-        </span>
-      </div>
-
-      <div className="rank-bar">
-        <div className="rank-bar__head">
-          <span>
-            {rank.tier} ›
-          </span>
-          <span>
-            Уровень {me.profile.level}
-          </span>
+      <header className="game-hud">
+        <div className="game-hud__top">
+          <div className="game-hud__balance">
+            <span className="coin-ico" aria-hidden />
+            <span className="game-hud__coins">
+              {Number(displayCoins).toLocaleString("ru-RU")}
+            </span>
+          </div>
+          <div className="game-hud__meta">
+            <span className="game-hud__rank">{rank.tier}</span>
+            <span className="game-hud__level">Ур. {me.profile.level}</span>
+          </div>
         </div>
-        <div className="rank-bar__track">
+        <div className="game-hud__xp">
           <div
-            className="rank-bar__fill"
+            className="game-hud__xp-fill"
             style={{ width: `${levelPct}%` }}
           />
         </div>
-      </div>
+        <ul className="game-hud__stats" aria-label="Статистика">
+          <li>
+            <span className="game-hud__stat-k">удар</span>
+            <span className="game-hud__stat-v">+{perTap}</span>
+          </li>
+          <li>
+            <span className="game-hud__stat-k">до апа</span>
+            <span className="game-hud__stat-v">{formatCompact(Number(toNext))}</span>
+          </li>
+          <li>
+            <span className="game-hud__stat-k">/ час</span>
+            <span className="game-hud__stat-v">+{formatCompact(perHour)}</span>
+          </li>
+        </ul>
+        {hasBadges && (
+          <div className="game-hud__badges">
+            {me.doubleDayActive && (
+              <span className="game-hud__pill game-hud__pill--x2">×2 день</span>
+            )}
+            {me.profile.streakDays > 0 && (
+              <span className="game-hud__pill">
+                🔥 {me.profile.streakDays} дн.
+              </span>
+            )}
+          </div>
+        )}
+      </header>
 
       <div className="play-stage">
         <CharacterForge
@@ -133,33 +150,6 @@ export function GameScreen({
           {displayEnergy}/{me.profile.energyMax}
         </span>
       </div>
-    </div>
-  );
-}
-
-function StatsStrip({
-  perTap,
-  toNext,
-  perHour,
-}: {
-  perTap: number;
-  toNext: bigint;
-  perHour: number;
-}) {
-  return (
-    <div className="stats-strip">
-      <StatChip label="За удар" value={`+${perTap}`} />
-      <StatChip label="До апа" value={formatCompact(Number(toNext))} />
-      <StatChip label="В час" value={`+${formatCompact(perHour)}`} />
-    </div>
-  );
-}
-
-function StatChip(props: { label: string; value: string }) {
-  return (
-    <div className="stats-chip">
-      <span className="stats-chip__title">{props.label}</span>
-      <span className="stats-chip__value">{props.value}</span>
     </div>
   );
 }
