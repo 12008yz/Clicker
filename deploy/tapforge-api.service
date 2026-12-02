@@ -1,0 +1,20 @@
+[Unit]
+Description=TapForge API + Telegram webhook
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/tapforge/apps/api
+EnvironmentFile=/opt/tapforge/.env
+Environment=NODE_ENV=production
+# Postgres + Redis из docker-compose (порты на хосте как в dev: 5433, 6379)
+ExecStartPre=/usr/bin/docker compose -f /opt/tapforge/docker-compose.yml up -d postgres redis
+ExecStart=/usr/bin/node dist/index.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

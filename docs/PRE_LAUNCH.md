@@ -11,6 +11,7 @@
 
 ## Операции (вручную перед трафиком)
 
+- [ ] Деплой на VPS: [DEPLOY_REG.RU.md](./DEPLOY_REG.RU.md) (снять старый бот, webhook, nginx)
 - [ ] @BotFather: описание по COPY_GUIDE, domain HTTPS, Menu Button, Stars
 - [ ] Канал объявлений + первый пост (COPY_GUIDE)
 - [ ] Прописать `SUPPORT_CONTACT` (например `@your_support`)
@@ -23,6 +24,6 @@
 pnpm build
 pnpm test
 # Открой профиль → ссылки legal
-# Открой {WEBAPP_URL}/#legal/privacy
+# Профиль → legal (без привязки к чужому домену)
 curl http://localhost:3000/legal/privacy
 ```

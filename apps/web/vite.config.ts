@@ -6,6 +6,8 @@ import react from "@vitejs/plugin-react";
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 export default defineConfig({
+  // Прод на том же домене, что и pyBot: VITE_BASE_PATH=/tapforge/
+  base: process.env.VITE_BASE_PATH || "/",
   envDir: repoRoot,
   plugins: [react()],
   server: {

@@ -55,15 +55,13 @@ export function registerBotHandlers(bot: Bot): void {
   });
 
   bot.command("help", async (ctx) => {
-    const legalBase = env.WEBAPP_URL.replace(/\/$/, "");
     const support = env.SUPPORT_CONTACT
       ? `\nПоддержка: ${env.SUPPORT_CONTACT}`
       : "";
     await ctx.reply(
       "TapForge — казуальная игра. Открой Mini App кнопкой «Играть».\n" +
         "Покупки — только за Telegram Stars (XTR) внутри игры. Вывод очков невозможен.\n" +
-        `Политика: ${legalBase}/#legal/privacy\n` +
-        `Соглашение: ${legalBase}/#legal/terms` +
+        "Политика и пользовательское соглашение — в игре, вкладка «Профиль»." +
         support,
     );
   });

@@ -1,0 +1,91 @@
+# Один VPS и **novayaglava.space**: pyBot + TapForge
+
+Ты платишь **один** домен и **один** сервер. На сайте остаётся **старое приложение** (pyBot: UnitPay, оферта, `/health` на :8088).  
+TapForge — **отдельный Telegram-бот**: пользователь живёт в Mini App, в чате **нет ссылок** на сайт (см. `/help`).
+
+Mini App по правилам Telegram всё равно грузится по **скрытому HTTPS URL** (подпуть), но это не «второй сайт» и не второй домен.
+
+## Схема
+
+```text
+novayaglava.space/
+  /              → pyBot (8088) — как сейчас
+  /tapforge/     → статика TapForge (Mini App)
+  /webhook/telegram, /auth, /me, /game/… → TapForge API (3000)
+```
+
+| Сервис | Процесс | Порт |
+|--------|---------|------|
+| pyBot | `systemctl pybot` | 8088 |
+| TapForge API | `systemctl tapforge-api` | 3000 |
+| Postgres/Redis | docker compose в `/opt/tapforge` | 5433, 6379 |
+
+**pyBot не выключаем.** Ставим TapForge рядом.
+
+## `.env` TapForge (`/opt/tapforge/.env`)
+
+```env
+BOT_TOKEN=...              # бот TapForge (другой, не pyBot)
+BOT_USERNAME=...
+BOT_SECRET_TOKEN=...
+
+USE_POLLING=0
+DEV_ALLOW_MOCK_AUTH=0
+
+# Домен тот же; Mini App только в подпути
+WEBAPP_URL=https://novayaglava.space/tapforge
+PUBLIC_API_URL=https://novayaglava.space
+CORS_ORIGIN=https://novayaglava.space
+
+# … DATABASE_URL, REDIS_URL, JWT_SECRET — как в .env.example
+```
+
+## Сборка фронта
+
+```bash
+cd /opt/tapforge
+VITE_BASE_PATH=/tapforge/ \
+VITE_API_URL=https://novayaglava.space \
+pnpm --filter @tapforge/web build
+sudo mkdir -p /var/www/tapforge
+sudo cp -r apps/web/dist/* /var/www/tapforge/
+```
+
+## Nginx
+
+```bash
+sudo cp /opt/tapforge/deploy/nginx-novayaglava-shared.conf /etc/nginx/sites-available/pybot
+sudo ln -sf /etc/nginx/sites-available/pybot /etc/nginx/sites-enabled/pybot
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Проверки:
+
+```bash
+curl -s https://novayaglava.space/health          # pyBot (как раньше)
+curl -s http://127.0.0.1:3000/health              # TapForge на сервере
+curl -s https://novayaglava.space/legal/privacy   # TapForge API
+curl -sI https://novayaglava.space/tapforge/      # Mini App HTML
+```
+
+## BotFather (бот TapForge)
+
+- **Menu Button** → `https://novayaglava.space/tapforge`
+- **/setdomain** → `novayaglava.space` (домен один; у pyBot и TapForge он общий, пути разные)
+- Описание — TapForge / COPY_GUIDE, не путать с DocBot
+
+## Webhook
+
+```text
+https://novayaglava.space/webhook/telegram
+```
+
+Скрипт: `PUBLIC_API_URL=https://novayaglava.space` + `scripts/set-webhook.ps1`.
+
+## В чате
+
+Тексты бота **не** рекламируют novayaglava и UnitPay. Legal — только внутри Mini App (Профиль). Кнопка «Играть» открывает `/tapforge/` — это техническое требование Telegram, не «второй лендинг».
+
+`/health` снаружи по-прежнему **pyBot**. Статус TapForge — `curl 127.0.0.1:3000/health` на VPS.
+
+См. также: [MIGRATE_FROM_PYBOT.md](./MIGRATE_FROM_PYBOT.md) (сценарий «полная замена»), [DEPLOY_REG.RU.md](./DEPLOY_REG.RU.md).
