@@ -33,6 +33,8 @@ export function useAuth() {
         setError(null);
         let t = localStorage.getItem(TOKEN_KEY);
 
+        let needsRefresh = true;
+
         if (inTelegram) {
           const auth = await loginWithInitData(initData);
           t = auth.token;
@@ -42,6 +44,7 @@ export function useAuth() {
             setMe(auth.me);
             setMode("telegram");
           }
+          needsRefresh = false;
         } else if (!t) {
           const auth = await loginMock();
           t = auth.token;
@@ -51,12 +54,18 @@ export function useAuth() {
             setMe(auth.me);
             setMode("mock");
           }
+          needsRefresh = false;
         } else if (!cancelled) {
+          setToken(t);
           setMode("mock");
         }
 
         if (cancelled || !t) return;
-        await refreshMe(t);
+        if (needsRefresh) {
+          await refreshMe(t);
+        } else {
+          void refreshMe(t).catch(() => {});
+        }
       } catch (e) {
         if (!cancelled) {
           localStorage.removeItem(TOKEN_KEY);

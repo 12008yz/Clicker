@@ -8,7 +8,9 @@ import {
   OFFLINE_PCT_DEFAULT,
   applyXpGain,
   baseClickValue,
+  comboMultForStreak,
   comboStateFromStreak,
+  comboTierForStreak,
   streakFireTier,
   settleClickEarn,
   ENERGY_PER_TAP,
@@ -63,10 +65,7 @@ export async function processClick(
   userId: string,
   count: number,
 ): Promise<ClickResponse | null> {
-  const { allowed: rlAllowed, rejected: rlRejected } = await allowClickBurst(
-    userId,
-    count,
-  );
+  const { allowed: rlAllowed } = await allowClickBurst(userId, count);
 
   let questPatch: {
     clicks: number;
@@ -91,7 +90,6 @@ export async function processClick(
     );
     const maxByEnergy = Math.floor(regen.energy / ENERGY_PER_TAP);
     const allowed = Math.min(rlAllowed, maxByEnergy);
-    const rejected = count - allowed + rlRejected;
 
     if (allowed <= 0) {
       const rested = await tx.profile.update({
@@ -109,15 +107,46 @@ export async function processClick(
       };
     }
 
-    const comboNow = advanceComboState({
-      streak: profile.comboStreak,
-      lastRequestAtMs: profile.lastClickRequestAt?.getTime() ?? null,
-      recentIntervalsMs: parseComboIntervals(profile.comboRecentIntervals),
-      nowMs: now.getTime(),
-      clickAccepted: true,
-    });
+    const boostMult = await coinMultFromBoosts(userId, tx);
+    const dayMult = await doubleDayCoinMult(now);
+    let earned = 0n;
+    let remainderMilli = profile.earnRemainderMilli;
+    let streak = profile.comboStreak;
+    let lastAt = profile.lastClickRequestAt?.getTime() ?? null;
+    let intervals = parseComboIntervals(profile.comboRecentIntervals);
+    let machineAnomaly = false;
+    const multStack = boostMult * dayMult;
+    let processedClicks = 0;
 
-    if (comboNow.machineAnomaly) {
+    for (let i = 0; i < allowed; i++) {
+      const step = advanceComboState({
+        streak,
+        lastRequestAtMs: lastAt,
+        recentIntervalsMs: intervals,
+        nowMs: now.getTime(),
+        clickAccepted: true,
+      });
+      streak = step.streak;
+      intervals = step.recentIntervalsMs;
+      lastAt = step.lastRequestAtMs;
+      processedClicks += 1;
+
+      const settledStep = settleClickEarn(
+        profile.level,
+        1,
+        step.mult * multStack,
+        remainderMilli,
+      );
+      earned += settledStep.coins;
+      remainderMilli = settledStep.remainderMilli;
+
+      if (step.machineAnomaly) {
+        machineAnomaly = true;
+        break;
+      }
+    }
+
+    if (machineAnomaly) {
       const user = await tx.user.findUnique({ where: { id: userId } });
       if (user && !user.fraudSuspect) {
         const hits = user.comboAnomalyHits + 1;
@@ -133,18 +162,19 @@ export async function processClick(
       }
     }
 
-    const boostMult = await coinMultFromBoosts(userId, tx);
-    const dayMult = await doubleDayCoinMult(now);
-    const settled = settleClickEarn(
-      profile.level,
-      allowed,
-      comboNow.mult * boostMult * dayMult,
-      profile.earnRemainderMilli,
-    );
-    const earned = settled.coins;
+    const comboNow = {
+      streak,
+      tier: comboTierForStreak(streak),
+      mult: comboMultForStreak(streak),
+      machineAnomaly,
+      recentIntervalsMs: intervals,
+      lastRequestAtMs: lastAt ?? now.getTime(),
+    };
+
+    const settled = { coins: earned, remainderMilli };
     const xpGain = earned;
     const leveled = applyXpGain(profile.level, profile.xp, xpGain);
-    const energySpent = allowed * ENERGY_PER_TAP;
+    const energySpent = processedClicks * ENERGY_PER_TAP;
 
     const updated = await tx.profile.update({
       where: { userId },
@@ -164,12 +194,12 @@ export async function processClick(
       },
     });
 
-    await recordClickAggregate(tx, userId, allowed);
-    await bumpChestProgress(tx, userId, allowed);
+    await recordClickAggregate(tx, userId, processedClicks);
+    await bumpChestProgress(tx, userId, processedClicks);
     await addSeasonXpFromCoins(userId, earned, tx);
 
     questPatch = {
-      clicks: allowed,
+      clicks: processedClicks,
       coinsEarned: earned,
       comboTier: comboNow.tier,
     };
@@ -177,7 +207,7 @@ export async function processClick(
     return {
       profile: toGameProfile(updated),
       earned: earned.toString(),
-      rejected,
+      rejected: count - processedClicks,
       combo: comboStateFromStreak(comboNow.streak),
     };
   });

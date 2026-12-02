@@ -9,6 +9,7 @@ import {
 import { ComboBadge } from "../components/ComboBadge";
 import { CharacterForge } from "../components/CharacterForge";
 import { formatCoins } from "../lib/format";
+import type { TapFloat } from "../hooks/useTapBurst";
 import "./GameScreen.css";
 
 type Props = {
@@ -18,7 +19,8 @@ type Props = {
   canTap: boolean;
   tired: boolean;
   pendingTaps: number;
-  lastEarned: string | null;
+  tapFloats: TapFloat[];
+  displayCoins: string;
   punch: boolean;
   comboDisplayMult: number;
   comboVisible: boolean;
@@ -31,7 +33,8 @@ export function GameScreen({
   canTap,
   tired,
   pendingTaps,
-  lastEarned,
+  tapFloats,
+  displayCoins,
   punch,
   comboDisplayMult,
   comboVisible,
@@ -69,7 +72,7 @@ export function GameScreen({
       <div className="balance-row">
         <span className="coin-ico" aria-hidden />
         <span className="balance-row__value">
-          {Number(me.profile.coins).toLocaleString("ru-RU")}
+          {Number(displayCoins).toLocaleString("ru-RU")}
         </span>
       </div>
 
@@ -98,9 +101,18 @@ export function GameScreen({
           tired={tired}
           punch={punch}
         />
-        {lastEarned && lastEarned !== "0" && (
-          <p className="float-earn">+{formatCoins(lastEarned)}</p>
-        )}
+        {tapFloats.map((f, i) => (
+          <p
+            key={f.id}
+            className="float-earn"
+            style={{
+              marginLeft: `${(i % 3) * 12 - 12}px`,
+              animationDelay: `${i * 0.04}s`,
+            }}
+          >
+            +{formatCoins(f.amount)}
+          </p>
+        ))}
         <ComboBadge displayMult={comboDisplayMult} visible={comboVisible} />
         <button type="button" className="boost-fab" onClick={onBoost}>
           🚀 Усиление

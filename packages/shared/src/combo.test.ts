@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   advanceComboState,
+  advanceComboStateBatch,
+  comboMomentumMult,
   COMBO_GAP_RESET_MS,
   COMBO_MIN_REQUEST_GAP_MS,
   comboTierForStreak,
@@ -25,6 +27,32 @@ describe("isMachineLikeIntervalGrid", () => {
   it("ignores human jitter", () => {
     const human = [480, 520, 610, 440, 505, 530];
     assert.equal(isMachineLikeIntervalGrid(human), false);
+  });
+});
+
+describe("comboMomentumMult", () => {
+  it("ramps between tier 0 and 1", () => {
+    assert.ok(comboMomentumMult(0) === 1);
+    assert.ok(comboMomentumMult(5) > 1 && comboMomentumMult(5) < 1.05);
+    assert.equal(comboMomentumMult(10), 1.05);
+  });
+});
+
+describe("advanceComboStateBatch", () => {
+  const base = 2_000_000;
+
+  it("adds one streak per click in a burst batch", () => {
+    const r = advanceComboStateBatch(
+      {
+        streak: 0,
+        lastRequestAtMs: base - 50,
+        recentIntervalsMs: [],
+        nowMs: base,
+      },
+      10,
+    );
+    assert.equal(r.streak, 10);
+    assert.equal(r.tier, 1);
   });
 });
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   COMBO_GAP_RESET_MS,
+  comboMomentumMult,
   type ComboState,
 } from "@tapforge/shared";
 
@@ -9,12 +10,19 @@ const LERP = 0.12;
 /** Показывает множитель плавно: растёт, не падает между тапами, сброс после паузы. */
 export function useComboDisplay(combo: ComboState, tapSeq: number) {
   const [displayMult, setDisplayMult] = useState(1);
+  const displayRef = useRef(1);
   const [visible, setVisible] = useState(false);
   const peakRef = useRef(1);
   const targetRef = useRef(1);
   const streakRef = useRef(combo.streak);
+  const sessionStreakRef = useRef(0);
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rafRef = useRef<number | null>(null);
+
+  const setDisplay = (value: number) => {
+    displayRef.current = value;
+    setDisplayMult(value);
+  };
 
   useEffect(() => {
     const serverReset =
@@ -22,16 +30,21 @@ export function useComboDisplay(combo: ComboState, tapSeq: number) {
       (combo.streak <= 1 && combo.mult <= 1.001 && peakRef.current > 1.001);
 
     if (serverReset) {
-      peakRef.current = combo.mult;
-      targetRef.current = combo.mult;
-      if (combo.mult <= 1.001) {
-        setDisplayMult(1);
-      }
-    } else if (combo.mult > peakRef.current) {
-      peakRef.current = combo.mult;
-      targetRef.current = Math.max(targetRef.current, combo.mult);
+      sessionStreakRef.current = combo.streak;
+      const next = comboMomentumMult(combo.streak);
+      peakRef.current = next;
+      targetRef.current = next;
+      if (combo.mult <= 1.001) setDisplay(next);
     }
+
+    sessionStreakRef.current = Math.max(sessionStreakRef.current, combo.streak);
     streakRef.current = combo.streak;
+
+    const visual = comboMomentumMult(
+      Math.max(combo.streak, sessionStreakRef.current),
+    );
+    peakRef.current = Math.max(peakRef.current, visual, combo.mult);
+    targetRef.current = Math.max(targetRef.current, visual);
 
     if (combo.tier > 0 || targetRef.current > 1.001) {
       setVisible(true);
@@ -41,6 +54,9 @@ export function useComboDisplay(combo: ComboState, tapSeq: number) {
   useEffect(() => {
     if (tapSeq === 0) return;
 
+    sessionStreakRef.current += 1;
+    const visual = comboMomentumMult(sessionStreakRef.current);
+    targetRef.current = Math.max(targetRef.current, visual);
     setVisible(true);
 
     if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
@@ -48,7 +64,8 @@ export function useComboDisplay(combo: ComboState, tapSeq: number) {
       setVisible(false);
       peakRef.current = 1;
       targetRef.current = 1;
-      setDisplayMult(1);
+      sessionStreakRef.current = 0;
+      setDisplay(1);
     }, COMBO_GAP_RESET_MS);
 
     return () => {
@@ -57,19 +74,32 @@ export function useComboDisplay(combo: ComboState, tapSeq: number) {
   }, [tapSeq]);
 
   useEffect(() => {
+    let alive = true;
+
     const step = () => {
-      setDisplayMult((prev) => {
-        const target = targetRef.current;
-        if (Math.abs(target - prev) < 0.002) return target;
-        return prev + (target - prev) * LERP;
-      });
+      if (!alive) return;
+      const target = targetRef.current;
+      const prev = displayRef.current;
+      if (Math.abs(target - prev) < 0.002) {
+        setDisplay(target);
+        rafRef.current = null;
+        return;
+      }
+      const next = prev + (target - prev) * LERP;
+      setDisplay(next);
       rafRef.current = requestAnimationFrame(step);
     };
-    rafRef.current = requestAnimationFrame(step);
+
+    if (Math.abs(targetRef.current - displayRef.current) >= 0.002) {
+      rafRef.current = requestAnimationFrame(step);
+    }
+
     return () => {
+      alive = false;
       if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
     };
-  }, []);
+  }, [combo.mult, combo.streak, tapSeq]);
 
   return { displayMult, visible };
 }

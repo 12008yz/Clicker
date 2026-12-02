@@ -53,9 +53,12 @@ export function App() {
 
   useEffect(() => {
     if (!token || loading) return;
-    void runSync(true);
+    const afterPaint = window.setTimeout(() => void runSync(true), 50);
     const id = setInterval(() => void runSync(false), 20_000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(afterPaint);
+      clearInterval(id);
+    };
   }, [token, loading, runSync]);
 
   useEffect(() => {
@@ -73,7 +76,7 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  const { onTap, punch, lastEarned, canTap, tired, queueLen, tapSeq } =
+  const { onTap, punch, tapFloats, displayCoins, canTap, tired, queueLen, tapSeq } =
     useTapBurst({
       token,
       me,
@@ -139,7 +142,8 @@ export function App() {
             tired={tired}
             pendingTaps={queueLen}
             punch={punch}
-            lastEarned={lastEarned}
+            tapFloats={tapFloats}
+            displayCoins={displayCoins}
             comboDisplayMult={comboDisplay.displayMult}
             comboVisible={comboDisplay.visible}
           />

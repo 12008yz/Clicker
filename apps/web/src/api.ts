@@ -38,7 +38,19 @@ async function api<T>(
   };
   if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
 
-  const res = await fetch(`${API_URL}${path}`, { ...opts, headers });
+  const timeoutCtrl = new AbortController();
+  const timeoutId = setTimeout(() => timeoutCtrl.abort(), 12_000);
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      ...opts,
+      headers,
+      signal: opts.signal ?? timeoutCtrl.signal,
+    });
+  } finally {
+    clearTimeout(timeoutId);
+  }
   if (!res.ok) {
     let detail = `${path}_${res.status}`;
     try {

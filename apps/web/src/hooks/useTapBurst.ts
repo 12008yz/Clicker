@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CLICK_BATCH_MAX,
+  comboMomentumMult,
   estimateProfitPerTap,
   type MeResponse,
 } from "@tapforge/shared";
 import { postClick } from "../api";
+
+export type TapFloat = { id: number; amount: string };
 
 type Args = {
   token: string | null;
@@ -18,16 +21,25 @@ export function useTapBurst({ token, me, setMe, comboTierRef }: Args) {
   const flushingRef = useRef(false);
   const [queueLen, setQueueLen] = useState(0);
   const [punch, setPunch] = useState(false);
-  const [lastEarned, setLastEarned] = useState<string | null>(null);
+  const [tapFloats, setTapFloats] = useState<TapFloat[]>([]);
+  const [optimisticCoins, setOptimisticCoins] = useState(0n);
   const [tapSeq, setTapSeq] = useState(0);
+  const floatIdRef = useRef(0);
   const punchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const earnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const meRef = useRef(me);
   meRef.current = me;
 
   const syncQueueState = useCallback(() => {
     setQueueLen(queuedRef.current);
+  }, []);
+
+  const pushFloat = useCallback((amount: string) => {
+    const id = ++floatIdRef.current;
+    setTapFloats((prev) => [...prev.slice(-5), { id, amount }]);
+    setTimeout(() => {
+      setTapFloats((prev) => prev.filter((f) => f.id !== id));
+    }, 700);
   }, []);
 
   const applyClickResponse = useCallback(
@@ -47,15 +59,26 @@ export function useTapBurst({ token, me, setMe, comboTierRef }: Args) {
             }
           : prev,
       );
+      const remaining = queuedRef.current;
+      if (remaining <= 0) {
+        setOptimisticCoins(0n);
+      } else {
+        const current = meRef.current;
+        const per = current
+          ? Math.max(
+              1,
+              Math.floor(
+                estimateProfitPerTap(current.profile.level) *
+                  comboMomentumMult(res.combo.streak + 1),
+              ),
+            )
+          : 1;
+        setOptimisticCoins(BigInt(remaining * per));
+      }
       if (res.combo.tier > comboTierRef.current) {
         window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("medium");
       }
       comboTierRef.current = res.combo.tier;
-      if (res.earned !== "0") {
-        setLastEarned(res.earned);
-        if (earnTimerRef.current) clearTimeout(earnTimerRef.current);
-        earnTimerRef.current = setTimeout(() => setLastEarned(null), 600);
-      }
     },
     [comboTierRef, setMe],
   );
@@ -106,23 +129,21 @@ export function useTapBurst({ token, me, setMe, comboTierRef }: Args) {
 
     window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("light");
 
+    const estMult = comboMomentumMult(current.combo.streak + reserved + 1);
     const est = Math.max(
       1,
-      Math.floor(
-        estimateProfitPerTap(current.profile.level) * current.combo.mult,
-      ),
+      Math.floor(estimateProfitPerTap(current.profile.level) * estMult),
     );
-    setLastEarned(String(est));
-    if (earnTimerRef.current) clearTimeout(earnTimerRef.current);
-    earnTimerRef.current = setTimeout(() => setLastEarned(null), 600);
+    const estStr = String(est);
+    pushFloat(estStr);
+    setOptimisticCoins((prev) => prev + BigInt(est));
 
     void flush();
-  }, [flush, syncQueueState, token]);
+  }, [flush, pushFloat, syncQueueState, token]);
 
   useEffect(() => {
     return () => {
       if (punchTimerRef.current) clearTimeout(punchTimerRef.current);
-      if (earnTimerRef.current) clearTimeout(earnTimerRef.current);
       if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
     };
   }, []);
@@ -130,10 +151,15 @@ export function useTapBurst({ token, me, setMe, comboTierRef }: Args) {
   const effectiveEnergy = me ? me.profile.energy - queueLen : 0;
   const canTap = effectiveEnergy >= 1;
 
+  const displayCoins = me
+    ? (BigInt(me.profile.coins) + optimisticCoins).toString()
+    : "0";
+
   return {
     onTap,
     punch,
-    lastEarned,
+    tapFloats,
+    displayCoins,
     canTap,
     queueLen,
     tired: !!me && me.profile.energy < 1 && queueLen === 0,

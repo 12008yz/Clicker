@@ -36,6 +36,51 @@ export function comboMultForStreak(streak: number): number {
   return Math.min(COMBO_MAX_MULT, mult);
 }
 
+/** Плавный множитель для UI между ступенями (сервер по-прежнему использует tier mult). */
+export function comboMomentumMult(streak: number): number {
+  if (streak <= 0) return 1;
+  const rows = COMBO_TIERS;
+  for (let i = 1; i < rows.length; i++) {
+    const cur = rows[i]!;
+    if (streak < cur.minStreak) {
+      const prev = rows[i - 1]!;
+      const span = cur.minStreak - prev.minStreak;
+      if (span <= 0) return prev.mult;
+      const t = (streak - prev.minStreak) / span;
+      return prev.mult + (cur.mult - prev.mult) * Math.min(1, Math.max(0, t));
+    }
+  }
+  return COMBO_MAX_MULT;
+}
+
+export type ComboAdvanceState = {
+  streak: number;
+  recentIntervalsMs: number[];
+  lastRequestAtMs: number | null;
+  machineAnomaly: boolean;
+};
+
+export function advanceComboStateBatch(
+  base: Omit<ComboClickInput, "clickAccepted">,
+  acceptedCount: number,
+): ComboClickResult {
+  if (acceptedCount <= 0) {
+    return advanceComboState({ ...base, clickAccepted: false });
+  }
+  let r = advanceComboState({ ...base, clickAccepted: true });
+  for (let i = 1; i < acceptedCount; i++) {
+    if (r.machineAnomaly) break;
+    r = advanceComboState({
+      streak: r.streak,
+      lastRequestAtMs: r.lastRequestAtMs,
+      recentIntervalsMs: r.recentIntervalsMs,
+      nowMs: base.nowMs,
+      clickAccepted: true,
+    });
+  }
+  return r;
+}
+
 export function comboStateFromStreak(streak: number): {
   streak: number;
   tier: ComboTier;
