@@ -38,21 +38,36 @@ async function telegramBotCall<T>(
 const SHARE_HINT =
   "Отправь карточку в чат — друг откроет игру по твоей ссылке. Бонус за активность друга — в разделе «Пригласить».";
 
+/** Совпадает с `apps/web/public/share-banner.jpg` (pnpm share-banner:resize). */
+const SHARE_BANNER_WIDTH = 512;
+const SHARE_BANNER_HEIGHT = 512;
+
+function webappStaticBase(): string | null {
+  const base = env.WEBAPP_URL.replace(/\/$/, "");
+  return base.startsWith("https://") ? base : null;
+}
+
 function resolveBannerUrl(): string | null {
   if (env.SHARE_BANNER_URL) return env.SHARE_BANNER_URL;
-  const base = env.WEBAPP_URL.replace(/\/$/, "");
-  if (!base.startsWith("https://")) return null;
-  return `${base}/share-banner.jpg`;
+  const base = webappStaticBase();
+  return base ? `${base}/share-banner.jpg` : null;
+}
+
+function resolveBannerThumbUrl(): string | null {
+  if (env.SHARE_BANNER_THUMB_URL) return env.SHARE_BANNER_THUMB_URL;
+  const base = webappStaticBase();
+  return base ? `${base}/share-banner-thumb.jpg` : null;
 }
 
 export async function createInvitePreparedMessage(
   userId: string,
 ): Promise<ShareInvitePreparedResponse> {
   const bannerUrl = resolveBannerUrl();
-  if (!bannerUrl) {
+  const thumbUrl = resolveBannerThumbUrl();
+  if (!bannerUrl || !thumbUrl) {
     throw new ShareInviteConfigError(
       "share_banner_unconfigured",
-      "Задай SHARE_BANNER_URL (HTTPS) или положи share-banner.jpg в статику Mini App.",
+      "Задай SHARE_BANNER_URL (HTTPS) или положи share-banner.jpg и share-banner-thumb.jpg в статику Mini App.",
     );
   }
 
@@ -73,9 +88,9 @@ export async function createInvitePreparedMessage(
     type: "photo" as const,
     id: `invite_${userId}_${Date.now()}`,
     photo_url: bannerUrl,
-    thumbnail_url: bannerUrl,
-    photo_width: 1080,
-    photo_height: 1080,
+    thumbnail_url: thumbUrl,
+    photo_width: SHARE_BANNER_WIDTH,
+    photo_height: SHARE_BANNER_HEIGHT,
     caption,
     parse_mode: "HTML" as const,
     reply_markup: {

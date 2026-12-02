@@ -11,9 +11,13 @@
     "db:generate": "pnpm --filter @tapforge/api db:generate",
     "db:migrate": "pnpm --filter @tapforge/api db:migrate",
     "db:push": "pnpm --filter @tapforge/api db:push",
-    "test": "pnpm --filter @tapforge/shared test"
+    "test": "pnpm --filter @tapforge/shared test",
+    "share-banner:resize": "node scripts/resize-share-banner.mjs"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
   }
 }

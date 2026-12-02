@@ -132,7 +132,7 @@ export function ProfileScreen({ token, me, active, onMe }: Props) {
                 setShareError(
                   e instanceof Error && e.message
                     ? e.message
-                    : "Карточка недоступна. Добавь share-banner.jpg в статику или SHARE_BANNER_URL в .env.",
+                    : "Карточка недоступна. Нужны share-banner.jpg и share-banner-thumb.jpg в статике или URL в .env.",
                 );
               } finally {
                 setShareBusy(false);

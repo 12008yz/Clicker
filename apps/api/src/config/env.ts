@@ -58,6 +58,8 @@ const envSchema = z.object({
   SUPPORT_CONTACT: z.preprocess(emptyToUndef, z.string().optional()),
   /** HTTPS-картинка для shareMessage и постов в канал (например WEBAPP_URL/share-banner.jpg). */
   SHARE_BANNER_URL: z.preprocess(emptyToUndef, z.string().url().optional()),
+  /** Превью ≤320×320 для shareMessage (по умолчанию WEBAPP_URL/share-banner-thumb.jpg). */
+  SHARE_BANNER_THUMB_URL: z.preprocess(emptyToUndef, z.string().url().optional()),
 });
 
 export type Env = z.infer<typeof envSchema>;
