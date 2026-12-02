@@ -179,12 +179,12 @@
   border: none;
   border-radius: 14px;
   padding: 10px 12px;
-  background: linear-gradient(180deg, #4b7cfe, #355fd4);
+  background: linear-gradient(135deg, #7b61ff, #5a45e8);
   color: #fff;
   font-weight: 600;
   font-size: 0.8rem;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(59, 98, 254, 0.45);
+  box-shadow: 0 4px 18px var(--secondary-glow);
 }
 
 .energy-row {

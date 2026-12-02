@@ -28,11 +28,12 @@
   margin-bottom: 16px;
 }
 
-.splash__svg {
+.splash__hero {
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 0 24px rgba(255, 159, 67, 0.35));
+  border-radius: 50%;
+  filter: drop-shadow(0 0 28px rgba(255, 159, 67, 0.4));
 }
 
 .splash__title {
