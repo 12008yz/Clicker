@@ -1,5 +1,5 @@
 /** Пауза между успешными /game/click — сброс и старт новой серии. */
-export const COMBO_GAP_RESET_MS = 2_500;
+export const COMBO_GAP_RESET_MS = 2_000;
 
 /** Быстрее этого — не наращиваем streak (пачки допустимы, сверхчастые — нет). */
 export const COMBO_MIN_REQUEST_GAP_MS = 334;
@@ -20,10 +20,10 @@ export const COMBO_FRAUD_HIT_THRESHOLD = 8;
 
 export const COMBO_TIERS = [
   { tier: 0, minStreak: 0, mult: 1.0 },
-  { tier: 1, minStreak: 5, mult: 1.05 },
-  { tier: 2, minStreak: 12, mult: 1.1 },
-  { tier: 3, minStreak: 20, mult: 1.2 },
-  { tier: 4, minStreak: 30, mult: 1.3 },
+  { tier: 1, minStreak: 10, mult: 1.05 },
+  { tier: 2, minStreak: 22, mult: 1.1 },
+  { tier: 3, minStreak: 38, mult: 1.2 },
+  { tier: 4, minStreak: 55, mult: 1.3 },
 ] as const;
 
 export type ComboTier = (typeof COMBO_TIERS)[number]["tier"];
@@ -120,16 +120,21 @@ export function advanceComboState(input: ComboClickInput): ComboClickResult {
     if (gap > COMBO_GAP_RESET_MS) {
       streak = 1;
       recent = [];
-    } else if (
-      gap >= COMBO_MIN_REQUEST_GAP_MS &&
-      gap <= COMBO_MAX_REQUEST_GAP_MS
-    ) {
-      recent = [...recent, gap].slice(-COMBO_MACHINE_MIN_SAMPLES);
-      if (isMachineLikeIntervalGrid(recent)) {
-        machineAnomaly = true;
-        streak = 0;
-        recent = [];
-      } else {
+    } else {
+      if (
+        gap >= COMBO_MIN_REQUEST_GAP_MS &&
+        gap <= COMBO_MAX_REQUEST_GAP_MS
+      ) {
+        recent = [...recent, gap].slice(-COMBO_MACHINE_MIN_SAMPLES);
+        if (isMachineLikeIntervalGrid(recent)) {
+          machineAnomaly = true;
+          streak = 0;
+          recent = [];
+        } else {
+          streak += 1;
+        }
+      } else if (gap < COMBO_MIN_REQUEST_GAP_MS) {
+        /** Пачки тапов — рост серии без сброса, но без записи «ровной» сетки. */
         streak += 1;
       }
     }

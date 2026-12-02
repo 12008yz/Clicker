@@ -97,15 +97,6 @@
   pointer-events: none;
 }
 
-.combo-badge {
-  margin: 0;
-  text-align: center;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--secondary);
-  letter-spacing: 0.02em;
-}
-
 @keyframes float-up {
   from {
     opacity: 1;

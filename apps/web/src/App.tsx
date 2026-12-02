@@ -4,6 +4,7 @@ import { LegalOverlay } from "./components/LegalOverlay";
 import { BottomNav, type Tab } from "./components/BottomNav";
 import { SummaryModal } from "./components/SummaryModal";
 import { useAuth } from "./hooks/useAuth";
+import { useComboDisplay } from "./hooks/useComboDisplay";
 import { useTapBurst } from "./hooks/useTapBurst";
 import { postSync } from "./api";
 import { GameScreen } from "./screens/GameScreen";
@@ -72,12 +73,15 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  const { onTap, punch, lastEarned, canTap, tired, queueLen } = useTapBurst({
-    token,
-    me,
-    setMe,
-    comboTierRef,
-  });
+  const { onTap, punch, lastEarned, canTap, tired, queueLen, tapSeq } =
+    useTapBurst({
+      token,
+      me,
+      setMe,
+      comboTierRef,
+    });
+
+  const comboDisplay = useComboDisplay(me?.combo ?? { streak: 0, tier: 0, mult: 1 }, tapSeq);
 
   if (loading) {
     return (
@@ -136,8 +140,8 @@ export function App() {
             pendingTaps={queueLen}
             punch={punch}
             lastEarned={lastEarned}
-            comboMult={me.combo.mult}
-            comboTier={me.combo.tier}
+            comboDisplayMult={comboDisplay.displayMult}
+            comboVisible={comboDisplay.visible}
           />
         )}
         {tab === "mine" && token && (

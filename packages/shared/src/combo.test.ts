@@ -11,8 +11,8 @@ import {
 describe("comboTierForStreak", () => {
   it("maps streak to tiers", () => {
     assert.equal(comboTierForStreak(0), 0);
-    assert.equal(comboTierForStreak(5), 1);
-    assert.equal(comboTierForStreak(30), 4);
+    assert.equal(comboTierForStreak(10), 1);
+    assert.equal(comboTierForStreak(55), 4);
   });
 });
 
@@ -89,7 +89,7 @@ describe("advanceComboState", () => {
     assert.ok(streak >= 5);
   });
 
-  it("does not grow if requests too fast", () => {
+  it("grows on burst taps without decay", () => {
     const r = advanceComboState({
       streak: 5,
       lastRequestAtMs: base,
@@ -97,6 +97,6 @@ describe("advanceComboState", () => {
       nowMs: base + COMBO_MIN_REQUEST_GAP_MS - 50,
       clickAccepted: true,
     });
-    assert.equal(r.streak, 5);
+    assert.equal(r.streak, 6);
   });
 });

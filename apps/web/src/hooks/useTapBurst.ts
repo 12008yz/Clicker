@@ -19,6 +19,7 @@ export function useTapBurst({ token, me, setMe, comboTierRef }: Args) {
   const [queueLen, setQueueLen] = useState(0);
   const [punch, setPunch] = useState(false);
   const [lastEarned, setLastEarned] = useState<string | null>(null);
+  const [tapSeq, setTapSeq] = useState(0);
   const punchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const earnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -97,6 +98,7 @@ export function useTapBurst({ token, me, setMe, comboTierRef }: Args) {
 
     queuedRef.current += 1;
     syncQueueState();
+    setTapSeq((n) => n + 1);
 
     setPunch(true);
     if (punchTimerRef.current) clearTimeout(punchTimerRef.current);
@@ -135,5 +137,6 @@ export function useTapBurst({ token, me, setMe, comboTierRef }: Args) {
     canTap,
     queueLen,
     tired: !!me && me.profile.energy < 1 && queueLen === 0,
+    tapSeq,
   };
 }
