@@ -125,7 +125,7 @@ export function useTapBurst({ token, me, setMe, comboTierRef }: Args) {
 
     setPunch(true);
     if (punchTimerRef.current) clearTimeout(punchTimerRef.current);
-    punchTimerRef.current = setTimeout(() => setPunch(false), 100);
+    punchTimerRef.current = setTimeout(() => setPunch(false), 320);
 
     window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("light");
 

@@ -141,6 +141,7 @@ export function App() {
             tired={tired}
             pendingTaps={queueLen}
             punch={punch}
+            tapSeq={tapSeq}
             tapFloats={tapFloats}
             displayCoins={displayCoins}
             comboDisplayMult={comboDisplay.displayMult}

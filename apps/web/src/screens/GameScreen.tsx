@@ -22,6 +22,7 @@ type Props = {
   tapFloats: TapFloat[];
   displayCoins: string;
   punch: boolean;
+  tapSeq: number;
   comboDisplayMult: number;
   comboVisible: boolean;
 };
@@ -36,6 +37,7 @@ export function GameScreen({
   tapFloats,
   displayCoins,
   punch,
+  tapSeq,
   comboDisplayMult,
   comboVisible,
 }: Props) {
@@ -117,6 +119,7 @@ export function GameScreen({
           disabled={!canTap}
           tired={tired}
           punch={punch}
+          tapSeq={tapSeq}
         />
         {tapFloats.map((f, i) => (
           <p

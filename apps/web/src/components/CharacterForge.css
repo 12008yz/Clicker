@@ -399,22 +399,52 @@
   z-index: 0;
 }
 
-.forge-arena__hero {
+.forge-arena__hero-motion {
   position: relative;
   z-index: 1;
   width: 92%;
   height: 92%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 50% 82%;
+  pointer-events: none;
+}
+
+.forge-arena__hero-motion:not(.forge-arena__hero-motion--strike) {
+  animation: forge-hero-breathe 2.8s ease-in-out infinite;
+}
+
+.forge-arena__hero-motion--strike {
+  animation: forge-hero-strike 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes forge-hero-strike {
+  0% {
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+  22% {
+    transform: scale(0.96) translateY(3px) rotate(-5deg);
+  }
+  44% {
+    transform: scale(1.05) translateY(-10px) rotate(6deg);
+  }
+  58% {
+    transform: scale(0.94) translateY(5px) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+
+.forge-arena__hero {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
   filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
-  transform: scale(1);
-  transition: transform 95ms cubic-bezier(0.25, 0.9, 0.35, 1.05);
-}
-
-.forge-arena--hero:not(.forge-arena--punch) .forge-arena__hero {
-  animation: forge-hero-breathe 2.8s ease-in-out infinite;
 }
 
 @keyframes forge-hero-breathe {
@@ -427,9 +457,109 @@
   }
 }
 
-.forge-arena--punch .forge-arena__hero {
-  animation: none;
-  transform: scale(0.94) translateY(3px);
+.forge-arena__impact {
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  z-index: 2;
+  width: 42%;
+  height: 18%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(255, 220, 120, 0.95) 0%,
+    rgba(255, 140, 40, 0.55) 35%,
+    transparent 70%
+  );
+  filter: blur(2px);
+}
+
+.forge-arena--punch .forge-arena__impact {
+  animation: forge-impact-flash 280ms ease-out forwards;
+}
+
+.forge-arena--punch .forge-arena__impact::before,
+.forge-arena--punch .forge-arena__impact::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffe08a;
+  box-shadow:
+    0 0 8px #ff9f43,
+    -18px -6px 0 -1px #ffc46b,
+    20px -4px 0 -1px #ff7b2a,
+    -8px -14px 0 -2px #fff5c8,
+    14px -12px 0 -2px #ff9f43;
+  animation: forge-spark-burst 300ms ease-out forwards;
+}
+
+.forge-arena--punch .forge-arena__impact::after {
+  animation-delay: 40ms;
+  left: 55%;
+  top: 20%;
+}
+
+@keyframes forge-impact-flash {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.4);
+  }
+  35% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.35);
+  }
+}
+
+@keyframes forge-spark-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) translateY(0);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1) translateY(-14px);
+  }
+}
+
+.forge-arena--punch .forge-arena__glow {
+  animation: forge-glow-punch 300ms ease-out;
+}
+
+@keyframes forge-glow-punch {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.06);
+    filter: brightness(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.forge-arena--punch .forge-arena__ring {
+  animation: forge-ring-punch 300ms ease-out;
+}
+
+@keyframes forge-ring-punch {
+  50% {
+    box-shadow:
+      inset 0 0 64px rgba(255, 159, 67, 0.35),
+      0 0 12px rgba(255, 200, 100, 0.5);
+  }
 }
 
 .forge-arena--tired .forge-arena__hero {
