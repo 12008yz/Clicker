@@ -11,6 +11,12 @@ declare global {
         HapticFeedback?: {
           impactOccurred: (style: "light" | "medium" | "heavy") => void;
         };
+        version?: string;
+        isVersionAtLeast?: (version: string) => boolean;
+        shareMessage?: (
+          msgId: string,
+          callback?: (success: boolean) => void,
+        ) => void;
       };
     };
   }

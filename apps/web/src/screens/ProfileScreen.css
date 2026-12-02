@@ -58,6 +58,16 @@
   color: var(--accent);
 }
 
+.profile-share-btn {
+  margin-top: 10px;
+  width: 100%;
+}
+
+.profile-share-error {
+  margin: 8px 0 0;
+  color: var(--danger, #e85c5c);
+}
+
 .profile-join-row {
   display: flex;
   gap: 8px;

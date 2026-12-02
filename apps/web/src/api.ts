@@ -9,6 +9,7 @@ import type {
   LeaderboardWeekResponse,
   CosmeticItem,
   ReferralLinkResponse,
+  ShareInvitePreparedResponse,
   ClanMeResponse,
   ClanLeaderboardResponse,
   SeasonClaimTierResponse,
@@ -38,7 +39,17 @@ async function api<T>(
   if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
 
   const res = await fetch(`${API_URL}${path}`, { ...opts, headers });
-  if (!res.ok) throw new Error(`${path}_${res.status}`);
+  if (!res.ok) {
+    let detail = `${path}_${res.status}`;
+    try {
+      const body = (await res.json()) as { message?: string; error?: string };
+      if (body.message) detail = body.message;
+      else if (body.error) detail = body.error;
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(detail);
+  }
   return res.json() as Promise<T>;
 }
 
@@ -132,6 +143,16 @@ export async function patchCosmeticEquipped(
 
 export async function fetchReferralLink(token: string): Promise<ReferralLinkResponse> {
   return api<ReferralLinkResponse>("/referral/link", { token });
+}
+
+export async function fetchShareInvitePrepared(
+  token: string,
+): Promise<ShareInvitePreparedResponse> {
+  return api<ShareInvitePreparedResponse>("/share/invite-prepared", {
+    method: "POST",
+    token,
+    body: JSON.stringify({}),
+  });
 }
 
 export async function fetchClanMe(token: string): Promise<ClanMeResponse> {

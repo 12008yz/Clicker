@@ -12,6 +12,7 @@ import { questRoutes } from "./routes/quests.js";
 import { cosmeticsRoutes } from "./routes/cosmetics.js";
 import { leaderboardRoutes } from "./routes/leaderboard.js";
 import { referralRoutes } from "./routes/referral.js";
+import { shareRoutes } from "./routes/share.js";
 import { clanRoutes } from "./routes/clan.js";
 import { seasonRoutes } from "./routes/season.js";
 import { legalRoutes } from "./routes/legal.js";
@@ -62,6 +63,8 @@ await ensureActiveSeason();
 startWeeklyCron(app.log);
 
 const bot = createBot();
+await shareRoutes(app, bot);
+
 if (bot) {
   registerBotHandlers(bot);
 

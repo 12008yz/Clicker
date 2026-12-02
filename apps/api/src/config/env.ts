@@ -56,6 +56,8 @@ const envSchema = z.object({
   ADMIN_PASS: z.string().min(1).default("change-me"),
   ADMIN_IP_ALLOWLIST: z.preprocess(emptyToUndef, z.string().optional()),
   SUPPORT_CONTACT: z.preprocess(emptyToUndef, z.string().optional()),
+  /** HTTPS-картинка для shareMessage и постов в канал (например WEBAPP_URL/share-banner.jpg). */
+  SHARE_BANNER_URL: z.preprocess(emptyToUndef, z.string().url().optional()),
 });
 
 export type Env = z.infer<typeof envSchema>;

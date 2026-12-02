@@ -1,11 +1,35 @@
-# Usage (never commit token):
-#   $env:BOT_TOKEN = "..."
-#   $env:PUBLIC_API_URL = "https://api.example.com"
-#   $env:BOT_SECRET_TOKEN = "..."
-#   .\scripts\set-webhook.ps1
+# Usage:
+#   .\scripts\set-webhook.ps1 -EnvFile ..\.env.local
+# or:
+#   $env:BOT_TOKEN = "..."; $env:PUBLIC_API_URL = "https://..."; .\scripts\set-webhook.ps1
+
+param(
+  [string]$EnvFile = ""
+)
 
 $ErrorActionPreference = "Stop"
-if (-not $env:BOT_TOKEN) { throw "Set BOT_TOKEN" }
+
+function Import-DotEnv([string]$path) {
+  if (-not (Test-Path $path)) { throw "Env file not found: $path" }
+  Get-Content $path | ForEach-Object {
+    $line = $_.Trim()
+    if ($line -eq "" -or $line.StartsWith("#")) { return }
+    $i = $line.IndexOf("=")
+    if ($i -lt 1) { return }
+    $name = $line.Substring(0, $i).Trim()
+    $value = $line.Substring($i + 1).Trim()
+    if ($name) { Set-Item -Path "Env:$name" -Value $value }
+  }
+}
+
+if ($EnvFile -ne "") {
+  $resolved = Resolve-Path $EnvFile
+  Import-DotEnv $resolved.Path
+} elseif (Test-Path (Join-Path $PSScriptRoot "..\.env.local")) {
+  Import-DotEnv (Resolve-Path (Join-Path $PSScriptRoot "..\.env.local")).Path
+}
+
+if (-not $env:BOT_TOKEN) { throw "Set BOT_TOKEN or use -EnvFile ..\.env.local" }
 if (-not $env:PUBLIC_API_URL) { throw "Set PUBLIC_API_URL" }
 
 $path = if ($env:TELEGRAM_WEBHOOK_PATH) { $env:TELEGRAM_WEBHOOK_PATH } else { "/webhook/telegram" }

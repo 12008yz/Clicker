@@ -11,6 +11,7 @@ import {
   fetchCosmetics,
   fetchMe,
   fetchReferralLink,
+  fetchShareInvitePrepared,
   joinClan,
   leaveClan,
   patchCosmeticEquipped,
@@ -34,6 +35,8 @@ export function ProfileScreen({ token, me, active, onMe }: Props) {
   const [clanCode, setClanCode] = useState("");
   const [clanBusy, setClanBusy] = useState(false);
   const [clanError, setClanError] = useState<string | null>(null);
+  const [shareBusy, setShareBusy] = useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -103,6 +106,46 @@ export function ProfileScreen({ token, me, active, onMe }: Props) {
               Параметр: <code>{referral.startParam}</code>
             </p>
           )}
+          <button
+            type="button"
+            className="profile-share-btn"
+            disabled={shareBusy}
+            onClick={async () => {
+              const tg = window.Telegram?.WebApp;
+              const canShare =
+                typeof tg?.shareMessage === "function" &&
+                (tg.isVersionAtLeast?.("8.0") ?? false);
+              if (!canShare) {
+                setShareError(
+                  "Обнови Telegram: шаринг карточки нужен клиент с Mini App 8.0+.",
+                );
+                return;
+              }
+              setShareBusy(true);
+              setShareError(null);
+              try {
+                const prepared = await fetchShareInvitePrepared(token);
+                tg.shareMessage!(prepared.preparedMessageId, (ok) => {
+                  if (!ok) setShareError("Не удалось отправить — попробуй ещё раз.");
+                });
+              } catch (e) {
+                setShareError(
+                  e instanceof Error && e.message
+                    ? e.message
+                    : "Карточка недоступна. Добавь share-banner.jpg в статику или SHARE_BANNER_URL в .env.",
+                );
+              } finally {
+                setShareBusy(false);
+              }
+            }}
+          >
+            {shareBusy ? "Готовим…" : "Поделиться карточкой в чат"}
+          </button>
+          {shareError ? (
+            <p className="profile-share-error small" role="alert">
+              {shareError}
+            </p>
+          ) : null}
         </section>
       )}
 
