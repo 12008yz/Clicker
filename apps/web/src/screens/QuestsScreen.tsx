@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { QuestsTodayResponse } from "@tapforge/shared";
 import { claimQuest, fetchQuestsToday } from "../api";
+import { SeasonPassPanel } from "../components/SeasonPassPanel";
 import "./QuestsScreen.css";
 
 type Props = {
@@ -64,6 +65,12 @@ export function QuestsScreen({
 
   return (
     <div className="quests-screen">
+      <SeasonPassPanel
+        token={token}
+        active={active}
+        onCoinsChange={onCoinsChange}
+        onPremiumPurchased={onStreakMaybe}
+      />
       <header className="quests-screen__head">
         <h2>Ежедневные задания</h2>
         <p className="muted small">

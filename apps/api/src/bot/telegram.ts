@@ -1,6 +1,7 @@
 import { Bot, InlineKeyboard } from "grammy";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
+import { parseSeasonPremiumSku } from "@tapforge/shared";
 import { fulfillPurchase } from "../services/shop.js";
 
 export function createBot(): Bot | null {
@@ -76,7 +77,16 @@ export function registerBotHandlers(bot: Bot): void {
     if (!pay) return;
     try {
       await fulfillPurchase(pay.invoice_payload, pay.telegram_payment_charge_id);
-      await ctx.reply("Спасибо! Буст активирован. Открой игру, чтобы увидеть таймер.");
+      const purchase = await prisma.purchase.findUnique({
+        where: { id: pay.invoice_payload },
+      });
+      const isSeason =
+        purchase && parseSeasonPremiumSku(purchase.sku) !== null;
+      await ctx.reply(
+        isSeason
+          ? "Спасибо! Season Pass активирован — забирай премиум-награды в разделе «Награды»."
+          : "Спасибо! Буст активирован. Открой игру, чтобы увидеть таймер.",
+      );
     } catch {
       await ctx.reply("Оплата получена, но активация задерживается. Напиши в поддержку, если буст не появится.");
     }

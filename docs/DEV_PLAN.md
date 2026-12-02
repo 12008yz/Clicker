@@ -263,12 +263,12 @@ DoD: 2 тестовых чата + 1 реферал.
 
 ## 10. v2.5 — сезоны (10–12 дней)
 
-- [ ] `seasons`, `user_season_progress`, `season_tier_claims`
-- [ ] Season XP отдельно от уровня
-- [ ] Free / Premium; SKU `season_premium_{seasonId}`
-- [ ] `GET /season/current`, `POST /season/claim-tier`
+- [x] `seasons`, `user_season_progress`, `season_tier_claims`
+- [x] Season XP отдельно от уровня
+- [x] Free / Premium; SKU `season_premium_{seasonId}`
+- [x] `GET /season/current`, `POST /season/claim-tier`
 - [ ] Опционально: 1 premium-сундук/нед (косметика)
-- [ ] DoD: сезон 48h в dev
+- [x] DoD: сезон 48h в dev (`STAGE_SEASON_SECONDS`)
 
 ---
 

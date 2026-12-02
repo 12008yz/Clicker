@@ -1,0 +1,91 @@
+.season-pass {
+  background: var(--bg-card);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  margin-bottom: 4px;
+}
+
+.season-pass__head h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+}
+
+.season-pass__xp {
+  margin: 10px 0 6px;
+  font-size: 0.9rem;
+}
+
+.season-pass__bar {
+  height: 8px;
+  background: var(--bg-elevated);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.season-pass__fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  border-radius: 999px;
+}
+
+.season-pass__premium {
+  width: 100%;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.season-pass__badge {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: #fbbf24;
+}
+
+.season-tier-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.season-tier {
+  border-top: 1px solid var(--stroke);
+  padding-top: 10px;
+}
+
+.season-tier__meta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.season-tier__tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.season-tier__track {
+  display: grid;
+  grid-template-columns: 56px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.season-tier__track--premium {
+  opacity: 0.95;
+}
+
+.season-tier__done {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.season-tier__track button {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+}

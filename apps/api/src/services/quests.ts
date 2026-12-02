@@ -13,6 +13,10 @@ import type { Prisma } from "@prisma/client";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { toGameProfile } from "./profile-map.js";
+import { ensureCosmeticsSeeded } from "./cosmetics-seed.js";
+import { addSeasonXpFromCoins } from "./season.js";
+
+export { ensureCosmeticsSeeded };
 
 function todayKey(now = new Date()): string {
   return gameDateKey(now, env.GAME_TIMEZONE);
@@ -235,10 +239,12 @@ export async function claimQuest(
       },
     });
 
+    const rewardCoins = BigInt(template.rewardCoins);
     const updated = await tx.profile.update({
       where: { userId },
-      data: { coins: profile.coins + BigInt(template.rewardCoins) },
+      data: { coins: profile.coins + rewardCoins },
     });
+    await addSeasonXpFromCoins(userId, rewardCoins, tx);
 
     const pointsAgg = await tx.dailyQuestProgress.aggregate({
       where: { userId, gameDate, claimedAt: { not: null } },
@@ -253,49 +259,6 @@ export async function claimQuest(
       profile: toGameProfile(updated),
     };
   });
-}
-
-const COSMETIC_SEED = [
-  {
-    id: "frame_bronze",
-    title: "Рамка: Бронза",
-    description: "За серию 3 дня или сундук недели",
-    kind: "frame",
-  },
-  {
-    id: "frame_silver",
-    title: "Рамка: Серебро",
-    description: "За серию 14 дней",
-    kind: "frame",
-  },
-  {
-    id: "title_apprentice",
-    title: "Титул: Подмастерье",
-    description: "За серию 7 дней",
-    kind: "title",
-  },
-  {
-    id: "title_master",
-    title: "Титул: Мастер",
-    description: "За серию 30 дней",
-    kind: "title",
-  },
-  {
-    id: "frame_referral",
-    title: "Рамка: Союзник",
-    description: "За друга с серией 3 дня",
-    kind: "frame",
-  },
-] as const;
-
-export async function ensureCosmeticsSeeded(): Promise<void> {
-  for (const row of COSMETIC_SEED) {
-    await prisma.cosmetic.upsert({
-      where: { id: row.id },
-      create: row,
-      update: { title: row.title, description: row.description, kind: row.kind },
-    });
-  }
 }
 
 export async function listCosmetics(userId: string): Promise<CosmeticItem[]> {

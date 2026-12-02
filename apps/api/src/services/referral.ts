@@ -9,7 +9,7 @@ import { gameDateFromKey, gameDateKey } from "@tapforge/shared";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { parseClanChatKey, parseReferrerId } from "./start-param.js";
-import { ensureCosmeticsSeeded } from "./quests.js";
+import { ensureCosmeticsSeeded } from "./cosmetics-seed.js";
 
 const REFERRAL_HINT =
   "Приведи друга — получите косметику, когда друг будет играть несколько дней подряд.";

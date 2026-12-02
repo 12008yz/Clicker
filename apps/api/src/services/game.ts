@@ -29,6 +29,7 @@ import { tryUpdateStreakDay } from "./streak.js";
 import { allowClickBurst } from "./rate-limit.js";
 import { toGameProfile } from "./profile-map.js";
 import { recordQuestActivity } from "./quests.js";
+import { addSeasonXpFromCoins } from "./season.js";
 import type { ClickResponse, SyncResponse } from "@tapforge/shared";
 
 /** Офлайн только если игрок не кликал столько миллисекунд. */
@@ -165,6 +166,7 @@ export async function processClick(
 
     await recordClickAggregate(tx, userId, allowed);
     await bumpChestProgress(tx, userId, allowed);
+    await addSeasonXpFromCoins(userId, earned, tx);
 
     questPatch = {
       clicks: allowed,
@@ -280,6 +282,7 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
     });
 
     const showSummary = offlineEarned > 0n || autoclickEarned > 0n;
+    await addSeasonXpFromCoins(userId, totalGain, tx);
 
     return {
       profile: toGameProfile(updated),

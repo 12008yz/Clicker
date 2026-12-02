@@ -11,6 +11,8 @@ import type {
   ReferralLinkResponse,
   ClanMeResponse,
   ClanLeaderboardResponse,
+  SeasonClaimTierResponse,
+  SeasonCurrentResponse,
 } from "@tapforge/shared";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
@@ -163,5 +165,23 @@ export async function claimChest(
     method: "POST",
     token,
     body: JSON.stringify({}),
+  });
+}
+
+export async function fetchSeasonCurrent(
+  token: string,
+): Promise<SeasonCurrentResponse> {
+  return api<SeasonCurrentResponse>("/season/current", { token });
+}
+
+export async function claimSeasonTier(
+  token: string,
+  tier: number,
+  track: "free" | "premium",
+): Promise<SeasonClaimTierResponse> {
+  return api<SeasonClaimTierResponse>("/season/claim-tier", {
+    method: "POST",
+    token,
+    body: JSON.stringify({ tier, track }),
   });
 }

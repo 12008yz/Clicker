@@ -31,6 +31,8 @@ model User {
   referralsMade      Referral[]   @relation("ReferralsMade")
   referredBy         Referral?    @relation("ReferredBy")
   clanMember         ClanMember?
+  seasonProgress     UserSeasonProgress[]
+  seasonTierClaims   SeasonTierClaim[]
 
   @@map("users")
 }
@@ -250,4 +252,45 @@ model AdminGiftLog {
 
   @@index([userId, weekStart])
   @@map("admin_gift_log")
+}
+
+model Season {
+  id                String   @id
+  title             String
+  startsAt          DateTime @map("starts_at")
+  endsAt            DateTime @map("ends_at")
+  premiumStarsPrice Int      @map("premium_stars_price")
+  tierDefs          Json     @map("tier_defs")
+  active            Boolean  @default(true)
+  progresses        UserSeasonProgress[]
+  claims            SeasonTierClaim[]
+
+  @@index([active, startsAt, endsAt])
+  @@map("seasons")
+}
+
+model UserSeasonProgress {
+  userId          String  @map("user_id")
+  seasonId        String  @map("season_id")
+  seasonXp        Int     @default(0) @map("season_xp")
+  premiumUnlocked Boolean @default(false) @map("premium_unlocked")
+  user            User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  season          Season  @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+
+  @@id([userId, seasonId])
+  @@map("user_season_progress")
+}
+
+model SeasonTierClaim {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  seasonId  String   @map("season_id")
+  tierIndex Int      @map("tier_index")
+  track     String
+  claimedAt DateTime @default(now()) @map("claimed_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  season    Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, seasonId, tierIndex, track])
+  @@map("season_tier_claims")
 }

@@ -28,7 +28,7 @@
 | `autoclick_2h` | 50 | MVP | Пока буст активен — сервер капает очки (см. формулы) |
 | `mult_x2_1h` | 30 | v1.5 | ×2 к кликам, автоклику и офлайну **в окне действия** |
 | `offline_full_8h` | 20 | v1.5 | Офлайн 8ч на 100% online-rate (без буста — 50%) |
-| `season_premium_{id}` | TBD | v2.5 | Premium track сезона |
+| `season_premium_{id}` | 99 | v2.5 | Premium track сезона |
 
 Вывод Stars оператором: Fragment / правила Telegram — **вне кода**.
 

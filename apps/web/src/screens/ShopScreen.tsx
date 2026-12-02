@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ShopItem } from "@tapforge/shared";
-import { SKU_AUTOCLICK_2H } from "@tapforge/shared";
+import { SKU_AUTOCLICK_2H, parseSeasonPremiumSku } from "@tapforge/shared";
 import { createInvoice, fetchShop } from "../api";
 import "./ShopScreen.css";
 
@@ -16,6 +16,7 @@ export function ShopScreen({ token, onPurchased }: Props) {
 
   useEffect(() => {
     fetchShop()
+      .then((rows) => rows.filter((item) => !parseSeasonPremiumSku(item.sku)))
       .then(setItems)
       .catch(() => setError("shop_load_failed"))
       .finally(() => setLoading(false));

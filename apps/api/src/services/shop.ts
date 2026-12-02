@@ -3,11 +3,13 @@ import {
   SKU_AUTOCLICK_2H,
   SKU_MULT_X2_1H,
   SKU_OFFLINE_FULL_8H,
+  parseSeasonPremiumSku,
 } from "@tapforge/shared";
 import { Bot } from "grammy";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { grantBoost } from "./boost.js";
+import { grantSeasonPremium } from "./season.js";
 
 const CATALOG_SEED = [
   {
@@ -115,6 +117,11 @@ export async function fulfillPurchase(
       data: { status: "completed", telegramPaymentChargeId: chargeId },
     });
 
-    await grantBoost(purchase.userId, item.sku, item.durationSec, tx);
+    const seasonId = parseSeasonPremiumSku(item.sku);
+    if (seasonId) {
+      await grantSeasonPremium(purchase.userId, seasonId, tx);
+    } else {
+      await grantBoost(purchase.userId, item.sku, item.durationSec, tx);
+    }
   });
 }
