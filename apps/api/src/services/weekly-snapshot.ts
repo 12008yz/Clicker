@@ -41,7 +41,8 @@ async function upsertWeeklyRow(
   const data = {
     validClicks: row.validClicks,
     questPoints: row.questPoints,
-    loginDays: row.loginDays,
+    // Колонка БД `login_days` (legacy): пишем текущий streak_days на момент среза.
+    loginDays: row.streakDays,
     comboTierSum: row.comboTierSum,
     activityScore,
     rank,

@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { requireUser } from "../middleware/auth.js";
 import { claimQuest, getQuestsToday } from "../services/quests.js";
+import { tryUpdateStreakDay } from "../services/streak.js";
 
 export async function questRoutes(app: FastifyInstance) {
   app.get("/quests/today", async (request, reply) => {
@@ -22,6 +23,7 @@ export async function questRoutes(app: FastifyInstance) {
           : 404;
       return reply.code(code).send({ error: result.error });
     }
+    await tryUpdateStreakDay(userId);
     return result;
   });
 }

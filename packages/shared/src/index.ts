@@ -9,6 +9,21 @@ export type ActiveBoost = {
   expiresAt: string;
 };
 
+export type GameProfile = {
+  coins: string;
+  level: number;
+  xp: string;
+  energy: number;
+  energyMax: number;
+  lastActiveAt: string | null;
+  lastSyncAt: string | null;
+};
+
+export type MeProfile = GameProfile & {
+  streakDays: number;
+  streakFireTier: number;
+};
+
 export type MeResponse = {
   user: {
     id: string;
@@ -16,26 +31,28 @@ export type MeResponse = {
     username: string | null;
     firstName: string | null;
   };
-  profile: {
-    coins: string;
-    level: number;
-    xp: string;
-    energy: number;
-    energyMax: number;
-    lastActiveAt: string | null;
-    lastSyncAt: string | null;
-  };
+  profile: MeProfile;
   boosts: ActiveBoost[];
   combo: ComboState;
+  doubleDayActive: boolean;
+  chest: {
+    weekStart: string;
+    progress: number;
+    target: number;
+    claimed: boolean;
+    canClaim: boolean;
+  };
+  equippedCosmetics: { id: string; title: string; kind: string }[];
 };
-
-export type GameProfile = MeResponse["profile"];
 
 export type ClickResponse = {
   profile: GameProfile;
   earned: string;
   rejected: number;
   combo: ComboState;
+  streakDays: number;
+  streakFireTier: number;
+  chest: MeResponse["chest"];
 };
 
 export type SyncResponse = {
@@ -66,3 +83,4 @@ export * from "./quests.js";
 export * from "./game-day.js";
 export * from "./game-week.js";
 export * from "./score.js";
+export * from "./streak.js";

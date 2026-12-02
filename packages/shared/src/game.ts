@@ -14,6 +14,11 @@ export const ENERGY_REGEN_MS = 3000;
 export const ENERGY_PER_TAP = 1;
 
 export const SKU_AUTOCLICK_2H = "autoclick_2h";
+export const SKU_MULT_X2_1H = "mult_x2_1h";
+export const SKU_OFFLINE_FULL_8H = "offline_full_8h";
+
+/** День ×2 в game_config: 0=Пн … 6=Вс (MSK-календарь). */
+export const DEFAULT_DOUBLE_DAY_WEEKDAY = 2;
 
 /** Ранги как в «полной» игре: 9 ступеней, визуал персонажа. */
 export const RANK_TIERS = [

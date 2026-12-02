@@ -11,6 +11,9 @@ type Props = {
 
 export function CharacterForge({ me, onTap, disabled, tired, punch }: Props) {
   const stage = characterStage(me.profile.level);
+  const fire = me.profile.streakFireTier ?? 0;
+  const frame = me.equippedCosmetics.find((c) => c.kind === "frame");
+  const title = me.equippedCosmetics.find((c) => c.kind === "title");
 
   return (
     <button
@@ -19,6 +22,8 @@ export function CharacterForge({ me, onTap, disabled, tired, punch }: Props) {
         "forge-arena",
         punch ? "forge-arena--punch" : "",
         tired ? "forge-arena--tired" : "",
+        fire > 0 ? `forge-arena--fire-${fire}` : "",
+        frame ? `forge-arena--frame-${frame.id}` : "",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -173,6 +178,9 @@ export function CharacterForge({ me, onTap, disabled, tired, punch }: Props) {
           />
         </g>
       </svg>
+      {title ? (
+        <span className="forge-arena__title">{title.title}</span>
+      ) : null}
     </button>
   );
 }

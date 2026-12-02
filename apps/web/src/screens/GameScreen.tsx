@@ -49,6 +49,15 @@ export function GameScreen({
 
   return (
     <div className="game-screen game-screen--full">
+      {me.doubleDayActive && (
+        <p className="double-day-banner">День ×2 — все очки вдвое</p>
+      )}
+      {me.profile.streakDays > 0 && (
+        <p className="streak-line muted small">
+          Серия: {me.profile.streakDays} дн.
+          {me.profile.streakFireTier > 0 ? " · огонь на кузне" : ""}
+        </p>
+      )}
       <StatsStrip perTap={perTap} toNext={toNext} perHour={perHour} />
 
       <div className="balance-row">

@@ -9,6 +9,7 @@ import {
   applyXpGain,
   baseClickValue,
   comboStateFromStreak,
+  streakFireTier,
   settleClickEarn,
   ENERGY_PER_TAP,
   parseComboIntervals,
@@ -17,7 +18,14 @@ import {
 import { regenEnergy } from "./energy.js";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
-import { hasActiveAutoclick } from "./boost.js";
+import {
+  coinMultFromBoosts,
+  hasActiveAutoclick,
+  hasActiveOfflineFull,
+} from "./boost.js";
+import { bumpChestProgress, getChestStatus } from "./chest.js";
+import { doubleDayCoinMult } from "./game-config-runtime.js";
+import { tryUpdateStreakDay } from "./streak.js";
 import { allowClickBurst } from "./rate-limit.js";
 import { toGameProfile } from "./profile-map.js";
 import { recordQuestActivity } from "./quests.js";
@@ -124,10 +132,12 @@ export async function processClick(
       }
     }
 
+    const boostMult = await coinMultFromBoosts(userId, tx);
+    const dayMult = await doubleDayCoinMult(now);
     const settled = settleClickEarn(
       profile.level,
       allowed,
-      comboNow.mult,
+      comboNow.mult * boostMult * dayMult,
       profile.earnRemainderMilli,
     );
     const earned = settled.coins;
@@ -154,6 +164,7 @@ export async function processClick(
     });
 
     await recordClickAggregate(tx, userId, allowed);
+    await bumpChestProgress(tx, userId, allowed);
 
     questPatch = {
       clicks: allowed,
@@ -169,10 +180,25 @@ export async function processClick(
     };
   });
 
+  if (!result) return null;
+
   if (questPatch) {
     await recordQuestActivity(userId, questPatch);
+    await tryUpdateStreakDay(userId);
   }
-  return result;
+
+  const streakRow = await prisma.profile.findUnique({
+    where: { userId },
+    select: { streakDays: true },
+  });
+  const streakDays = streakRow?.streakDays ?? 0;
+
+  return {
+    ...result,
+    streakDays,
+    streakFireTier: streakFireTier(streakDays),
+    chest: await getChestStatus(userId),
+  };
 }
 
 export async function processSync(userId: string): Promise<SyncResponse | null> {
@@ -199,6 +225,9 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
     const deltaMs = Math.max(0, now.getTime() - lastSync.getTime());
     const cappedMs = Math.min(deltaMs, OFFLINE_CAP_MS);
 
+    const boostMult = await coinMultFromBoosts(userId, tx);
+    const dayMult = await doubleDayCoinMult(now);
+    const coinFactor = boostMult * dayMult;
     const autoclick = await hasActiveAutoclick(userId, tx);
 
     if (autoclick) {
@@ -211,7 +240,12 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
         AUTOCLICK_MAX_TICKS_PER_SYNC,
       );
       autoclickEarned = BigInt(
-        AUTOCLICK_PER_TICK * ticks * baseClickValue(profile.level),
+        Math.floor(
+          AUTOCLICK_PER_TICK *
+            ticks *
+            baseClickValue(profile.level) *
+            coinFactor,
+        ),
       );
       if (ticks > 0) {
         nextAutoclickAt = new Date(
@@ -219,7 +253,11 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
         );
       }
     } else if (idleMs >= OFFLINE_IDLE_MS && cappedMs > 1000 && lastSync < now) {
-      const rate = baseClickValue(profile.level) * OFFLINE_PCT_DEFAULT;
+      const offlinePct = (await hasActiveOfflineFull(userId, tx))
+        ? 1
+        : OFFLINE_PCT_DEFAULT;
+      const rate =
+        baseClickValue(profile.level) * offlinePct * coinFactor;
       const ticks = Math.floor(cappedMs / 1000);
       offlineEarned = BigInt(Math.floor(rate * ticks));
     }

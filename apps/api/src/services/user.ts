@@ -1,7 +1,13 @@
 import type { TelegramWebAppUser } from "../auth/telegram-init-data.js";
 import { prisma } from "../lib/prisma.js";
-import { comboStateFromStreak, type MeResponse } from "@tapforge/shared";
+import {
+  comboStateFromStreak,
+  streakFireTier,
+  type MeResponse,
+} from "@tapforge/shared";
 import { getActiveBoosts } from "./boost.js";
+import { getChestStatus } from "./chest.js";
+import { isDoubleDayActive } from "./game-config-runtime.js";
 import { recordDailyLogin } from "./quests.js";
 
 function toMeResponse(
@@ -19,9 +25,11 @@ function toMeResponse(
       lastActiveAt: Date | null;
       lastSyncAt: Date | null;
       comboStreak: number;
+      streakDays: number;
     };
   },
   boosts: MeResponse["boosts"],
+  extras: Pick<MeResponse, "doubleDayActive" | "chest" | "equippedCosmetics">,
 ): MeResponse {
   return {
     user: {
@@ -38,9 +46,32 @@ function toMeResponse(
       energyMax: user.profile.energyMax,
       lastActiveAt: user.profile.lastActiveAt?.toISOString() ?? null,
       lastSyncAt: user.profile.lastSyncAt?.toISOString() ?? null,
+      streakDays: user.profile.streakDays,
+      streakFireTier: streakFireTier(user.profile.streakDays),
     },
     boosts,
     combo: comboStateFromStreak(user.profile.comboStreak),
+    ...extras,
+  };
+}
+
+async function loadMeExtras(userId: string) {
+  const [doubleDayActive, chest, equipped] = await Promise.all([
+    isDoubleDayActive(),
+    getChestStatus(userId),
+    prisma.userCosmetic.findMany({
+      where: { userId, equipped: true },
+      include: { cosmetic: true },
+    }),
+  ]);
+  return {
+    doubleDayActive,
+    chest,
+    equippedCosmetics: equipped.map((e) => ({
+      id: e.cosmetic.id,
+      title: e.cosmetic.title,
+      kind: e.cosmetic.kind,
+    })),
   };
 }
 
@@ -86,7 +117,8 @@ export async function getMeByUserId(userId: string): Promise<MeResponse | null> 
   if (!user || user.bannedAt || !user.profile) return null;
   await recordDailyLogin(userId);
   const boosts = await getActiveBoosts(userId);
-  return toMeResponse({ ...user, profile: user.profile }, boosts);
+  const extras = await loadMeExtras(userId);
+  return toMeResponse({ ...user, profile: user.profile }, boosts, extras);
 }
 
 export async function ensureMockUser(): Promise<MeResponse> {
@@ -102,6 +134,7 @@ export async function ensureMockUser(): Promise<MeResponse> {
   if (!user.profile) throw new Error("profile_missing");
   await recordDailyLogin(user.id);
   const boosts = await getActiveBoosts(user.id);
+  const extras = await loadMeExtras(user.id);
   return toMeResponse(
     {
       id: user.id,
@@ -111,5 +144,6 @@ export async function ensureMockUser(): Promise<MeResponse> {
       profile: user.profile,
     },
     boosts,
+    extras,
   );
 }

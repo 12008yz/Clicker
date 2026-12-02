@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { SKU_AUTOCLICK_2H } from "@tapforge/shared";
+import { SKU_AUTOCLICK_2H, SKU_MULT_X2_1H, SKU_OFFLINE_FULL_8H } from "@tapforge/shared";
 import { prisma } from "../lib/prisma.js";
 import { toBoostDto } from "./profile-map.js";
 
@@ -12,6 +12,39 @@ export async function getActiveBoosts(userId: string) {
     orderBy: { expiresAt: "asc" },
   });
   return rows.map(toBoostDto);
+}
+
+async function hasActiveSku(
+  userId: string,
+  sku: string,
+  db: Db = prisma,
+): Promise<boolean> {
+  const now = new Date();
+  const row = await db.userBoost.findFirst({
+    where: { userId, sku, expiresAt: { gt: now } },
+  });
+  return Boolean(row);
+}
+
+export async function hasActiveMultX2(
+  userId: string,
+  db: Db = prisma,
+): Promise<boolean> {
+  return hasActiveSku(userId, SKU_MULT_X2_1H, db);
+}
+
+export async function hasActiveOfflineFull(
+  userId: string,
+  db: Db = prisma,
+): Promise<boolean> {
+  return hasActiveSku(userId, SKU_OFFLINE_FULL_8H, db);
+}
+
+export async function coinMultFromBoosts(
+  userId: string,
+  db: Db = prisma,
+): Promise<number> {
+  return (await hasActiveMultX2(userId, db)) ? 2 : 1;
 }
 
 export async function hasActiveAutoclick(

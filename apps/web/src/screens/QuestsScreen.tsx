@@ -7,9 +7,15 @@ type Props = {
   token: string;
   active: boolean;
   onCoinsChange: (coins: string) => void;
+  onStreakMaybe?: () => void;
 };
 
-export function QuestsScreen({ token, active, onCoinsChange }: Props) {
+export function QuestsScreen({
+  token,
+  active,
+  onCoinsChange,
+  onStreakMaybe,
+}: Props) {
   const [data, setData] = useState<QuestsTodayResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -37,6 +43,7 @@ export function QuestsScreen({ token, active, onCoinsChange }: Props) {
     try {
       const res = await claimQuest(token, templateId);
       onCoinsChange(res.profile.coins);
+      onStreakMaybe?.();
       await load();
     } catch {
       setError("claim_failed");

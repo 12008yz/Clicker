@@ -9,7 +9,8 @@ export type GameConfigWeights = {
 export type WeeklyScoreInput = {
   validClicks: number;
   questPoints: number;
-  loginDays: number;
+  /** Текущая `profile.streak_days`, см. CONCEPT activity_score. */
+  streakDays: number;
   comboTierSum: number;
   banned: boolean;
   fraudSuspect: boolean;
@@ -29,7 +30,7 @@ export function computeActivityScore(
 ): number {
   if (input.banned || input.fraudSuspect) return 0;
 
-  const streakPart = Math.min(input.loginDays, weights.streakCap);
+  const streakPart = Math.min(input.streakDays, weights.streakCap);
   const raw =
     weights.wClicks * input.validClicks +
     weights.wQuests * input.questPoints +

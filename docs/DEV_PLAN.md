@@ -204,7 +204,7 @@ HTTPS, 5–10 тестеров, ≥1 реальная покупка Stars (те
 
 - [x] 3 шаблона/день, сброс 00:00 MSK
 - [x] `GET /quests/today`, `POST /quests/claim/:questId`
-- [x] `daily_logins` для бонуса score до полноценного streak
+- [x] `daily_logins` для учёта входа; **activity_score** — `profile.streak_days` (CONCEPT)
 - [x] `cosmetics`, `user_cosmetics`; `GET /cosmetics`
 - [x] UI квестов
 
@@ -234,13 +234,13 @@ Stage: сжатая неделя → снепшот → export. Не ждать 
 
 ## 8. v1.5 — сочность + полный магазин (6–8 дней)
 
-- [ ] Streak: `streak_days`, `streak_last_date`; день засчитан если min-клики **или** 1 квест
-- [ ] Вехи 3/7/14/30 → косметика, огонь на кнопке
-- [ ] Сундуки: прогресс на сервере; `POST /game/chest/claim` идемпотентный
-- [ ] День ×2: `game_config.double_day_weekday` (среда); баннер; пост в канал вручную
-- [ ] SKU `mult_x2_1h`, `offline_full_8h` по формулам CONCEPT
-- [ ] `PATCH /me/cosmetics`
-- [ ] Профиль: экипировка
+- [x] Streak: `streak_days`, `streak_last_date`; день засчитан если min-клики **или** 1 квест
+- [x] Вехи 3/7/14/30 → косметика, огонь на кнопке
+- [x] Сундуки: прогресс на сервере; `POST /game/chest/claim` идемпотентный
+- [x] День ×2: `game_config.double_day_weekday` (среда); баннер; пост в канал вручную
+- [x] SKU `mult_x2_1h`, `offline_full_8h` по формулам CONCEPT
+- [x] `PATCH /me/cosmetics`
+- [x] Профиль: экипировка
 
 DoD: 3 дня теста — все бусты, сундук, streak.
 

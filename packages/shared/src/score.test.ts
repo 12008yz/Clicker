@@ -10,7 +10,7 @@ function baseInput(over: Partial<WeeklyScoreInput> = {}): WeeklyScoreInput {
   return {
     validClicks: 100,
     questPoints: 10,
-    loginDays: 3,
+    streakDays: 3,
     comboTierSum: 5,
     banned: false,
     fraudSuspect: false,
@@ -28,7 +28,7 @@ describe("computeActivityScore", () => {
 
   it("caps streak part", () => {
     const score = computeActivityScore(
-      baseInput({ loginDays: 30 }),
+      baseInput({ streakDays: 30 }),
       DEFAULT_GAME_CONFIG,
     );
     const expected =

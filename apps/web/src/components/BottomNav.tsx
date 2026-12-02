@@ -9,7 +9,7 @@ const items: Item[] = [
   { id: "shop", label: "Усиления", icon: "🛒" },
   { id: "rewards", label: "Награды", icon: "🎁" },
   { id: "friends", label: "Топ", icon: "🏆" },
-  { id: "mine", label: "Шахта", icon: "⛏" },
+  { id: "mine", label: "Профиль", icon: "👤" },
 ];
 
 type Props = {

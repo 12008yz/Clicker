@@ -162,3 +162,18 @@
   min-width: 72px;
   text-align: right;
 }
+
+.double-day-banner {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 180, 80, 0.15);
+  border: 1px solid var(--stroke);
+  text-align: center;
+  font-size: 0.88rem;
+}
+
+.streak-line {
+  margin: 0 0 8px;
+  text-align: center;
+}

@@ -7,8 +7,8 @@ import { postClick, postSync } from "./api";
 import { GameScreen } from "./screens/GameScreen";
 import { ShopScreen } from "./screens/ShopScreen";
 import { QuestsScreen } from "./screens/QuestsScreen";
-import { SoonScreen } from "./screens/SoonScreen";
 import { LeaderboardScreen } from "./screens/LeaderboardScreen";
+import { ProfileScreen } from "./screens/ProfileScreen";
 import "./App.css";
 
 export function App() {
@@ -67,7 +67,17 @@ export function App() {
       comboTierRef.current = res.combo.tier;
       setMe((prev) =>
         prev
-          ? { ...prev, profile: res.profile, combo: res.combo }
+          ? {
+              ...prev,
+              profile: {
+                ...prev.profile,
+                ...res.profile,
+                streakDays: res.streakDays,
+                streakFireTier: res.streakFireTier,
+              },
+              combo: res.combo,
+              chest: res.chest,
+            }
           : prev,
       );
       setTimeout(() => setLastEarned(null), 600);
@@ -125,10 +135,12 @@ export function App() {
             comboTier={me.combo.tier}
           />
         )}
-        {tab === "mine" && (
-          <SoonScreen
-            title="Шахта"
-            hint="Пассивная добыча и апгрейды шахты — в следующем обновлении."
+        {tab === "mine" && token && (
+          <ProfileScreen
+            token={token}
+            me={me}
+            active={tab === "mine"}
+            onMe={(next) => setMe(next)}
           />
         )}
         {tab === "friends" && token && (
@@ -143,6 +155,7 @@ export function App() {
                 prev ? { ...prev, profile: { ...prev.profile, coins } } : prev,
               )
             }
+            onStreakMaybe={() => void refreshMe(token)}
           />
         )}
         {tab === "shop" && (

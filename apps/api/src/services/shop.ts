@@ -1,22 +1,46 @@
 import type { ShopItem, ShopInvoiceResponse } from "@tapforge/shared";
-import { SKU_AUTOCLICK_2H } from "@tapforge/shared";
+import {
+  SKU_AUTOCLICK_2H,
+  SKU_MULT_X2_1H,
+  SKU_OFFLINE_FULL_8H,
+} from "@tapforge/shared";
 import { Bot } from "grammy";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { grantBoost } from "./boost.js";
 
+const CATALOG_SEED = [
+  {
+    sku: SKU_AUTOCLICK_2H,
+    starsPrice: 50,
+    durationSec: 2 * 60 * 60,
+    title: "Автоклик 2 часа",
+    description: "Усилитель в игре TapForge. Сервер начисляет очки, пока буст активен.",
+  },
+  {
+    sku: SKU_MULT_X2_1H,
+    starsPrice: 30,
+    durationSec: 60 * 60,
+    title: "Усилитель ×2 (1 час)",
+    description: "Удваивает клики, автоклик и офлайн на 1 час.",
+  },
+  {
+    sku: SKU_OFFLINE_FULL_8H,
+    starsPrice: 20,
+    durationSec: 8 * 60 * 60,
+    title: "Офлайн 100% (8 ч)",
+    description: "Пока активен — офлайн капает как в игре, до 8 часов.",
+  },
+] as const;
+
 export async function ensureCatalogSeeded() {
-  await prisma.boostCatalog.upsert({
-    where: { sku: SKU_AUTOCLICK_2H },
-    create: {
-      sku: SKU_AUTOCLICK_2H,
-      starsPrice: 50,
-      durationSec: 2 * 60 * 60,
-      title: "Автоклик 2 часа",
-      description: "Усилитель в игре TapForge. Сервер начисляет очки, пока буст активен.",
-    },
-    update: {},
-  });
+  for (const item of CATALOG_SEED) {
+    await prisma.boostCatalog.upsert({
+      where: { sku: item.sku },
+      create: item,
+      update: { title: item.title, description: item.description, starsPrice: item.starsPrice, durationSec: item.durationSec },
+    });
+  }
 }
 
 export async function listShop(): Promise<ShopItem[]> {

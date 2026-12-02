@@ -14,6 +14,37 @@
   opacity: 0.88;
 }
 
+.forge-arena--fire-1 .forge-arena__glow {
+  box-shadow: 0 0 32px rgba(255, 120, 40, 0.45);
+}
+.forge-arena--fire-2 .forge-arena__glow {
+  box-shadow: 0 0 40px rgba(255, 90, 30, 0.55);
+}
+.forge-arena--fire-3 .forge-arena__glow,
+.forge-arena--fire-4 .forge-arena__glow {
+  box-shadow: 0 0 52px rgba(255, 60, 20, 0.65);
+}
+
+.forge-arena--frame-frame_bronze .forge-arena__glow {
+  border-color: #cd7f32;
+}
+.forge-arena--frame-frame_silver .forge-arena__glow {
+  border-color: #c0c8d4;
+}
+
+.forge-arena__title {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  z-index: 2;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 .forge-arena__glow {
   position: absolute;
   inset: 8%;

@@ -27,6 +27,7 @@ model User {
   userCosmetics      UserCosmetic[]
   weeklyActivities   WeeklyActivity[]
   adminGiftLogs      AdminGiftLog[]
+  chestState         ChestState?
 
   @@map("users")
 }
@@ -47,8 +48,20 @@ model Profile {
   lastClickRequestAt    DateTime? @map("last_click_request_at")
   comboRecentIntervals  String?   @map("combo_recent_intervals")
   earnRemainderMilli    Int       @default(0) @map("earn_remainder_milli")
+  streakDays            Int       @default(0) @map("streak_days")
+  streakLastDate        DateTime? @db.Date @map("streak_last_date")
 
   @@map("profiles")
+}
+
+model ChestState {
+  userId         String    @id @map("user_id")
+  weekStart      DateTime  @db.Date @map("week_start")
+  clicksProgress Int       @default(0) @map("clicks_progress")
+  claimedAt      DateTime? @map("claimed_at")
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("chest_state")
 }
 
 model BoostCatalog {

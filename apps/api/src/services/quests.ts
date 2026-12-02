@@ -259,13 +259,25 @@ const COSMETIC_SEED = [
   {
     id: "frame_bronze",
     title: "Рамка: Бронза",
-    description: "За активность в кузнице",
+    description: "За серию 3 дня или сундук недели",
+    kind: "frame",
+  },
+  {
+    id: "frame_silver",
+    title: "Рамка: Серебро",
+    description: "За серию 14 дней",
     kind: "frame",
   },
   {
     id: "title_apprentice",
     title: "Титул: Подмастерье",
-    description: "За закрытие ежедневных заданий",
+    description: "За серию 7 дней",
+    kind: "title",
+  },
+  {
+    id: "title_master",
+    title: "Титул: Мастер",
+    description: "За серию 30 дней",
     kind: "title",
   },
 ] as const;

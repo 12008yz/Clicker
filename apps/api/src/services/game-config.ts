@@ -1,4 +1,8 @@
-import { DEFAULT_GAME_CONFIG, type GameConfigWeights } from "@tapforge/shared";
+import {
+  DEFAULT_DOUBLE_DAY_WEEKDAY,
+  DEFAULT_GAME_CONFIG,
+  type GameConfigWeights,
+} from "@tapforge/shared";
 import { prisma } from "../lib/prisma.js";
 
 export async function ensureGameConfigSeeded(): Promise<void> {
@@ -11,9 +15,15 @@ export async function ensureGameConfigSeeded(): Promise<void> {
       wStreak: DEFAULT_GAME_CONFIG.wStreak,
       wCombo: DEFAULT_GAME_CONFIG.wCombo,
       streakCap: DEFAULT_GAME_CONFIG.streakCap,
+      doubleDayWeekday: DEFAULT_DOUBLE_DAY_WEEKDAY,
     },
     update: {},
   });
+}
+
+export async function loadGameConfigRow() {
+  await ensureGameConfigSeeded();
+  return prisma.gameConfig.findUniqueOrThrow({ where: { id: "main" } });
 }
 
 export async function loadGameConfigWeights(): Promise<GameConfigWeights> {

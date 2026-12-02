@@ -1,7 +1,7 @@
 import { gameDateFromKey, gameDateKey } from "./game-day.js";
 
-/** Пн=0 … Вс=6. Ключ уже календарный день (`YYYY-MM-DD`), без повторного TZ. */
-function weekdayIndex(key: string): number {
+/** Пн=0 … Вс=6. Ключ `YYYY-MM-DD` (полдень UTC в хранилище). */
+export function gameWeekdayIndex(key: string): number {
   const utcDay = gameDateFromKey(key).getUTCDay();
   return utcDay === 0 ? 6 : utcDay - 1;
 }
@@ -19,7 +19,7 @@ export type WeekBounds = {
 
 /** Игровая неделя, в которую попадает календарный день `YYYY-MM-DD`. */
 export function weekBoundsForDateKey(key: string): WeekBounds {
-  const off = weekdayIndex(key);
+  const off = gameWeekdayIndex(key);
   const weekStart = shiftGameDateKey(key, -off);
   const weekEnd = shiftGameDateKey(weekStart, 6);
   return { weekStart, weekEnd };

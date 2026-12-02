@@ -7,6 +7,7 @@ import type {
   ShopItem,
   SyncResponse,
   LeaderboardWeekResponse,
+  CosmeticItem,
 } from "@tapforge/shared";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
@@ -101,4 +102,30 @@ export async function fetchLeaderboardWeek(
   token: string,
 ): Promise<LeaderboardWeekResponse> {
   return api<LeaderboardWeekResponse>("/leaderboard/week", { token });
+}
+
+export async function fetchCosmetics(token: string): Promise<CosmeticItem[]> {
+  return api<CosmeticItem[]>("/cosmetics", { token });
+}
+
+export async function patchCosmeticEquipped(
+  token: string,
+  cosmeticId: string,
+  equipped: boolean,
+): Promise<MeResponse> {
+  return api<MeResponse>("/me/cosmetics", {
+    method: "PATCH",
+    token,
+    body: JSON.stringify({ cosmeticId, equipped }),
+  });
+}
+
+export async function claimChest(
+  token: string,
+): Promise<MeResponse["chest"]> {
+  return api<MeResponse["chest"]>("/game/chest/claim", {
+    method: "POST",
+    token,
+    body: JSON.stringify({}),
+  });
 }

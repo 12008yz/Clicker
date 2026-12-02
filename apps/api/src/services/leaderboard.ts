@@ -19,7 +19,7 @@ export type WeeklyRawRow = {
   userId: string;
   validClicks: number;
   questPoints: number;
-  loginDays: number;
+  streakDays: number;
   comboTierSum: number;
   banned: boolean;
   fraudSuspect: boolean;
@@ -90,7 +90,16 @@ export async function aggregateWeekScores(
         });
 
   const questMap = new Map(questRows.map((r) => [r.userId, r._sum.pointsAwarded ?? 0]));
-  const loginMap = new Map(loginRows.map((r) => [r.userId, r._count._all]));
+  const streakMap = new Map(
+    userIds.size === 0
+      ? []
+      : (
+          await prisma.profile.findMany({
+            where: { userId: { in: [...userIds] } },
+            select: { userId: true, streakDays: true },
+          })
+        ).map((p) => [p.userId, p.streakDays]),
+  );
   const clickMap = new Map(
     clickRows.map((r) => [
       r.userId,
@@ -107,11 +116,11 @@ export async function aggregateWeekScores(
       const validClicks = click?.clicks ?? 0;
       const comboTierSum = click?.comboTierSum ?? 0;
       const questPoints = questMap.get(u.id) ?? 0;
-      const loginDays = loginMap.get(u.id) ?? 0;
+      const streakDays = streakMap.get(u.id) ?? 0;
       if (
         validClicks === 0 &&
         questPoints === 0 &&
-        loginDays === 0 &&
+        streakDays === 0 &&
         comboTierSum === 0
       ) {
         return null;
@@ -120,7 +129,7 @@ export async function aggregateWeekScores(
         userId: u.id,
         validClicks,
         questPoints,
-        loginDays,
+        streakDays,
         comboTierSum,
         banned: u.bannedAt != null,
         fraudSuspect: u.fraudSuspect,
@@ -138,7 +147,7 @@ export function scoreFromRow(
   const input: WeeklyScoreInput = {
     validClicks: row.validClicks,
     questPoints: row.questPoints,
-    loginDays: row.loginDays,
+    streakDays: row.streakDays,
     comboTierSum: row.comboTierSum,
     banned: row.banned,
     fraudSuspect: row.fraudSuspect,
