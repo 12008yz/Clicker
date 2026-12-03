@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { MeResponse } from "@tapforge/shared";
 import {
   COINS_PER_DIAMOND,
+  EXCHANGE_DIAMONDS_WEEKLY_CAP,
   REWARD_SHOWCASE_SLIDES,
   coinsForDiamondCount,
   maxDiamondsForCoins,
@@ -30,6 +31,7 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
   const [sliderValue, setSliderValue] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [limitsNotice, setLimitsNotice] = useState<string | null>(null);
   const [coinsPerDiamond, setCoinsPerDiamond] = useState(COINS_PER_DIAMOND);
   const [weeklyMintable, setWeeklyMintable] = useState<number | null>(null);
   const [weeklyMintCap, setWeeklyMintCap] = useState<number | null>(null);
@@ -40,6 +42,7 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
     if (!token) return;
     void fetchExchangeLimits(token)
       .then((limits) => {
+        setLimitsNotice(null);
         setCoinsPerDiamond(limits.coinsPerDiamond);
         setWeeklyMintable(limits.diamondsMintableThisWeek);
         setWeeklyMintCap(limits.weeklyMintCap);
@@ -50,9 +53,17 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
           .then((info) => {
             setCoinsPerDiamond(info.coinsPerDiamond);
             setWeeklyMintCap(info.weeklyMintCap);
+            setWeeklyMinted(0);
+            setWeeklyMintable(info.weeklyMintCap);
+            setLimitsNotice(
+              "Недельный прогресс не загрузился — показан полный лимит, данные обновятся при следующем заходе.",
+            );
           })
           .catch(() => {
-            /* keep default */
+            setWeeklyMintCap(EXCHANGE_DIAMONDS_WEEKLY_CAP);
+            setWeeklyMinted(0);
+            setWeeklyMintable(EXCHANGE_DIAMONDS_WEEKLY_CAP);
+            setLimitsNotice("Обмен временно недоступен. Обнови страницу.");
           });
       });
   }, [token]);
@@ -202,6 +213,9 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
           </p>
         </div>
 
+        {limitsNotice && (
+          <p className="muted small">{limitsNotice}</p>
+        )}
         {error && <p className="error small">{error}</p>}
 
         <button

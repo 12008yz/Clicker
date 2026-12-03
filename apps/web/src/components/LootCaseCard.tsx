@@ -77,7 +77,8 @@ export function LootCaseCard({
           {drops.map((d, i) => {
             const active = selectedDrop === i;
             return (
-              <li key={`${d.title}-${i}`}>
+              <li key={`${d.title}-${i}`} className="loot-case-card__drops-item">
+                {active && <DropHint emoji={d.emoji} title={d.title} />}
                 <button
                   type="button"
                   className={`loot-case-card__drop-btn${active ? " loot-case-card__drop-btn--active" : ""}`}
@@ -93,14 +94,6 @@ export function LootCaseCard({
             );
           })}
         </ul>
-        {selectedDrop != null && drops[selectedDrop] && (
-          <p className="loot-case-card__drop-hint" role="status">
-            <span className="loot-case-card__drop-hint-emoji" aria-hidden>
-              {drops[selectedDrop].emoji}
-            </span>
-            {drops[selectedDrop].title}
-          </p>
-        )}
       </div>
 
       <button
@@ -112,5 +105,17 @@ export function LootCaseCard({
         {btnLabel}
       </button>
     </article>
+  );
+}
+
+function DropHint({ emoji, title }: { emoji: string; title: string }) {
+  return (
+    <div className="loot-case-card__drop-popover" role="status">
+      <span className="loot-case-card__drop-popover-emoji" aria-hidden>
+        {emoji}
+      </span>
+      <span className="loot-case-card__drop-popover-text">{title}</span>
+      <span className="loot-case-card__drop-popover-tail" aria-hidden />
+    </div>
   );
 }

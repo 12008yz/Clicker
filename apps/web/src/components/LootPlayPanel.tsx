@@ -195,6 +195,7 @@ export function LootPlayPanel({
   const welcomeFree = status == null ? true : status.welcomeCaseAvailable;
   const canAffordStandard =
     standardCost <= 0 || diamonds >= BigInt(standardCost);
+  const canAffordWheel = diamonds >= BigInt(LOOT_WHEEL_COST_DIAMONDS);
 
   return (
     <div className="loot-play-stack">
@@ -213,18 +214,24 @@ export function LootPlayPanel({
         <button
           type="button"
           className="btn-primary loot-play__btn"
-          disabled={wheelBusy || wheelSpinning}
+          disabled={wheelBusy || wheelSpinning || !canAffordWheel}
           onClick={() => void onWheel()}
         >
           {wheelSpinning
             ? "Крутим…"
-            : `Крутить · ${LOOT_WHEEL_COST_DIAMONDS} 💎`}
+            : !canAffordWheel
+              ? "Не хватает"
+              : `Крутить · ${LOOT_WHEEL_COST_DIAMONDS} 💎`}
         </button>
       </section>
 
       <section className="loot-play club-card" id="loot-cases">
         <p className="rewards-step">Кейсы</p>
         <h3 className="loot-play__title">Сундуки лавки</h3>
+        <p className="muted small loot-play__lead">
+          Стартовый — раз в сутки. Клубный — {LOOT_CASE_STANDARD_COST_DIAMONDS}{" "}
+          💎 за открытие.
+        </p>
         <div className="loot-cases-grid">
           <LootCaseCard
             variant="welcome"

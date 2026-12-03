@@ -1,37 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import type { MeResponse } from "@tapforge/shared";
-import { fetchMe, loginMock, loginWithInitData } from "../api";
+import { fetchMe, loginMock } from "../api";
 import {
-  getTelegramWebApp,
-  isTelegramMiniApp,
-  readTelegramInitData,
-} from "../telegram";
-
-const TOKEN_KEY = "tapforge_token";
-const TELEGRAM_ID_KEY = "tapforge_telegram_id";
-
-function persistSession(token: string, me: MeResponse) {
-  localStorage.setItem(TOKEN_KEY, token);
-  localStorage.setItem(TELEGRAM_ID_KEY, me.user.telegramId);
-}
-
-async function loginFromTelegramInitData(): Promise<{
-  token: string;
-  me: MeResponse;
-}> {
-  const initData = await readTelegramInitData();
-  if (!initData) {
-    throw new Error("telegram_init_data_missing");
-  }
-  const auth = await loginWithInitData(initData);
-  persistSession(auth.token, auth.me);
-  return auth;
-}
-
-function sessionLooksStale(me: MeResponse): boolean {
-  const stored = localStorage.getItem(TELEGRAM_ID_KEY);
-  return Boolean(stored && stored !== me.user.telegramId);
-}
+  TOKEN_KEY,
+  hasTelegramWebAppShell,
+  loginFromTelegramInitData,
+  persistSession,
+  syncTelegramIdFromMe,
+} from "../authSession";
+import { getTelegramWebApp, isTelegramMiniApp } from "../telegram";
 
 export function useAuth() {
   const [token, setToken] = useState<string | null>(
@@ -44,9 +21,7 @@ export function useAuth() {
 
   const refreshMe = useCallback(async (t: string) => {
     const fresh = await fetchMe(t);
-    if (sessionLooksStale(fresh)) {
-      throw new Error("session_stale");
-    }
+    syncTelegramIdFromMe(fresh);
     setMe(fresh);
     return fresh;
   }, []);
@@ -56,7 +31,8 @@ export function useAuth() {
     tg?.ready();
     tg?.expand();
 
-    const telegramEnv = isTelegramMiniApp();
+    // Только реальный Mini App (initData/user), не скрипт telegram-web-app.js в обычном браузере.
+    const telegramEnv = isTelegramMiniApp() || hasTelegramWebAppShell();
     let cancelled = false;
 
     (async () => {
@@ -73,6 +49,7 @@ export function useAuth() {
             setMode("telegram");
             setLoading(false);
           }
+          // Токен уже от /auth/telegram — refresh подтягивает логин дня в топ.
           void refreshMe(t).catch(() => {});
           return;
         }
@@ -101,7 +78,7 @@ export function useAuth() {
 
         if (
           telegramEnv &&
-          (msg === "session_stale" ||
+          (msg.includes("invalid_init_data") ||
             msg.includes("session_stale") ||
             msg.includes("invalid_token") ||
             msg.includes("_401"))
@@ -122,11 +99,16 @@ export function useAuth() {
         }
 
         localStorage.removeItem(TOKEN_KEY);
-        localStorage.removeItem(TELEGRAM_ID_KEY);
         setToken(null);
         setMe(null);
         if (msg === "telegram_init_data_missing") {
-          setError("open_from_telegram");
+          setError(
+            telegramEnv
+              ? "bot_token_invalid"
+              : "open_from_telegram",
+          );
+        } else if (msg.includes("invalid_init_data")) {
+          setError("bot_token_invalid");
         } else if (msg.includes("_401") || msg === "session_stale") {
           setError("session_expired");
         } else {
@@ -142,5 +124,13 @@ export function useAuth() {
     };
   }, [refreshMe]);
 
-  return { token, me, setMe, mode, error, loading, refreshMe };
+  const reloginTelegram = useCallback(async () => {
+    const auth = await loginFromTelegramInitData();
+    setToken(auth.token);
+    setMe(auth.me);
+    setMode("telegram");
+    return auth.token;
+  }, []);
+
+  return { token, me, setMe, mode, error, loading, refreshMe, reloginTelegram };
 }

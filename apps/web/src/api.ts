@@ -73,13 +73,47 @@ async function api<T>(
   }
   if (!res.ok) {
     let detail = `${path}_${res.status}`;
+    let body: { message?: string; error?: string } | null = null;
     try {
-      const body = (await res.json()) as { message?: string; error?: string };
+      body = (await res.json()) as { message?: string; error?: string };
       if (body.message) detail = body.message;
       else if (body.error) detail = body.error;
     } catch {
       /* not JSON */
     }
+
+    const authErr =
+      body?.error === "session_stale" ||
+      body?.error === "invalid_token" ||
+      detail === "session_stale" ||
+      detail === "invalid_token";
+
+    if (
+      res.status === 401 &&
+      authErr &&
+      opts.token &&
+      path !== "/auth/telegram" &&
+      !headers["x-auth-retry"]
+    ) {
+      try {
+        const { hasTelegramWebAppShell, loginFromTelegramInitData } =
+          await import("./authSession.js");
+        if (hasTelegramWebAppShell()) {
+          const auth = await loginFromTelegramInitData();
+          return api<T>(path, {
+            ...opts,
+            token: auth.token,
+            headers: {
+              ...headers,
+              "x-auth-retry": "1",
+            },
+          });
+        }
+      } catch {
+        /* fall through */
+      }
+    }
+
     throw new Error(detail);
   }
   return res.json() as Promise<T>;

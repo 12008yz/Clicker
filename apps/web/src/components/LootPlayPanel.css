@@ -1,7 +1,13 @@
 .loot-play-stack {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 12px;
+}
+
+.loot-play-stack .club-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .loot-play__title {

@@ -17,6 +17,21 @@ import { LeaderboardScreen } from "./screens/LeaderboardScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
 import "./App.css";
 
+const AUTH_ERROR_RU: Record<string, string> = {
+  auth_required: "Нужен вход в игру.",
+  session_expired: "Сессия устарела — закрой и снова открой Mini App из Telegram.",
+  bot_token_invalid:
+    "Вход через Telegram не прошёл. На сервере должен быть верный BOT_TOKEN (в логах API видно 401).",
+  open_from_telegram: "Открой игру кнопкой «Играть» в боте, не по прямой ссылке.",
+  invalid_init_data: "Не удалось проверить Telegram — перезапусти Mini App.",
+  telegram_init_data_missing: "Нет данных Telegram. Открой Mini App из бота.",
+};
+
+function authErrorMessage(code: string | null): string {
+  if (!code) return AUTH_ERROR_RU.auth_required;
+  return AUTH_ERROR_RU[code] ?? code;
+}
+
 function legalFromHash(): LegalDocId | null {
   if (window.location.hash === "#legal/privacy") return "privacy";
   if (window.location.hash === "#legal/terms") return "terms";
@@ -117,7 +132,7 @@ export function App() {
   if (error || !token || !me) {
     return (
       <div className="app-shell">
-        <p className="error center">{error ?? "auth_required"}</p>
+        <p className="error center">{authErrorMessage(error)}</p>
       </div>
     );
   }
