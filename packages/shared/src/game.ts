@@ -106,7 +106,7 @@ export function coinsForClicks(level: number, count: number, mult = 1): bigint {
   return BigInt(Math.floor(total));
 }
 
-/** Дробный combo (×1.15…) иначе теряется на низком baseClickValue. */
+/** Дробный combo (до ×10…) иначе теряется на низком baseClickValue. */
 export function settleClickEarn(
   level: number,
   count: number,

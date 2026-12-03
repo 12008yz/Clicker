@@ -39,7 +39,7 @@ export const DAILY_QUEST_TEMPLATES: QuestTemplate[] = [
   {
     id: "combo_warmup",
     title: "Разогрев",
-    description: "Достигни combo tier 1 (×1.15)",
+    description: "Достигни combo tier 1 (серия 55, от ×1.3)",
     kind: "max_combo_tier",
     target: 1,
     rewardCoins: 72,

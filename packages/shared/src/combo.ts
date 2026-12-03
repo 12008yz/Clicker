@@ -1,5 +1,5 @@
 /** Пауза между успешными /game/click — сброс и старт новой серии. */
-export const COMBO_GAP_RESET_MS = 2_000;
+export const COMBO_GAP_RESET_MS = 1_750;
 
 /** Быстрее этого — не наращиваем streak (пачки допустимы, сверхчастые — нет). */
 export const COMBO_MIN_REQUEST_GAP_MS = 334;
@@ -7,7 +7,10 @@ export const COMBO_MIN_REQUEST_GAP_MS = 334;
 /** Верх коридора = сброс: дольше дырки combo обнуляется, а не «висит». */
 export const COMBO_MAX_REQUEST_GAP_MS = COMBO_GAP_RESET_MS;
 
-export const COMBO_MAX_MULT = 3.0;
+/** Серия при которой достигается COMBO_MAX_MULT (≈ 1 энергия за успешный тап). */
+export const COMBO_PEAK_STREAK = 920;
+
+export const COMBO_MAX_MULT = 10.0;
 
 /** Сколько одинаково «ровных» интервалов подряд до anomaly hit. */
 export const COMBO_MACHINE_MIN_SAMPLES = 6;
@@ -18,15 +21,19 @@ export const COMBO_MACHINE_MAX_CV = 0.08;
 /** Порог anomaly hits на пользователя → fraud_suspect (на API). */
 export const COMBO_FRAUD_HIT_THRESHOLD = 8;
 
+/** Ступени: длинный разгон до ×10 на ~920 ударах подряд. */
 export const COMBO_TIERS = [
   { tier: 0, minStreak: 0, mult: 1.0 },
-  { tier: 1, minStreak: 10, mult: 1.15 },
-  { tier: 2, minStreak: 25, mult: 1.35 },
-  { tier: 3, minStreak: 45, mult: 1.6 },
-  { tier: 4, minStreak: 70, mult: 1.9 },
-  { tier: 5, minStreak: 100, mult: 2.2 },
-  { tier: 6, minStreak: 140, mult: 2.55 },
-  { tier: 7, minStreak: 200, mult: 3.0 },
+  { tier: 1, minStreak: 55, mult: 1.3 },
+  { tier: 2, minStreak: 130, mult: 1.7 },
+  { tier: 3, minStreak: 215, mult: 2.2 },
+  { tier: 4, minStreak: 325, mult: 2.9 },
+  { tier: 5, minStreak: 455, mult: 3.6 },
+  { tier: 6, minStreak: 585, mult: 4.6 },
+  { tier: 7, minStreak: 690, mult: 5.8 },
+  { tier: 8, minStreak: 790, mult: 7.2 },
+  { tier: 9, minStreak: 865, mult: 8.6 },
+  { tier: 10, minStreak: COMBO_PEAK_STREAK, mult: COMBO_MAX_MULT },
 ] as const;
 
 export type ComboTier = (typeof COMBO_TIERS)[number]["tier"];

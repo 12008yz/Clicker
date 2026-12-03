@@ -4,9 +4,11 @@ import {
   advanceComboState,
   advanceComboStateBatch,
   comboMomentumMult,
+  comboMultForStreak,
   comboStateEffective,
   COMBO_GAP_RESET_MS,
   COMBO_MIN_REQUEST_GAP_MS,
+  COMBO_PEAK_STREAK,
   comboTierForStreak,
   isMachineLikeIntervalGrid,
 } from "./combo.js";
@@ -14,8 +16,17 @@ import {
 describe("comboTierForStreak", () => {
   it("maps streak to tiers", () => {
     assert.equal(comboTierForStreak(0), 0);
-    assert.equal(comboTierForStreak(10), 1);
-    assert.equal(comboTierForStreak(200), 7);
+    assert.equal(comboTierForStreak(54), 0);
+    assert.equal(comboTierForStreak(55), 1);
+    assert.equal(comboTierForStreak(215), 3);
+    assert.equal(comboTierForStreak(COMBO_PEAK_STREAK), 10);
+  });
+});
+
+describe("comboMultForStreak", () => {
+  it("peaks at ×10 on COMBO_PEAK_STREAK", () => {
+    assert.equal(comboMultForStreak(COMBO_PEAK_STREAK), 10);
+    assert.ok(comboMultForStreak(COMBO_PEAK_STREAK - 1) < 10);
   });
 });
 
@@ -34,8 +45,8 @@ describe("isMachineLikeIntervalGrid", () => {
 describe("comboMomentumMult", () => {
   it("ramps between tier 0 and 1", () => {
     assert.ok(comboMomentumMult(0) === 1);
-    assert.ok(comboMomentumMult(5) > 1 && comboMomentumMult(5) < 1.15);
-    assert.equal(comboMomentumMult(10), 1.15);
+    assert.ok(comboMomentumMult(25) > 1 && comboMomentumMult(25) < 1.3);
+    assert.equal(comboMomentumMult(55), 1.3);
   });
 });
 
@@ -52,7 +63,7 @@ describe("comboStateEffective", () => {
   it("keeps combo inside active gap", () => {
     const r = comboStateEffective(25, base, base + 500);
     assert.equal(r.streak, 25);
-    assert.ok(r.tier >= 2);
+    assert.equal(r.tier, 0);
   });
 
   it("zeros stale streak without last click time", () => {
@@ -75,7 +86,7 @@ describe("advanceComboStateBatch", () => {
       10,
     );
     assert.equal(r.streak, 10);
-    assert.ok(r.tier >= 1);
+    assert.equal(r.tier, 0);
   });
 });
 
