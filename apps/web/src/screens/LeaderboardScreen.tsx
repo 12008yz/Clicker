@@ -10,7 +10,6 @@ import "./LeaderboardScreen.css";
 
 type Props = {
   token: string;
-  active: boolean;
 };
 
 function avatarLetter(name: string): string {
@@ -18,7 +17,7 @@ function avatarLetter(name: string): string {
   return (t[0] ?? "?").toUpperCase();
 }
 
-export function LeaderboardScreen({ token, active }: Props) {
+export function LeaderboardScreen({ token }: Props) {
   const [data, setData] = useState<LeaderboardWeekResponse | null>(null);
   const [clanData, setClanData] = useState<ClanLeaderboardResponse | null>(
     null,
@@ -45,9 +44,8 @@ export function LeaderboardScreen({ token, active }: Props) {
   }, [token]);
 
   useEffect(() => {
-    if (!active) return;
     void load();
-  }, [active, load]);
+  }, [load]);
 
   if (loading) {
     return <p className="muted center">Загрузка топа…</p>;

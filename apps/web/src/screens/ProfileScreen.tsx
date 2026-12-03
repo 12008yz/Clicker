@@ -21,11 +21,10 @@ import "./ProfileScreen.css";
 type Props = {
   token: string;
   me: MeResponse;
-  active: boolean;
   onMe: (me: MeResponse) => void;
 };
 
-export function ProfileScreen({ token, me, active, onMe }: Props) {
+export function ProfileScreen({ token, me, onMe }: Props) {
   const [catalog, setCatalog] = useState<CosmeticItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -54,9 +53,8 @@ export function ProfileScreen({ token, me, active, onMe }: Props) {
   }, [token]);
 
   useEffect(() => {
-    if (!active) return;
     void load();
-  }, [active, load]);
+  }, [load]);
 
   const onEquip = async (cosmeticId: string, equipped: boolean) => {
     setBusy(cosmeticId);

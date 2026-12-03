@@ -15,6 +15,7 @@ import { QuestsModal } from "./components/QuestsModal";
 import { fetchQuestsToday } from "./api";
 import { LeaderboardScreen } from "./screens/LeaderboardScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
+import { TabPane } from "./components/TabPane";
 import "./App.css";
 
 const AUTH_ERROR_RU: Record<string, string> = {
@@ -43,6 +44,7 @@ function legalFromHash(): LegalDocId | null {
 export function App() {
   const { token, me, setMe, error, loading, refreshMe } = useAuth();
   const [tab, setTab] = useState<Tab>("game");
+  const tabSwitchLock = useRef(false);
   const [questsOpen, setQuestsOpen] = useState(false);
   const [questsBadge, setQuestsBadge] = useState(false);
   const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(() =>
@@ -114,7 +116,7 @@ export function App() {
   }, [me]);
 
   useEffect(() => {
-    if (!token || tab !== "game") return;
+    if (!token) return;
     let cancelled = false;
     void fetchQuestsToday(token)
       .then((data) => {
@@ -130,7 +132,17 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [token, tab, me?.profile.coins]);
+  }, [token, me?.profile.coins]);
+
+  const onTab = useCallback((next: Tab) => {
+    if (next === tab) return;
+    if (tabSwitchLock.current) return;
+    tabSwitchLock.current = true;
+    setTab(next);
+    window.setTimeout(() => {
+      tabSwitchLock.current = false;
+    }, 140);
+  }, [tab]);
 
   useEffect(() => {
     const onHash = () => {
@@ -206,11 +218,11 @@ export function App() {
       <main
         className={`app-main${tab === "game" ? " app-main--forge" : ""}`}
       >
-        {tab === "game" && (
+        <TabPane visible={tab === "game"}>
           <GameScreen
             me={me}
             onTap={onTap}
-            onBoost={() => setTab("shop")}
+            onBoost={() => onTab("shop")}
             onQuests={() => setQuestsOpen(true)}
             questsBadge={questsBadge}
             canTap={canTap}
@@ -222,19 +234,18 @@ export function App() {
             comboDisplayMult={comboDisplay.displayMult}
             comboVisible={comboDisplay.visible}
           />
-        )}
-        {tab === "mine" && token && (
+        </TabPane>
+        <TabPane visible={tab === "mine"}>
           <ProfileScreen
             token={token}
             me={me}
-            active={tab === "mine"}
             onMe={(next) => setMe(next)}
           />
-        )}
-        {tab === "friends" && token && (
-          <LeaderboardScreen token={token} active={tab === "friends"} />
-        )}
-        {tab === "rewards" && token && (
+        </TabPane>
+        <TabPane visible={tab === "friends"}>
+          <LeaderboardScreen token={token} />
+        </TabPane>
+        <TabPane visible={tab === "rewards"}>
           <RewardsScreen
             token={token}
             me={me}
@@ -249,17 +260,17 @@ export function App() {
               )
             }
           />
-        )}
-        {tab === "shop" && me && (
+        </TabPane>
+        <TabPane visible={tab === "shop"}>
           <ShopScreen
             token={token}
             me={me}
             onPurchased={() => void refreshMe(token)}
           />
-        )}
+        </TabPane>
       </main>
 
-      <BottomNav tab={tab} onTab={setTab} />
+      <BottomNav tab={tab} onTab={onTab} />
     </div>
   );
 }

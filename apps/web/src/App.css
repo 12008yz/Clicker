@@ -34,6 +34,18 @@
   overscroll-behavior: none;
 }
 
+.app-tab-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.app-tab-pane--hidden {
+  display: none !important;
+}
+
 .center {
   text-align: center;
   margin-top: 40vh;

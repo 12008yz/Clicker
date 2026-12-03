@@ -79,14 +79,13 @@ export function RewardsScreen({
   }, [token]);
 
   useEffect(() => {
-    if (!active) return;
     refreshLimits();
     void fetchLootStatus(token)
       .then(setLootStatus)
       .catch(() => {
         /* optional */
       });
-  }, [active, refreshLimits, token]);
+  }, [refreshLimits, token]);
 
   const coinsBalance = BigInt(me.profile.coins);
   const diamondsBalance = BigInt(me.profile.diamonds ?? "0");
