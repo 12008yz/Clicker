@@ -1,10 +1,17 @@
+import { gameDateKey } from "./game-day.js";
+
 export const LOOT_WHEEL_COST_DIAMONDS = 3;
-/** Временно бесплатно (заглушка лавки). */
-export const LOOT_CASE_STANDARD_COST_DIAMONDS = 0;
+export const LOOT_CASE_STANDARD_COST_DIAMONDS = 8;
 export const LOOT_CASE_STANDARD_ID = "standard";
 export const LOOT_CASE_WELCOME_ID = "welcome";
 
+/** Монеты из кейсов — только эти два номинала. */
+export const LOOT_CASE_COINS_LOW = "120000";
+export const LOOT_CASE_COINS_HIGH = "350000";
+
 export type LootRewardKind = "coins" | "voucher";
+
+export type LootVoucherId = "stars_voucher" | "gift_voucher" | "gram_voucher";
 
 export type LootReward = {
   kind: LootRewardKind;
@@ -12,8 +19,35 @@ export type LootReward = {
   emoji: string;
   coins?: string;
   /** Будущая ручная выдача (Stars / подарок / GRAM). */
-  voucherId?: "stars_voucher" | "gift_voucher" | "gram_voucher";
+  voucherId?: LootVoucherId;
 };
+
+const LOOT_REDEEMABLE_VOUCHERS: LootVoucherId[] = [
+  "stars_voucher",
+  "gift_voucher",
+  "gram_voucher",
+];
+
+export function isLootVoucherRedeemable(reward: LootReward): boolean {
+  return (
+    reward.kind === "voucher" &&
+    reward.voucherId != null &&
+    LOOT_REDEEMABLE_VOUCHERS.includes(reward.voucherId)
+  );
+}
+
+export function lootVoucherWithdrawLabel(voucherId: LootVoucherId): string {
+  switch (voucherId) {
+    case "stars_voucher":
+      return "Вывести Stars";
+    case "gift_voucher":
+      return "Вывести подарок";
+    case "gram_voucher":
+      return "Вывести GRAM";
+    default:
+      return "Вывести";
+  }
+}
 
 export type LootWheelSegment = LootReward & {
   id: string;
@@ -97,23 +131,23 @@ export type LootCaseTier = {
 /** Приветственный кейс (1 раз). */
 export const LOOT_WELCOME_CASE_TIERS: LootCaseTier[] = [
   {
-    id: "welcome_coins",
+    id: "welcome_coins_120k",
     weight: 70,
     reward: {
       kind: "coins",
-      title: "2 500 монет",
-      emoji: "🎁",
-      coins: "2500",
+      title: "120 000 монет",
+      emoji: "🪙",
+      coins: LOOT_CASE_COINS_LOW,
     },
   },
   {
-    id: "welcome_big",
+    id: "welcome_coins_350k",
     weight: 25,
     reward: {
       kind: "coins",
-      title: "4 000 монет",
-      emoji: "💎",
-      coins: "4000",
+      title: "350 000 монет",
+      emoji: "💰",
+      coins: LOOT_CASE_COINS_HIGH,
     },
   },
   {
@@ -131,33 +165,23 @@ export const LOOT_WELCOME_CASE_TIERS: LootCaseTier[] = [
 /** Платный кейс за бриллианты. */
 export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
   {
-    id: "std_1200",
-    weight: 28,
+    id: "std_coins_120k",
+    weight: 40,
     reward: {
       kind: "coins",
-      title: "1 200 монет",
+      title: "120 000 монет",
       emoji: "🪙",
-      coins: "1200",
+      coins: LOOT_CASE_COINS_LOW,
     },
   },
   {
-    id: "std_3500",
-    weight: 30,
+    id: "std_coins_350k",
+    weight: 35,
     reward: {
       kind: "coins",
-      title: "3 500 монет",
+      title: "350 000 монет",
       emoji: "💰",
-      coins: "3500",
-    },
-  },
-  {
-    id: "std_8000",
-    weight: 12,
-    reward: {
-      kind: "coins",
-      title: "8 000 монет",
-      emoji: "🔥",
-      coins: "8000",
+      coins: LOOT_CASE_COINS_HIGH,
     },
   },
   {
@@ -233,11 +257,14 @@ export const LOOT_CASE_ROULETTE_STUBS: LootReward[] = [
 ];
 
 export const LOOT_CASE_ROULETTE_WIN_INDEX = 36;
+export const LOOT_CASE_ROULETTE_WIN_INDEX_MIN = 32;
+export const LOOT_CASE_ROULETTE_WIN_INDEX_MAX = 40;
 export const LOOT_CASE_ROULETTE_LENGTH = 48;
 
 export function buildCaseRouletteSequence(
   caseId: typeof LOOT_CASE_WELCOME_ID | typeof LOOT_CASE_STANDARD_ID,
   winning: LootReward,
+  rnd: () => number = Math.random,
 ): { items: LootReward[]; winIndex: number } {
   const tierPool =
     caseId === LOOT_CASE_WELCOME_ID
@@ -247,19 +274,32 @@ export function buildCaseRouletteSequence(
     ...tierPool.map((t) => t.reward),
     ...LOOT_CASE_ROULETTE_STUBS,
   ];
+  const span =
+    LOOT_CASE_ROULETTE_WIN_INDEX_MAX - LOOT_CASE_ROULETTE_WIN_INDEX_MIN + 1;
+  const winIndex =
+    LOOT_CASE_ROULETTE_WIN_INDEX_MIN + Math.floor(rnd() * span);
   const items: LootReward[] = [];
   for (let i = 0; i < LOOT_CASE_ROULETTE_LENGTH; i++) {
-    if (i === LOOT_CASE_ROULETTE_WIN_INDEX) {
+    if (i === winIndex) {
       items.push(winning);
     } else {
-      items.push(filler[(i * 7 + 3) % filler.length]!);
+      items.push(filler[Math.floor(rnd() * filler.length)]!);
     }
   }
-  return { items, winIndex: LOOT_CASE_ROULETTE_WIN_INDEX };
+  return { items, winIndex };
 }
 
 export function wheelSegmentIndex(segmentId: string): number {
   return LOOT_WHEEL_SEGMENTS.findIndex((s) => s.id === segmentId);
+}
+
+/** Стартовый сундук — раз в игровые сутки (MSK), см. `welcome_case_opened_at`. */
+export function isWelcomeCaseAvailableToday(
+  welcomeCaseOpenedAt: Date | null,
+  now: Date = new Date(),
+): boolean {
+  if (welcomeCaseOpenedAt == null) return true;
+  return gameDateKey(welcomeCaseOpenedAt) !== gameDateKey(now);
 }
 
 export type LootStatusResponse = {

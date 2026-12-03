@@ -1,10 +1,12 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { LootReward } from "@tapforge/shared";
 import "./CaseOpenRoulette.css";
 
 const SLOT_W = 76;
 const SLOT_GAP = 8;
 const SPIN_MS = 3800;
+const ENTER_MS = 420;
 
 type Props = {
   items: LootReward[];
@@ -17,76 +19,119 @@ export function CaseOpenRoulette({ items, winIndex, onSettled }: Props) {
   const [offset, setOffset] = useState(0);
   const [ready, setReady] = useState(false);
   const [settled, setSettled] = useState(false);
+  const [entered, setEntered] = useState(false);
   const settledOnce = useRef(false);
   const onSettledRef = useRef(onSettled);
   onSettledRef.current = onSettled;
 
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setEntered(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
   useLayoutEffect(() => {
+    if (!entered) return;
     const viewport = viewportRef.current;
     if (!viewport) return;
 
     const center = viewport.clientWidth / 2;
+    if (center <= 0) return;
     const stride = SLOT_W + SLOT_GAP;
-    const target = winIndex * stride + SLOT_W / 2 - center;
+    const winSlot = viewport.querySelector<HTMLElement>(
+      `[data-slot-index="${winIndex}"]`,
+    );
+    let target = winIndex * stride;
+    if (winSlot) {
+      target = winSlot.offsetLeft + winSlot.offsetWidth / 2 - center;
+    }
 
     setOffset(0);
     setReady(false);
     setSettled(false);
     settledOnce.current = false;
 
-    const raf = requestAnimationFrame(() => {
-      setReady(true);
-      setOffset(target);
-    });
+    let spinRaf = 0;
+    let revealTimer = 0;
+    const enterTimer = window.setTimeout(() => {
+      spinRaf = requestAnimationFrame(() => {
+        setReady(true);
+        setOffset(target);
+      });
+    }, ENTER_MS);
 
-    const t = window.setTimeout(() => {
+    const settleTimer = window.setTimeout(() => {
       if (settledOnce.current) return;
       settledOnce.current = true;
       setSettled(true);
-      onSettledRef.current();
-    }, SPIN_MS + 120);
+      revealTimer = window.setTimeout(() => onSettledRef.current(), 480);
+    }, ENTER_MS + SPIN_MS + 120);
 
     return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(t);
+      window.clearTimeout(enterTimer);
+      window.clearTimeout(settleTimer);
+      window.clearTimeout(revealTimer);
+      cancelAnimationFrame(spinRaf);
     };
-  }, [items, winIndex]);
+  }, [items, winIndex, entered]);
 
-  return (
-    <div className="case-roulette" role="presentation" aria-busy={!settled}>
-      <p className="case-roulette__label muted small">Крутим призы…</p>
-      <div ref={viewportRef} className="case-roulette__viewport">
-        <div className="case-roulette__marker" aria-hidden />
-        <div
-          className={`case-roulette__track${ready ? " case-roulette__track--spin" : ""}`}
-          style={{
-            gap: SLOT_GAP,
-            transform: `translate3d(-${offset}px, 0, 0)`,
-            transitionDuration: ready ? `${SPIN_MS}ms` : "0ms",
-          }}
-        >
-          {items.map((item, i) => (
-            <CaseRouletteSlot
-              key={`${item.title}-${i}`}
-              item={item}
-              highlight={settled && i === winIndex}
-            />
-          ))}
+  const modal = (
+    <div
+      className={`case-roulette-overlay${
+        entered ? " case-roulette-overlay--visible" : ""
+      }`}
+      role="dialog"
+      aria-modal
+      aria-busy={!settled}
+      aria-label="Открытие кейса"
+    >
+      <div className="case-roulette-overlay__backdrop" aria-hidden />
+      <div className="case-roulette-overlay__panel">
+        <div className="case-roulette">
+          <p className="case-roulette__label muted small">Крутим призы…</p>
+          <div ref={viewportRef} className="case-roulette__viewport">
+            <div className="case-roulette__marker" aria-hidden />
+            <div
+              className={`case-roulette__track${
+                ready ? " case-roulette__track--spin" : ""
+              }`}
+              style={{
+                gap: SLOT_GAP,
+                paddingLeft: `calc(50% - ${SLOT_W / 2}px)`,
+                paddingRight: `calc(50% - ${SLOT_W / 2}px)`,
+                transform: `translate3d(-${offset}px, 0, 0)`,
+                transitionDuration: ready ? `${SPIN_MS}ms` : "0ms",
+              }}
+            >
+              {items.map((item, i) => (
+                <CaseRouletteSlot
+                  key={`${item.title}-${i}`}
+                  index={i}
+                  item={item}
+                  highlight={settled && i === winIndex}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
+
+  return createPortal(modal, document.body);
 }
 
 function CaseRouletteSlot({
+  index,
   item,
   highlight,
 }: {
+  index: number;
   item: LootReward;
   highlight?: boolean;
 }) {
   return (
     <div
+      data-slot-index={index}
       className={`case-roulette__slot${highlight ? " case-roulette__slot--win" : ""}`}
       style={{ width: SLOT_W, flex: `0 0 ${SLOT_W}px` }}
     >

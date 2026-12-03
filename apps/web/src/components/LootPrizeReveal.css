@@ -1,0 +1,116 @@
+.loot-prize-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+}
+
+.loot-prize-overlay__backdrop {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: rgba(4, 8, 18, 0.78);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.45s ease;
+}
+
+.loot-prize-card {
+  position: relative;
+  width: min(100%, 320px);
+  padding: 22px 18px 18px;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    165deg,
+    rgba(40, 62, 110, 0.98) 0%,
+    rgba(10, 16, 32, 0.99) 100%
+  );
+  border: 1px solid rgba(120, 200, 255, 0.4);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.55),
+    0 0 48px rgba(70, 160, 255, 0.18);
+  opacity: 0;
+  transform: translateY(20px) scale(0.92);
+  transition:
+    opacity 0.5s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.32, 1);
+}
+
+.loot-prize-overlay--visible .loot-prize-overlay__backdrop {
+  opacity: 1;
+}
+
+.loot-prize-overlay--visible .loot-prize-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.loot-prize-card__kicker {
+  margin: 0 0 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.loot-prize-card__icon {
+  font-size: 3.25rem;
+  line-height: 1;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+}
+
+.loot-prize-card__title {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.loot-prize-card__coins {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--brand-cyan);
+}
+
+.loot-prize-card__hint {
+  margin: 0 0 14px;
+}
+
+.loot-prize-card__note {
+  margin: 0 0 12px;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  text-align: left;
+  background: rgba(36, 160, 90, 0.15);
+  border: 1px solid rgba(80, 220, 140, 0.35);
+}
+
+.loot-prize-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.loot-prize-card__btn {
+  width: 100%;
+}
+
+.loot-prize-card__btn-secondary {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stroke);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  cursor: pointer;
+}

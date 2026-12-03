@@ -2,8 +2,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   buildCaseRouletteSequence,
-  LOOT_CASE_ROULETTE_WIN_INDEX,
+  isWelcomeCaseAvailableToday,
+  LOOT_CASE_ROULETTE_WIN_INDEX_MAX,
+  LOOT_CASE_ROULETTE_WIN_INDEX_MIN,
+  LOOT_CASE_COINS_HIGH,
+  LOOT_CASE_COINS_LOW,
   LOOT_CASE_STANDARD_ID,
+  LOOT_STANDARD_CASE_TIERS,
   LOOT_WHEEL_SEGMENTS,
   LOOT_WELCOME_CASE_TIERS,
   pickWeighted,
@@ -41,6 +46,31 @@ describe("rollCase", () => {
     assert.ok(r.title.length > 0);
     assert.ok(LOOT_WELCOME_CASE_TIERS.length >= 3);
   });
+
+  it("case coin tiers are only 120k and 350k", () => {
+    const coinTiers = [
+      ...LOOT_WELCOME_CASE_TIERS,
+      ...LOOT_STANDARD_CASE_TIERS,
+    ].filter((t) => t.reward.kind === "coins");
+    assert.ok(coinTiers.length >= 2);
+    for (const t of coinTiers) {
+      assert.ok(
+        t.reward.coins === LOOT_CASE_COINS_LOW ||
+          t.reward.coins === LOOT_CASE_COINS_HIGH,
+      );
+    }
+  });
+});
+
+describe("isWelcomeCaseAvailableToday", () => {
+  it("resets on next MSK calendar day", () => {
+    const opened = new Date("2026-12-03T10:00:00+03:00");
+    const sameDay = new Date("2026-12-03T22:00:00+03:00");
+    const nextDay = new Date("2026-12-04T01:00:00+03:00");
+    assert.equal(isWelcomeCaseAvailableToday(opened, sameDay), false);
+    assert.equal(isWelcomeCaseAvailableToday(opened, nextDay), true);
+    assert.equal(isWelcomeCaseAvailableToday(null, sameDay), true);
+  });
 });
 
 describe("buildCaseRouletteSequence", () => {
@@ -50,7 +80,8 @@ describe("buildCaseRouletteSequence", () => {
       LOOT_CASE_STANDARD_ID,
       reward,
     );
-    assert.equal(winIndex, LOOT_CASE_ROULETTE_WIN_INDEX);
+    assert.ok(winIndex >= LOOT_CASE_ROULETTE_WIN_INDEX_MIN);
+    assert.ok(winIndex <= LOOT_CASE_ROULETTE_WIN_INDEX_MAX);
     assert.equal(items[winIndex]?.title, reward.title);
   });
 });

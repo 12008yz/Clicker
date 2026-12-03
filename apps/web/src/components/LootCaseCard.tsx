@@ -73,7 +73,11 @@ export function LootCaseCard({
         disabled={disabled || busy}
         onClick={onOpen}
       >
-        {busy ? "Открываем…" : disabled && variant === "welcome" ? "Уже открыт" : "Открыть"}
+        {busy
+          ? "Открываем…"
+          : disabled && variant === "welcome"
+            ? "Завтра"
+            : "Открыть"}
       </button>
     </article>
   );

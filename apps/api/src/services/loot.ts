@@ -1,4 +1,4 @@
-import { randomInt } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import {
   LOOT_CASE_STANDARD_COST_DIAMONDS,
   LOOT_CASE_STANDARD_ID,
@@ -6,6 +6,7 @@ import {
   LOOT_WHEEL_COST_DIAMONDS,
   LOOT_WHEEL_SEGMENTS,
   type LootReward,
+  isWelcomeCaseAvailableToday,
   rollCase,
   rollWheel,
 } from "@tapforge/shared";
@@ -18,7 +19,8 @@ import { prisma } from "../lib/prisma.js";
 import { toGameProfile } from "./profile-map.js";
 
 function secureRnd(): number {
-  return randomInt(0, 1_000_000) / 1_000_000;
+  const buf = randomBytes(6);
+  return buf.readUIntBE(0, 6) / 2 ** 48;
 }
 
 function rewardToPayload(reward: LootReward): {
@@ -40,7 +42,7 @@ export async function getLootStatus(userId: string): Promise<LootStatusResponse>
     select: { welcomeCaseOpenedAt: true },
   });
   return {
-    welcomeCaseAvailable: profile.welcomeCaseOpenedAt == null,
+    welcomeCaseAvailable: isWelcomeCaseAvailableToday(profile.welcomeCaseOpenedAt),
     wheelCostDiamonds: LOOT_WHEEL_COST_DIAMONDS,
     standardCaseCostDiamonds: LOOT_CASE_STANDARD_COST_DIAMONDS,
     wheelSegmentIds: LOOT_WHEEL_SEGMENTS.map((s) => s.id),
@@ -108,13 +110,13 @@ export async function spinWheel(
 
     const gameProfile = await applyReward(tx, userId, "wheel", LOOT_WHEEL_COST_DIAMONDS, reward);
 
-    const welcomeCaseAvailable =
-      (
-        await tx.profile.findUniqueOrThrow({
-          where: { userId },
-          select: { welcomeCaseOpenedAt: true },
-        })
-      ).welcomeCaseOpenedAt == null;
+    const welcomeRow = await tx.profile.findUniqueOrThrow({
+      where: { userId },
+      select: { welcomeCaseOpenedAt: true },
+    });
+    const welcomeCaseAvailable = isWelcomeCaseAvailableToday(
+      welcomeRow.welcomeCaseOpenedAt,
+    );
 
     return {
       segmentId: segment.id,
@@ -141,7 +143,7 @@ export async function openCase(
     let diamondsSpent = 0;
 
     if (caseId === LOOT_CASE_WELCOME_ID) {
-      if (profile.welcomeCaseOpenedAt != null) {
+      if (!isWelcomeCaseAvailableToday(profile.welcomeCaseOpenedAt)) {
         return { error: "welcome_already_claimed" };
       }
     } else if (LOOT_CASE_STANDARD_COST_DIAMONDS > 0) {
@@ -175,13 +177,13 @@ export async function openCase(
       reward,
     );
 
-    const welcomeCaseAvailable =
-      (
-        await tx.profile.findUniqueOrThrow({
-          where: { userId },
-          select: { welcomeCaseOpenedAt: true },
-        })
-      ).welcomeCaseOpenedAt == null;
+    const welcomeRow = await tx.profile.findUniqueOrThrow({
+      where: { userId },
+      select: { welcomeCaseOpenedAt: true },
+    });
+    const welcomeCaseAvailable = isWelcomeCaseAvailableToday(
+      welcomeRow.welcomeCaseOpenedAt,
+    );
 
     return {
       caseId,

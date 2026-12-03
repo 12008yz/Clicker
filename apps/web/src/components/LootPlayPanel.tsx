@@ -14,6 +14,7 @@ import {
 import { openLootCase, spinLootWheel } from "../api";
 import { CaseOpenRoulette } from "./CaseOpenRoulette";
 import { FortuneWheel } from "./FortuneWheel";
+import { LootPrizeReveal } from "./LootPrizeReveal";
 import { LootCaseCard } from "./LootCaseCard";
 import "./LootPlayPanel.css";
 
@@ -59,6 +60,9 @@ export function LootPlayPanel({
     items: LootReward[];
     winIndex: number;
   } | null>(null);
+  const [casePrizeReveal, setCasePrizeReveal] = useState<LootReward | null>(
+    null,
+  );
   const pendingCaseRef = useRef<LootOpenCaseResponse | null>(null);
 
   const welcomeDrops = useMemo(
@@ -103,9 +107,14 @@ export function LootPlayPanel({
     patchStatus(pending.welcomeCaseAvailable);
     pendingCaseRef.current = null;
     setCaseRoulette(null);
+    setCasePrizeReveal(pending.reward);
+  }, [onProfile, patchStatus]);
+
+  const closeCasePrizeReveal = useCallback(() => {
+    setCasePrizeReveal(null);
     setCaseBusy(false);
     setOpeningCase(null);
-  }, [onProfile, patchStatus]);
+  }, []);
 
   const onWheel = useCallback(async () => {
     if (wheelBusy || diamonds < BigInt(LOOT_WHEEL_COST_DIAMONDS)) return;
@@ -156,16 +165,19 @@ export function LootPlayPanel({
       setCaseReward(null);
       setOpenedCase(null);
       setCaseRoulette(null);
+      setCasePrizeReveal(null);
       pendingCaseRef.current = null;
       try {
         const res = await openLootCase(token, caseId);
         pendingCaseRef.current = res;
-        const sequence = buildCaseRouletteSequence(caseId, res.reward);
+        const sequence = buildCaseRouletteSequence(caseId, res.reward, () =>
+          Math.random(),
+        );
         setCaseRoulette(sequence);
       } catch (e) {
         const key = e instanceof Error ? e.message : "loot_failed";
         if (key === "welcome_already_claimed") {
-          setCaseError("Бесплатный кейс уже открыт.");
+          setCaseError("Стартовый сундук уже открыт сегодня — загляни завтра.");
         } else if (key === "insufficient_diamonds") {
           setCaseError("Не хватает бриллиантов.");
         } else {
@@ -210,26 +222,19 @@ export function LootPlayPanel({
         <p className="rewards-step">Кейсы</p>
         <h3 className="loot-play__title">Сундуки лавки</h3>
         <p className="muted small loot-play__lead">
-          Открывай бесплатно: стартовый — один раз, клубный — без лимита (пока
-          заглушки призов).
+          Стартовый — раз в сутки бесплатно. Клубный — {LOOT_CASE_STANDARD_COST_DIAMONDS}{" "}
+          💎 за открытие.
         </p>
-        {caseRoulette && (
-          <CaseOpenRoulette
-            items={caseRoulette.items}
-            winIndex={caseRoulette.winIndex}
-            onSettled={finishCaseOpen}
-          />
-        )}
         <div className="loot-cases-grid">
           <LootCaseCard
             variant="welcome"
             title="Стартовый сундук"
             badge="welcome"
-            priceLabel="Бесплатно"
+            priceLabel="Бесплатно · раз в день"
             drops={welcomeDrops}
             disabled={!welcomeFree}
             busy={caseBusy && openingCase === LOOT_CASE_WELCOME_ID}
-            opened={openedCase === LOOT_CASE_WELCOME_ID}
+            opened={openedCase === LOOT_CASE_WELCOME_ID && !welcomeFree}
             onOpen={() => void onCase(LOOT_CASE_WELCOME_ID)}
           />
           <LootCaseCard
@@ -247,11 +252,22 @@ export function LootPlayPanel({
             onOpen={() => void onCase(LOOT_CASE_STANDARD_ID)}
           />
         </div>
-        {caseReward && (
+        {caseReward && !casePrizeReveal && !caseRoulette && (
           <LootRewardBanner reward={caseReward} />
         )}
         {caseError && <p className="error small">{caseError}</p>}
       </section>
+
+      {caseRoulette && (
+        <CaseOpenRoulette
+          items={caseRoulette.items}
+          winIndex={caseRoulette.winIndex}
+          onSettled={finishCaseOpen}
+        />
+      )}
+      {casePrizeReveal && (
+        <LootPrizeReveal reward={casePrizeReveal} onClose={closeCasePrizeReveal} />
+      )}
     </div>
   );
 }

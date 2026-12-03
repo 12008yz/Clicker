@@ -67,9 +67,9 @@ export const REWARD_SHOWCASE_SLIDES: RewardShowcaseSlide[] = [
     id: "case",
     title: "Сундуки лавки",
     subtitle:
-      "Стартовый — один раз дарим. Клубный — бесплатно, рулетка с заглушками.",
+      "Стартовый — бесплатно раз в день. Клубный — 8 💎 за открытие.",
     emoji: "🎁",
-    tag: "бесплатно",
+    tag: "2 сундука",
     bannerImage: "case-premium.png",
     playMode: "case",
   },

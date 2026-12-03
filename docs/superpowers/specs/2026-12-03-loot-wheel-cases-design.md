@@ -5,10 +5,11 @@
 ## Правила
 
 - **Карусель Лавки:** слайды «Колесо» и «Кейсы» первыми, затем витрина Stars/подарков.
-- **Welcome-кейс:** 1 раз на аккаунт (`welcome_case_opened_at`).
-- **Платно за 💎:** колесо **3** 💎. Стандарт-кейс **0** 💎 (временно бесплатно, см. `LOOT_CASE_STANDARD_COST_DIAMONDS`).
+- **Welcome-кейс:** бесплатно **раз в игровые сутки** (MSK), `welcome_case_opened_at` = последнее открытие; `isWelcomeCaseAvailableToday`.
+- **Платно за 💎:** колесо **3** 💎, стандарт-кейс **8** 💎.
 - **UI:** горизонтальная рулетка при открытии (`CaseOpenRoulette` + `buildCaseRouletteSequence`).
-- Выпадение **voucher** = заявка в `loot_wins`, выдача оператором (как PRIZE_CATALOG).
+- Монеты из кейсов — только **120 000** или **350 000** (`LOOT_CASE_COINS_LOW` / `HIGH`).
+- Выпадение **voucher** = заявка в `loot_wins`, выдача оператором (как PRIZE_CATALOG). UI: `LootPrizeReveal` + заглушка вывода.
 
 ## API
 
