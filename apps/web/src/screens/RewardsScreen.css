@@ -5,6 +5,16 @@
   padding-bottom: 8px;
 }
 
+.rewards-loot-step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rewards-loot-step__sub {
+  margin: 0 0 4px;
+}
+
 .rewards-screen__club-title {
   margin: 0 0 4px;
   font-family: var(--font-display);

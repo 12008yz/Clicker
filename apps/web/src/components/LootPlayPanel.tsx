@@ -1,0 +1,273 @@
+import { useCallback, useMemo, useRef, useState } from "react";
+import type { LootOpenCaseResponse, LootReward, LootStatusResponse } from "@tapforge/shared";
+import {
+  buildCaseRouletteSequence,
+  LOOT_CASE_STANDARD_COST_DIAMONDS,
+  LOOT_CASE_STANDARD_ID,
+  LOOT_CASE_WELCOME_ID,
+  LOOT_CASE_ROULETTE_STUBS,
+  LOOT_STANDARD_CASE_TIERS,
+  LOOT_WELCOME_CASE_TIERS,
+  LOOT_WHEEL_COST_DIAMONDS,
+  wheelSegmentIndex,
+} from "@tapforge/shared";
+import { openLootCase, spinLootWheel } from "../api";
+import { CaseOpenRoulette } from "./CaseOpenRoulette";
+import { FortuneWheel } from "./FortuneWheel";
+import { LootCaseCard } from "./LootCaseCard";
+import "./LootPlayPanel.css";
+
+type Props = {
+  token: string;
+  diamonds: bigint;
+  status: LootStatusResponse | null;
+  onStatus: (next: LootStatusResponse) => void;
+  onProfile: (patch: { coins: string; diamonds: string }) => void;
+};
+
+function uniqueDrops(rewards: LootReward[]): LootReward[] {
+  const seen = new Set<string>();
+  const out: LootReward[] = [];
+  for (const r of rewards) {
+    if (seen.has(r.title)) continue;
+    seen.add(r.title);
+    out.push(r);
+  }
+  return out;
+}
+
+export function LootPlayPanel({
+  token,
+  diamonds,
+  status,
+  onStatus,
+  onProfile,
+}: Props) {
+  const [wheelBusy, setWheelBusy] = useState(false);
+  const [caseBusy, setCaseBusy] = useState(false);
+  const [openingCase, setOpeningCase] = useState<
+    typeof LOOT_CASE_WELCOME_ID | typeof LOOT_CASE_STANDARD_ID | null
+  >(null);
+  const [wheelError, setWheelError] = useState<string | null>(null);
+  const [caseError, setCaseError] = useState<string | null>(null);
+  const [wheelReward, setWheelReward] = useState<LootReward | null>(null);
+  const [caseReward, setCaseReward] = useState<LootReward | null>(null);
+  const [wheelIndex, setWheelIndex] = useState<number | null>(null);
+  const [wheelSpinning, setWheelSpinning] = useState(false);
+  const [openedCase, setOpenedCase] = useState<string | null>(null);
+  const [caseRoulette, setCaseRoulette] = useState<{
+    items: LootReward[];
+    winIndex: number;
+  } | null>(null);
+  const pendingCaseRef = useRef<LootOpenCaseResponse | null>(null);
+
+  const welcomeDrops = useMemo(
+    () =>
+      uniqueDrops([
+        ...LOOT_WELCOME_CASE_TIERS.map((t) => t.reward),
+        ...LOOT_CASE_ROULETTE_STUBS,
+      ]),
+    [],
+  );
+  const standardDrops = useMemo(
+    () =>
+      uniqueDrops([
+        ...LOOT_STANDARD_CASE_TIERS.map((t) => t.reward),
+        ...LOOT_CASE_ROULETTE_STUBS,
+      ]),
+    [],
+  );
+
+  const patchStatus = useCallback(
+    (welcomeCaseAvailable: boolean) => {
+      onStatus({
+        welcomeCaseAvailable,
+        wheelCostDiamonds: status?.wheelCostDiamonds ?? LOOT_WHEEL_COST_DIAMONDS,
+        standardCaseCostDiamonds:
+          status?.standardCaseCostDiamonds ?? LOOT_CASE_STANDARD_COST_DIAMONDS,
+        wheelSegmentIds: status?.wheelSegmentIds ?? [],
+      });
+    },
+    [onStatus, status],
+  );
+
+  const finishCaseOpen = useCallback(() => {
+    const pending = pendingCaseRef.current;
+    if (!pending) return;
+    setCaseReward(pending.reward);
+    setOpenedCase(pending.caseId);
+    onProfile({
+      coins: pending.profile.coins,
+      diamonds: pending.profile.diamonds,
+    });
+    patchStatus(pending.welcomeCaseAvailable);
+    pendingCaseRef.current = null;
+    setCaseRoulette(null);
+    setCaseBusy(false);
+    setOpeningCase(null);
+  }, [onProfile, patchStatus]);
+
+  const onWheel = useCallback(async () => {
+    if (wheelBusy || diamonds < BigInt(LOOT_WHEEL_COST_DIAMONDS)) return;
+    setWheelBusy(true);
+    setWheelError(null);
+    setWheelReward(null);
+    setWheelSpinning(true);
+    try {
+      const res = await spinLootWheel(token);
+      const idx = wheelSegmentIndex(res.segmentId);
+      window.setTimeout(() => {
+        setWheelSpinning(false);
+        setWheelIndex(idx >= 0 ? idx : 0);
+        setWheelReward(res.reward);
+        onProfile({
+          coins: res.profile.coins,
+          diamonds: res.profile.diamonds,
+        });
+        patchStatus(res.welcomeCaseAvailable);
+        setWheelBusy(false);
+      }, 3200);
+    } catch (e) {
+      setWheelSpinning(false);
+      const key = e instanceof Error ? e.message : "loot_failed";
+      setWheelError(
+        key === "insufficient_diamonds"
+          ? "Не хватает бриллиантов."
+          : key,
+      );
+      setWheelBusy(false);
+    }
+  }, [diamonds, onProfile, patchStatus, token, wheelBusy]);
+
+  const onCase = useCallback(
+    async (caseId: typeof LOOT_CASE_WELCOME_ID | typeof LOOT_CASE_STANDARD_ID) => {
+      if (caseBusy) return;
+      if (
+        LOOT_CASE_STANDARD_COST_DIAMONDS > 0 &&
+        caseId === LOOT_CASE_STANDARD_ID &&
+        diamonds < BigInt(LOOT_CASE_STANDARD_COST_DIAMONDS)
+      ) {
+        setCaseError("Не хватает бриллиантов.");
+        return;
+      }
+      setCaseBusy(true);
+      setOpeningCase(caseId);
+      setCaseError(null);
+      setCaseReward(null);
+      setOpenedCase(null);
+      setCaseRoulette(null);
+      pendingCaseRef.current = null;
+      try {
+        const res = await openLootCase(token, caseId);
+        pendingCaseRef.current = res;
+        const sequence = buildCaseRouletteSequence(caseId, res.reward);
+        setCaseRoulette(sequence);
+      } catch (e) {
+        const key = e instanceof Error ? e.message : "loot_failed";
+        if (key === "welcome_already_claimed") {
+          setCaseError("Бесплатный кейс уже открыт.");
+        } else if (key === "insufficient_diamonds") {
+          setCaseError("Не хватает бриллиантов.");
+        } else {
+          setCaseError(key);
+        }
+        setCaseBusy(false);
+        setOpeningCase(null);
+      }
+    },
+    [caseBusy, diamonds, token],
+  );
+
+  const welcomeFree = status == null ? true : status.welcomeCaseAvailable;
+
+  return (
+    <div className="loot-play-stack">
+      <section className="loot-play club-card" id="loot-wheel">
+        <p className="rewards-step">Колесо</p>
+        <h3 className="loot-play__title">Колесо фортуны</h3>
+        <p className="muted small loot-play__lead">
+          {LOOT_WHEEL_COST_DIAMONDS} 💎 за спин — монеты или редкая заявка на
+          приз.
+        </p>
+        <FortuneWheel highlightIndex={wheelIndex} spinning={wheelSpinning} />
+        {wheelReward && !wheelSpinning && (
+          <LootRewardBanner reward={wheelReward} />
+        )}
+        {wheelError && <p className="error small">{wheelError}</p>}
+        <button
+          type="button"
+          className="btn-primary loot-play__btn"
+          disabled={wheelBusy || wheelSpinning}
+          onClick={() => void onWheel()}
+        >
+          {wheelSpinning
+            ? "Крутим…"
+            : `Крутить · ${LOOT_WHEEL_COST_DIAMONDS} 💎`}
+        </button>
+      </section>
+
+      <section className="loot-play club-card" id="loot-cases">
+        <p className="rewards-step">Кейсы</p>
+        <h3 className="loot-play__title">Сундуки лавки</h3>
+        <p className="muted small loot-play__lead">
+          Открывай бесплатно: стартовый — один раз, клубный — без лимита (пока
+          заглушки призов).
+        </p>
+        {caseRoulette && (
+          <CaseOpenRoulette
+            items={caseRoulette.items}
+            winIndex={caseRoulette.winIndex}
+            onSettled={finishCaseOpen}
+          />
+        )}
+        <div className="loot-cases-grid">
+          <LootCaseCard
+            variant="welcome"
+            title="Стартовый сундук"
+            badge="welcome"
+            priceLabel="Бесплатно"
+            drops={welcomeDrops}
+            disabled={!welcomeFree}
+            busy={caseBusy && openingCase === LOOT_CASE_WELCOME_ID}
+            opened={openedCase === LOOT_CASE_WELCOME_ID}
+            onOpen={() => void onCase(LOOT_CASE_WELCOME_ID)}
+          />
+          <LootCaseCard
+            variant="standard"
+            title="Клубный кейс"
+            badge="premium"
+            priceLabel={
+              LOOT_CASE_STANDARD_COST_DIAMONDS > 0
+                ? `${LOOT_CASE_STANDARD_COST_DIAMONDS} 💎`
+                : "Бесплатно"
+            }
+            drops={standardDrops}
+            busy={caseBusy && openingCase === LOOT_CASE_STANDARD_ID}
+            opened={openedCase === LOOT_CASE_STANDARD_ID}
+            onOpen={() => void onCase(LOOT_CASE_STANDARD_ID)}
+          />
+        </div>
+        {caseReward && (
+          <LootRewardBanner reward={caseReward} />
+        )}
+        {caseError && <p className="error small">{caseError}</p>}
+      </section>
+    </div>
+  );
+}
+
+function LootRewardBanner({ reward }: { reward: LootReward }) {
+  return (
+    <p className="loot-reward-banner" role="status">
+      <span className="loot-reward-banner__emoji" aria-hidden>
+        {reward.emoji}
+      </span>
+      <span>
+        <strong>{reward.title}</strong>
+        {reward.kind === "voucher" && (
+          <span className="muted small"> — заявка в очередь, без авто-выдачи</span>
+        )}
+      </span>
+    </p>
+  );
+}

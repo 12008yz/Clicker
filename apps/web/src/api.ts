@@ -264,6 +264,29 @@ export async function fetchExchangeLimits(
   return api("/exchange/limits", { token });
 }
 
+export async function fetchLootStatus(
+  token: string,
+): Promise<import("@tapforge/shared").LootStatusResponse> {
+  return api("/loot/status", { token });
+}
+
+export async function spinLootWheel(
+  token: string,
+): Promise<import("@tapforge/shared").LootSpinResponse> {
+  return api("/loot/spin-wheel", { method: "POST", token });
+}
+
+export async function openLootCase(
+  token: string,
+  caseId: "welcome" | "standard",
+): Promise<import("@tapforge/shared").LootOpenCaseResponse> {
+  return api("/loot/open-case", {
+    method: "POST",
+    token,
+    body: JSON.stringify({ caseId }),
+  });
+}
+
 export async function exchangeCoinsForDiamonds(
   token: string,
   count: number,

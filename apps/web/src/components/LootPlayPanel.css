@@ -1,0 +1,33 @@
+.loot-play-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.loot-play__title {
+  margin: 0 0 0.35rem;
+}
+
+.loot-play__lead {
+  margin: 0 0 1rem;
+}
+
+.loot-play__btn {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.loot-reward-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: rgba(36, 160, 90, 0.15);
+  border: 1px solid rgba(80, 220, 140, 0.35);
+}
+
+.loot-reward-banner__emoji {
+  font-size: 1.75rem;
+}

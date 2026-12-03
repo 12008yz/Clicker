@@ -11,7 +11,10 @@ import {
   fetchExchangeInfo,
   fetchExchangeLimits,
 } from "../api";
+import type { LootStatusResponse } from "@tapforge/shared";
+import { LootPlayPanel } from "../components/LootPlayPanel";
 import { RewardsCarousel } from "../components/RewardsCarousel";
+import { fetchLootStatus } from "../api";
 import "./RewardsScreen.css";
 
 type Props = {
@@ -31,6 +34,7 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
   const [weeklyMintable, setWeeklyMintable] = useState<number | null>(null);
   const [weeklyMintCap, setWeeklyMintCap] = useState<number | null>(null);
   const [weeklyMinted, setWeeklyMinted] = useState<number | null>(null);
+  const [lootStatus, setLootStatus] = useState<LootStatusResponse | null>(null);
 
   const refreshLimits = useCallback(() => {
     if (!token) return;
@@ -56,7 +60,12 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
   useEffect(() => {
     if (!active) return;
     refreshLimits();
-  }, [active, refreshLimits]);
+    void fetchLootStatus(token)
+      .then(setLootStatus)
+      .catch(() => {
+        /* optional */
+      });
+  }, [active, refreshLimits, token]);
 
   const coinsBalance = BigInt(me.profile.coins);
   const diamondsBalance = BigInt(me.profile.diamonds ?? "0");
@@ -125,14 +134,12 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
     setSliderValue(Math.min(maxDiamonds, Math.max(1, next)));
   };
 
-  const current = REWARD_SHOWCASE_SLIDES[slide];
-
   return (
     <div className="rewards-screen">
       <header className="rewards-screen__head">
         <h2 className="rewards-screen__club-title">Лавка призов</h2>
         <p className="screen-sub">
-          Монеты → бриллианты → приз
+          Монеты → бриллианты → колесо и кейсы
         </p>
       </header>
 
@@ -213,41 +220,19 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
         </button>
       </section>
 
-      <section className="rewards-redeem club-card">
+      <section className="rewards-loot-step">
         <p className="rewards-step">Шаг 2</p>
-        <h3 className="rewards-redeem__title">Выбрать приз</h3>
-        <p className="rewards-redeem__lead">
-          Сейчас в карусели: <strong>{current?.title}</strong>. Меняешь
-          бриллианты — получаешь это.
+        <h3 className="rewards-exchange__title">Колесо и кейсы</h3>
+        <p className="screen-sub rewards-loot-step__sub">
+          Крути колесо и открывай коробки за бриллианты.
         </p>
-        <ul className="rewards-redeem__list">
-          {REWARD_SHOWCASE_SLIDES.map((s) => (
-            <li key={s.id}>
-              <span className="rewards-redeem__ico" aria-hidden>
-                {s.emoji}
-              </span>
-              <span className="rewards-redeem__name">{s.title}</span>
-              <button
-                type="button"
-                className="rewards-redeem__pick"
-                onClick={() => setSlide(REWARD_SHOWCASE_SLIDES.indexOf(s))}
-              >
-                смотреть
-              </button>
-            </li>
-          ))}
-        </ul>
-        <button
-          type="button"
-          className="btn-primary"
-          onClick={() => {
-            document
-              .querySelector(".rewards-carousel")
-              ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          }}
-        >
-          К призу: {current?.title ?? "витрина"}
-        </button>
+        <LootPlayPanel
+          token={token}
+          diamonds={diamondsBalance}
+          status={lootStatus}
+          onStatus={setLootStatus}
+          onProfile={onProfile}
+        />
       </section>
     </div>
   );

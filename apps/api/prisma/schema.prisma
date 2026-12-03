@@ -33,6 +33,7 @@ model User {
   clanMember         ClanMember?
   seasonProgress     UserSeasonProgress[]
   seasonTierClaims   SeasonTierClaim[]
+  lootWins           LootWin[]
 
   @@map("users")
 }
@@ -58,8 +59,25 @@ model Profile {
   streakLastDate        DateTime? @db.Date @map("streak_last_date")
   exchangeMintWeekStart DateTime? @db.Date @map("exchange_mint_week_start")
   diamondsMintedThisWeek Int      @default(0) @map("diamonds_minted_this_week")
+  welcomeCaseOpenedAt  DateTime? @map("welcome_case_opened_at")
 
   @@map("profiles")
+}
+
+model LootWin {
+  id            String   @id @default(cuid())
+  userId        String   @map("user_id")
+  source        String
+  rewardKind    String   @map("reward_kind")
+  rewardTitle   String   @map("reward_title")
+  voucherId     String?  @map("voucher_id")
+  coinsAwarded  BigInt?  @map("coins_awarded")
+  diamondsSpent Int      @default(0) @map("diamonds_spent")
+  createdAt     DateTime @default(now()) @map("created_at")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("loot_wins")
 }
 
 model ChestState {

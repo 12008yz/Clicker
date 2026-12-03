@@ -1,0 +1,62 @@
+.fortune-wheel {
+  position: relative;
+  width: min(260px, 86vw);
+  margin: 0 auto;
+  padding-top: 1.25rem;
+}
+
+.fortune-wheel__pin {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--club-gold, #f5c451);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.fortune-wheel__disc {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid rgba(245, 196, 81, 0.55);
+  box-shadow:
+    0 0 0 4px rgba(12, 28, 58, 0.9),
+    0 12px 32px rgba(0, 0, 0, 0.45);
+  transition: transform 3.4s cubic-bezier(0.12, 0.8, 0.2, 1);
+}
+
+.fortune-wheel__disc--spin {
+  animation: fortune-wheel-spin 3.2s cubic-bezier(0.12, 0.8, 0.2, 1) forwards;
+}
+
+.fortune-wheel__disc--settled {
+  animation: none;
+}
+
+@keyframes fortune-wheel-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(2160deg);
+  }
+}
+
+.fortune-wheel__label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 0 0;
+  font-size: 1.15rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  opacity: 0.88;
+}
+
+.fortune-wheel__label--on {
+  opacity: 1;
+  transform: scale(1.12);
+}

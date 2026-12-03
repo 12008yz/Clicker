@@ -39,6 +39,8 @@ export const PRIZE_CATALOG: PrizeCatalogEntry[] = [
   },
 ];
 
+export type RewardShowcasePlayMode = "info" | "wheel" | "case";
+
 export type RewardShowcaseSlide = {
   id: string;
   title: string;
@@ -48,9 +50,29 @@ export type RewardShowcaseSlide = {
   tag: string;
   /** Filename under `public/promo/` */
   bannerImage?: string;
+  playMode?: RewardShowcasePlayMode;
 };
 
 export const REWARD_SHOWCASE_SLIDES: RewardShowcaseSlide[] = [
+  {
+    id: "wheel",
+    title: "Колесо фортуны",
+    subtitle: "Крути за бриллианты — монеты или редкая заявка на приз.",
+    emoji: "🎡",
+    tag: "3 💎 / спин",
+    bannerImage: "banner-stars.jpg",
+    playMode: "wheel",
+  },
+  {
+    id: "case",
+    title: "Сундуки лавки",
+    subtitle:
+      "Стартовый — один раз дарим. Клубный — бесплатно, рулетка с заглушками.",
+    emoji: "🎁",
+    tag: "бесплатно",
+    bannerImage: "case-premium.png",
+    playMode: "case",
+  },
   {
     id: "tg_gift",
     title: "Подарок в Telegram",
@@ -58,6 +80,7 @@ export const REWARD_SHOWCASE_SLIDES: RewardShowcaseSlide[] = [
     emoji: "🎁",
     tag: "в обмене",
     bannerImage: "banner-gifts.jpg",
+    playMode: "info",
   },
   {
     id: "stars",
@@ -66,6 +89,7 @@ export const REWARD_SHOWCASE_SLIDES: RewardShowcaseSlide[] = [
     emoji: "⭐",
     tag: "в обмене",
     bannerImage: "banner-stars.jpg",
+    playMode: "info",
   },
   {
     id: "gram",
@@ -74,6 +98,7 @@ export const REWARD_SHOWCASE_SLIDES: RewardShowcaseSlide[] = [
     emoji: "💎",
     tag: "в обмене",
     bannerImage: "banner-gram.jpg",
+    playMode: "info",
   },
   {
     id: "season",
@@ -82,6 +107,7 @@ export const REWARD_SHOWCASE_SLIDES: RewardShowcaseSlide[] = [
     emoji: "🏆",
     tag: "уже играешь",
     bannerImage: "banner-gram.jpg",
+    playMode: "info",
   },
 ];
 
