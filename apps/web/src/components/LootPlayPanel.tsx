@@ -22,6 +22,8 @@ type Props = {
   token: string;
   diamonds: bigint;
   status: LootStatusResponse | null;
+  pendingTaps?: number;
+  beforeSpend?: () => Promise<boolean>;
   onStatus: (next: LootStatusResponse) => void;
   onProfile: (patch: { coins: string; diamonds: string }) => void;
 };
@@ -37,10 +39,22 @@ function uniqueDrops(rewards: LootReward[]): LootReward[] {
   return out;
 }
 
+function lootErrorMessage(key: string): string {
+  if (key === "request_timeout") {
+    return "Сервер долго не отвечает. Подожди и попробуй снова.";
+  }
+  if (key === "rate_limit_unavailable") {
+    return "Сервер перегружен — подожди.";
+  }
+  return key === "insufficient_diamonds" ? "Не хватает" : key;
+}
+
 export function LootPlayPanel({
   token,
   diamonds,
   status,
+  pendingTaps = 0,
+  beforeSpend,
   onStatus,
   onProfile,
 }: Props) {
@@ -119,12 +133,22 @@ export function LootPlayPanel({
   }, []);
 
   const onWheel = useCallback(async () => {
-    if (wheelBusy || diamonds < BigInt(LOOT_WHEEL_COST_DIAMONDS)) return;
+    if (wheelBusy || pendingTaps > 0 || diamonds < BigInt(LOOT_WHEEL_COST_DIAMONDS)) return;
     setWheelBusy(true);
     setWheelError(null);
     setWheelReward(null);
     setWheelSpinning(true);
     try {
+      if (beforeSpend) {
+        const drained = await beforeSpend();
+        if (!drained) {
+          setWheelError(
+            "Не удалось синхронизировать клики. Вернись в кузницу или подожди.",
+          );
+          setWheelBusy(false);
+          return;
+        }
+      }
       const res = await spinLootWheel(token);
       const idx = wheelSegmentIndex(res.segmentId);
       window.setTimeout(() => {
@@ -141,18 +165,14 @@ export function LootPlayPanel({
     } catch (e) {
       setWheelSpinning(false);
       const key = e instanceof Error ? e.message : "loot_failed";
-      setWheelError(
-        key === "insufficient_diamonds"
-          ? "Не хватает"
-          : key,
-      );
+      setWheelError(lootErrorMessage(key));
       setWheelBusy(false);
     }
-  }, [diamonds, onProfile, patchStatus, token, wheelBusy]);
+  }, [beforeSpend, diamonds, onProfile, patchStatus, pendingTaps, token, wheelBusy]);
 
   const onCase = useCallback(
     async (caseId: typeof LOOT_CASE_WELCOME_ID | typeof LOOT_CASE_STANDARD_ID) => {
-      if (caseBusy) return;
+      if (caseBusy || pendingTaps > 0) return;
       if (
         standardCost > 0 &&
         caseId === LOOT_CASE_STANDARD_ID &&
@@ -170,6 +190,17 @@ export function LootPlayPanel({
       setCasePrizeReveal(null);
       pendingCaseRef.current = null;
       try {
+        if (beforeSpend) {
+          const drained = await beforeSpend();
+          if (!drained) {
+            setCaseError(
+              "Не удалось синхронизировать клики. Вернись в кузницу или подожди.",
+            );
+            setCaseBusy(false);
+            setOpeningCase(null);
+            return;
+          }
+        }
         const res = await openLootCase(token, caseId);
         pendingCaseRef.current = res;
         const sequence = buildCaseRouletteSequence(caseId, res.reward, () =>
@@ -183,13 +214,13 @@ export function LootPlayPanel({
         } else if (key === "insufficient_diamonds") {
           setCaseError("Не хватает");
         } else {
-          setCaseError(key);
+          setCaseError(lootErrorMessage(key));
         }
         setCaseBusy(false);
         setOpeningCase(null);
       }
     },
-    [caseBusy, diamonds, standardCost, token],
+    [beforeSpend, caseBusy, diamonds, pendingTaps, standardCost, token],
   );
 
   const welcomeFree = status == null ? true : status.welcomeCaseAvailable;
@@ -214,14 +245,16 @@ export function LootPlayPanel({
         <button
           type="button"
           className="btn-primary loot-play__btn"
-          disabled={wheelBusy || wheelSpinning || !canAffordWheel}
+          disabled={wheelBusy || wheelSpinning || !canAffordWheel || pendingTaps > 0}
           onClick={() => void onWheel()}
         >
-          {wheelSpinning
-            ? "Крутим…"
-            : !canAffordWheel
-              ? "Не хватает"
-              : `Крутить · ${LOOT_WHEEL_COST_DIAMONDS} 💎`}
+          {pendingTaps > 0
+            ? "Синхронизация кликов…"
+            : wheelSpinning
+              ? "Крутим…"
+              : !canAffordWheel
+                ? "Не хватает"
+                : `Крутить · ${LOOT_WHEEL_COST_DIAMONDS} 💎`}
         </button>
       </section>
 
@@ -239,7 +272,7 @@ export function LootPlayPanel({
             badge="welcome"
             priceLabel="Бесплатно · раз в день"
             drops={welcomeDrops}
-            disabled={!welcomeFree}
+            disabled={!welcomeFree || pendingTaps > 0}
             disabledReason={!welcomeFree ? "welcome_cooldown" : undefined}
             busy={caseBusy && openingCase === LOOT_CASE_WELCOME_ID}
             opened={openedCase === LOOT_CASE_WELCOME_ID && !welcomeFree}
@@ -255,7 +288,7 @@ export function LootPlayPanel({
                 : "Бесплатно"
             }
             drops={standardDrops}
-            disabled={!canAffordStandard}
+            disabled={!canAffordStandard || pendingTaps > 0}
             disabledReason={
               !canAffordStandard ? "insufficient_diamonds" : undefined
             }

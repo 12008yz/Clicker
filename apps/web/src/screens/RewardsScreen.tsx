@@ -22,10 +22,29 @@ type Props = {
   token: string;
   me: MeResponse;
   active: boolean;
+  pendingTaps?: number;
+  beforeSpend?: () => Promise<boolean>;
   onProfile: (patch: { coins: string; diamonds: string }) => void;
 };
 
-export function RewardsScreen({ token, me, active, onProfile }: Props) {
+function spendErrorMessage(key: string): string {
+  if (key === "request_timeout") {
+    return "Сервер долго не отвечает. Подожди пару секунд и попробуй снова.";
+  }
+  if (key === "rate_limit_unavailable") {
+    return "Сервер перегружен. Подожди и снова открой лавку.";
+  }
+  return key;
+}
+
+export function RewardsScreen({
+  token,
+  me,
+  active,
+  pendingTaps = 0,
+  beforeSpend,
+  onProfile,
+}: Props) {
   const [slide, setSlide] = useState(0);
   /** `null` = подставить максимум за баланс (сразу, без кадра с 0). */
   const [sliderValue, setSliderValue] = useState<number | null>(null);
@@ -113,10 +132,19 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
   const canExchange = limitsReady && maxDiamonds > 0 && count >= 1;
 
   const onExchange = useCallback(async () => {
-    if (!canExchange || busy) return;
+    if (!canExchange || busy || pendingTaps > 0) return;
     setBusy(true);
     setError(null);
     try {
+      if (beforeSpend) {
+        const drained = await beforeSpend();
+        if (!drained) {
+          setError(
+            "Не удалось синхронизировать клики. Вернись в кузницу или подожди.",
+          );
+          return;
+        }
+      }
       const res = await exchangeCoinsForDiamonds(token, count);
       onProfile({
         coins: res.profile.coins,
@@ -133,12 +161,12 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
       } else if (key === "insufficient_coins") {
         setError("Не хватает монет.");
       } else {
-        setError(key);
+        setError(spendErrorMessage(key));
       }
     } finally {
       setBusy(false);
     }
-  }, [busy, canExchange, count, onProfile, refreshLimits, token]);
+  }, [beforeSpend, busy, canExchange, count, onProfile, pendingTaps, refreshLimits, token]);
 
   const setDiamonds = (next: number) => {
     if (maxDiamonds <= 0) return;
@@ -216,21 +244,28 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
         {limitsNotice && (
           <p className="muted small">{limitsNotice}</p>
         )}
+        {pendingTaps > 0 && (
+          <p className="muted small">
+            Сначала докликиваем очередь с кузницы ({pendingTaps})…
+          </p>
+        )}
         {error && <p className="error small">{error}</p>}
 
         <button
           type="button"
           className="btn-primary rewards-exchange__btn"
-          disabled={!canExchange || busy}
+          disabled={!canExchange || busy || pendingTaps > 0}
           onClick={() => void onExchange()}
         >
-          {canExchange
-            ? "Забрать бриллианты"
-            : !limitsReady
-              ? "Загрузка лимитов…"
-              : weeklyMintable === 0
-                ? "Лимит недели исчерпан"
-                : `Минимум ${coinsPerDiamond.toLocaleString("ru-RU")} монет`}
+          {pendingTaps > 0
+            ? "Синхронизация кликов…"
+            : canExchange
+              ? "Забрать бриллианты"
+              : !limitsReady
+                ? "Загрузка лимитов…"
+                : weeklyMintable === 0
+                  ? "Лимит недели исчерпан"
+                  : `Минимум ${coinsPerDiamond.toLocaleString("ru-RU")} монет`}
         </button>
       </section>
 
@@ -244,6 +279,8 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
           token={token}
           diamonds={diamondsBalance}
           status={lootStatus}
+          pendingTaps={pendingTaps}
+          beforeSpend={beforeSpend}
           onStatus={setLootStatus}
           onProfile={onProfile}
         />

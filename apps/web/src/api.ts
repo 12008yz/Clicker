@@ -68,6 +68,11 @@ async function api<T>(
       headers,
       signal: opts.signal ?? timeoutCtrl.signal,
     });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "AbortError") {
+      throw new Error("request_timeout");
+    }
+    throw e;
   } finally {
     clearTimeout(timeoutId);
   }

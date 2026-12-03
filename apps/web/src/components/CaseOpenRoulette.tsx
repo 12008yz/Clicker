@@ -34,39 +34,77 @@ export function CaseOpenRoulette({ items, winIndex, onSettled }: Props) {
     const viewport = viewportRef.current;
     if (!viewport) return;
 
-    const center = viewport.clientWidth / 2;
-    if (center <= 0) return;
-    const stride = SLOT_W + SLOT_GAP;
-    const winSlot = viewport.querySelector<HTMLElement>(
-      `[data-slot-index="${winIndex}"]`,
-    );
-    let target = winIndex * stride;
-    if (winSlot) {
-      target = winSlot.offsetLeft + winSlot.offsetWidth / 2 - center;
-    }
-
-    setOffset(0);
-    setReady(false);
-    setSettled(false);
-    settledOnce.current = false;
-
     let spinRaf = 0;
     let revealTimer = 0;
-    const enterTimer = window.setTimeout(() => {
-      spinRaf = requestAnimationFrame(() => {
-        setReady(true);
-        setOffset(target);
-      });
-    }, ENTER_MS);
+    let enterTimer = 0;
+    let settleTimer = 0;
+    let failTimer = 0;
+    let ro: ResizeObserver | null = null;
+    let spinStarted = false;
 
-    const settleTimer = window.setTimeout(() => {
-      if (settledOnce.current) return;
+    const failOpen = () => {
+      if (spinStarted || settledOnce.current) return;
       settledOnce.current = true;
-      setSettled(true);
-      revealTimer = window.setTimeout(() => onSettledRef.current(), 480);
-    }, ENTER_MS + SPIN_MS + 120);
+      onSettledRef.current();
+    };
+
+    const startSpin = () => {
+      if (spinStarted) return;
+      const center = viewport.clientWidth / 2;
+      if (center <= 0) return;
+
+      spinStarted = true;
+      if (failTimer) window.clearTimeout(failTimer);
+      ro?.disconnect();
+      ro = null;
+
+      const stride = SLOT_W + SLOT_GAP;
+      const winSlot = viewport.querySelector<HTMLElement>(
+        `[data-slot-index="${winIndex}"]`,
+      );
+      let target = winIndex * stride;
+      if (winSlot) {
+        target = winSlot.offsetLeft + winSlot.offsetWidth / 2 - center;
+      }
+
+      setOffset(0);
+      setReady(false);
+      setSettled(false);
+      settledOnce.current = false;
+
+      enterTimer = window.setTimeout(() => {
+        spinRaf = requestAnimationFrame(() => {
+          setReady(true);
+          setOffset(target);
+        });
+      }, ENTER_MS);
+
+      settleTimer = window.setTimeout(() => {
+        if (settledOnce.current) return;
+        settledOnce.current = true;
+        setSettled(true);
+        revealTimer = window.setTimeout(() => onSettledRef.current(), 480);
+      }, ENTER_MS + SPIN_MS + 120);
+    };
+
+    startSpin();
+    if (!spinStarted) {
+      ro = new ResizeObserver(() => startSpin());
+      ro.observe(viewport);
+      failTimer = window.setTimeout(failOpen, 2500);
+      return () => {
+        ro?.disconnect();
+        if (failTimer) window.clearTimeout(failTimer);
+        window.clearTimeout(enterTimer);
+        window.clearTimeout(settleTimer);
+        window.clearTimeout(revealTimer);
+        cancelAnimationFrame(spinRaf);
+      };
+    }
 
     return () => {
+      ro?.disconnect();
+      if (failTimer) window.clearTimeout(failTimer);
       window.clearTimeout(enterTimer);
       window.clearTimeout(settleTimer);
       window.clearTimeout(revealTimer);

@@ -71,15 +71,39 @@ export function App() {
     [token, refreshMe],
   );
 
+  const { onTap, punch, tapFloats, displayCoins, canTap, tired, queueLen, tapSeq, flushClickQueue } =
+    useTapBurst({
+      token,
+      me,
+      setMe,
+      comboTierRef,
+      gameActive: tab === "game",
+    });
+
+  const queueLenRef = useRef(queueLen);
+  queueLenRef.current = queueLen;
+
+  useEffect(() => {
+    if (tab !== "rewards" || queueLen <= 0) return;
+    void flushClickQueue();
+  }, [tab, queueLen, flushClickQueue]);
+
   useEffect(() => {
     if (!token || loading) return;
-    const afterPaint = window.setTimeout(() => void runSync(true), 50);
-    const id = setInterval(() => void runSync(false), 20_000);
+    if (queueLen > 0) return;
+    const afterPaint = window.setTimeout(() => {
+      if (queueLenRef.current > 0) return;
+      void runSync(true);
+    }, 50);
+    const id = setInterval(() => {
+      if (queueLenRef.current > 0) return;
+      void runSync(false);
+    }, 20_000);
     return () => {
       clearTimeout(afterPaint);
       clearInterval(id);
     };
-  }, [token, loading, runSync]);
+  }, [token, loading, runSync, queueLen]);
 
   useEffect(() => {
     if (me) comboTierRef.current = me.combo.tier;
@@ -114,14 +138,6 @@ export function App() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
-
-  const { onTap, punch, tapFloats, displayCoins, canTap, tired, queueLen, tapSeq } =
-    useTapBurst({
-      token,
-      me,
-      setMe,
-      comboTierRef,
-    });
 
   const comboDisplay = useComboDisplay(me?.combo ?? { streak: 0, tier: 0, mult: 1 }, tapSeq);
 
@@ -219,6 +235,8 @@ export function App() {
             token={token}
             me={me}
             active={tab === "rewards"}
+            pendingTaps={queueLen}
+            beforeSpend={flushClickQueue}
             onProfile={({ coins, diamonds }) =>
               setMe((prev) =>
                 prev

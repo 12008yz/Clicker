@@ -14,11 +14,22 @@ type Args = {
   me: MeResponse | null;
   setMe: React.Dispatch<React.SetStateAction<MeResponse | null>>;
   comboTierRef: React.MutableRefObject<number>;
+  /** Вкладка «Кузница» — без фоновых ретраев кликов на других экранах. */
+  gameActive?: boolean;
 };
 
-export function useTapBurst({ token, me, setMe, comboTierRef }: Args) {
+export function useTapBurst({
+  token,
+  me,
+  setMe,
+  comboTierRef,
+  gameActive = true,
+}: Args) {
   const queuedRef = useRef(0);
   const flushingRef = useRef(false);
+  const gameActiveRef = useRef(gameActive);
+  const drainRef = useRef(false);
+  gameActiveRef.current = gameActive;
   const [queueLen, setQueueLen] = useState(0);
   const [punch, setPunch] = useState(false);
   const [tapFloats, setTapFloats] = useState<TapFloat[]>([]);
@@ -85,6 +96,7 @@ export function useTapBurst({ token, me, setMe, comboTierRef }: Args) {
 
   const flush = useCallback(async () => {
     if (!token || flushingRef.current || queuedRef.current <= 0) return;
+    if (!gameActiveRef.current && !drainRef.current) return;
 
     flushingRef.current = true;
     try {
@@ -103,14 +115,37 @@ export function useTapBurst({ token, me, setMe, comboTierRef }: Args) {
       }
     } finally {
       flushingRef.current = false;
-      if (queuedRef.current > 0 && token) {
+      const mayRetry =
+        queuedRef.current > 0 &&
+        token &&
+        (gameActiveRef.current || drainRef.current);
+      if (mayRetry) {
         if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+        const delay = gameActiveRef.current ? 400 : 1200;
         retryTimerRef.current = setTimeout(() => {
           void flush();
-        }, 400);
+        }, delay);
       }
     }
   }, [applyClickResponse, syncQueueState, token]);
+
+  /** Дождаться отправки очереди кликов (перед обменом / кейсами — иначе сервер держит lock). */
+  const flushClickQueue = useCallback(async (): Promise<boolean> => {
+    if (!token || queuedRef.current <= 0) return true;
+    drainRef.current = true;
+    const deadline = Date.now() + 15_000;
+    try {
+      while (queuedRef.current > 0 && Date.now() < deadline) {
+        await flush();
+        if (queuedRef.current > 0 && !flushingRef.current) {
+          await new Promise((r) => setTimeout(r, 80));
+        }
+      }
+      return queuedRef.current <= 0;
+    } finally {
+      drainRef.current = false;
+    }
+  }, [flush, token]);
 
   const onTap = useCallback(() => {
     const current = meRef.current;
@@ -164,5 +199,6 @@ export function useTapBurst({ token, me, setMe, comboTierRef }: Args) {
     queueLen,
     tired: !!me && me.profile.energy < 1 && queueLen === 0,
     tapSeq,
+    flushClickQueue,
   };
 }
