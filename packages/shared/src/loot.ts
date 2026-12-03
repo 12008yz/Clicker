@@ -5,9 +5,13 @@ export const LOOT_CASE_STANDARD_COST_DIAMONDS = 8;
 export const LOOT_CASE_STANDARD_ID = "standard";
 export const LOOT_CASE_WELCOME_ID = "welcome";
 
-/** Монеты из кейсов — только эти два номинала. */
+/** Монеты в клубном кейсе — только эти два номинала. */
 export const LOOT_CASE_COINS_LOW = "120000";
 export const LOOT_CASE_COINS_HIGH = "350000";
+
+/** Ежедневный (стартовый) кейс — 60k / 120k. */
+export const LOOT_WELCOME_CASE_COINS_LOW = "60000";
+export const LOOT_WELCOME_CASE_COINS_HIGH = "120000";
 
 export type LootRewardKind = "coins" | "voucher";
 
@@ -128,26 +132,26 @@ export type LootCaseTier = {
   reward: LootReward;
 };
 
-/** Приветственный кейс (1 раз). */
+/** Ежедневный стартовый кейс (раз в сутки MSK). */
 export const LOOT_WELCOME_CASE_TIERS: LootCaseTier[] = [
   {
-    id: "welcome_coins_120k",
+    id: "welcome_coins_60k",
     weight: 70,
     reward: {
       kind: "coins",
-      title: "120 000 монет",
+      title: "60 000 монет",
       emoji: "🪙",
-      coins: LOOT_CASE_COINS_LOW,
+      coins: LOOT_WELCOME_CASE_COINS_LOW,
     },
   },
   {
-    id: "welcome_coins_350k",
+    id: "welcome_coins_120k",
     weight: 25,
     reward: {
       kind: "coins",
-      title: "350 000 монет",
+      title: "120 000 монет",
       emoji: "💰",
-      coins: LOOT_CASE_COINS_HIGH,
+      coins: LOOT_WELCOME_CASE_COINS_HIGH,
     },
   },
   {

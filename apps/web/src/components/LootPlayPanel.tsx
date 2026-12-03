@@ -143,7 +143,7 @@ export function LootPlayPanel({
       const key = e instanceof Error ? e.message : "loot_failed";
       setWheelError(
         key === "insufficient_diamonds"
-          ? "Не хватает бриллиантов."
+          ? "Не хватает"
           : key,
       );
       setWheelBusy(false);
@@ -158,7 +158,7 @@ export function LootPlayPanel({
         caseId === LOOT_CASE_STANDARD_ID &&
         diamonds < BigInt(standardCost)
       ) {
-        setCaseError("Не хватает бриллиантов.");
+        setCaseError("Не хватает");
         return;
       }
       setCaseBusy(true);
@@ -181,7 +181,7 @@ export function LootPlayPanel({
         if (key === "welcome_already_claimed") {
           setCaseError("Стартовый сундук уже открыт сегодня — загляни завтра.");
         } else if (key === "insufficient_diamonds") {
-          setCaseError("Не хватает бриллиантов.");
+          setCaseError("Не хватает");
         } else {
           setCaseError(key);
         }

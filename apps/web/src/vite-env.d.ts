@@ -7,3 +7,31 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+interface Window {
+  Telegram?: {
+    WebApp: {
+      ready: () => void;
+      expand: () => void;
+      initData: string;
+      platform?: string;
+      initDataUnsafe?: {
+        user?: {
+          id: number;
+          first_name?: string;
+          username?: string;
+        };
+      };
+      openInvoice: (url: string, callback?: (status: string) => void) => void;
+      HapticFeedback?: {
+        impactOccurred: (style: "light" | "medium" | "heavy") => void;
+      };
+      version?: string;
+      isVersionAtLeast?: (version: string) => boolean;
+      shareMessage?: (
+        msgId: string,
+        callback?: (success: boolean) => void,
+      ) => void;
+    };
+  };
+}

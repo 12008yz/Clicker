@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { resolveUserForJwt } from "../auth/resolve-user.js";
 import { verifyToken } from "../auth/jwt.js";
-import { prisma } from "../lib/prisma.js";
 
 export type AuthedRequest = FastifyRequest & { userId: string };
 
@@ -18,14 +18,11 @@ export async function requireUser(
     await reply.code(401).send({ error: "invalid_token" });
     return null;
   }
-  const user = await prisma.user.findUnique({
-    where: { id: payload.sub },
-    select: { bannedAt: true },
-  });
-  if (!user || user.bannedAt) {
-    await reply.code(403).send({ error: "forbidden" });
+  const resolved = await resolveUserForJwt(payload);
+  if (!resolved) {
+    await reply.code(401).send({ error: "session_stale" });
     return null;
   }
-  (request as AuthedRequest).userId = payload.sub;
-  return payload.sub;
+  (request as AuthedRequest).userId = resolved.userId;
+  return resolved.userId;
 }

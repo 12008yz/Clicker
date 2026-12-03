@@ -7,6 +7,8 @@ import {
   LOOT_CASE_ROULETTE_WIN_INDEX_MIN,
   LOOT_CASE_COINS_HIGH,
   LOOT_CASE_COINS_LOW,
+  LOOT_WELCOME_CASE_COINS_HIGH,
+  LOOT_WELCOME_CASE_COINS_LOW,
   LOOT_CASE_STANDARD_ID,
   LOOT_STANDARD_CASE_TIERS,
   LOOT_WHEEL_SEGMENTS,
@@ -47,13 +49,25 @@ describe("rollCase", () => {
     assert.ok(LOOT_WELCOME_CASE_TIERS.length >= 3);
   });
 
-  it("case coin tiers are only 120k and 350k", () => {
-    const coinTiers = [
-      ...LOOT_WELCOME_CASE_TIERS,
-      ...LOOT_STANDARD_CASE_TIERS,
-    ].filter((t) => t.reward.kind === "coins");
-    assert.ok(coinTiers.length >= 2);
-    for (const t of coinTiers) {
+  it("welcome case coin tiers are 60k and 120k", () => {
+    const welcomeCoins = LOOT_WELCOME_CASE_TIERS.filter(
+      (t) => t.reward.kind === "coins",
+    );
+    assert.equal(welcomeCoins.length, 2);
+    for (const t of welcomeCoins) {
+      assert.ok(
+        t.reward.coins === LOOT_WELCOME_CASE_COINS_LOW ||
+          t.reward.coins === LOOT_WELCOME_CASE_COINS_HIGH,
+      );
+    }
+  });
+
+  it("club case coin tiers are 120k and 350k", () => {
+    const stdCoins = LOOT_STANDARD_CASE_TIERS.filter(
+      (t) => t.reward.kind === "coins",
+    );
+    assert.equal(stdCoins.length, 2);
+    for (const t of stdCoins) {
       assert.ok(
         t.reward.coins === LOOT_CASE_COINS_LOW ||
           t.reward.coins === LOOT_CASE_COINS_HIGH,
