@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { LootReward } from "@tapforge/shared";
 import "./LootCaseCard.css";
 
@@ -37,6 +38,7 @@ export function LootCaseCard({
   opened,
   onOpen,
 }: Props) {
+  const [selectedDrop, setSelectedDrop] = useState<number | null>(null);
   const btnLabel = busy
     ? "Открываем…"
     : disabled && disabledReason === "insufficient_diamonds"
@@ -72,12 +74,33 @@ export function LootCaseCard({
       <div className="loot-case-card__drops">
         <p className="loot-case-card__drops-label muted small">Может выпасть</p>
         <ul className="loot-case-card__drops-list">
-          {drops.map((d) => (
-            <li key={d.title} title={d.title}>
-              <span aria-hidden>{d.emoji}</span>
-            </li>
-          ))}
+          {drops.map((d, i) => {
+            const active = selectedDrop === i;
+            return (
+              <li key={`${d.title}-${i}`}>
+                <button
+                  type="button"
+                  className={`loot-case-card__drop-btn${active ? " loot-case-card__drop-btn--active" : ""}`}
+                  aria-label={d.title}
+                  aria-pressed={active}
+                  onClick={() =>
+                    setSelectedDrop((cur) => (cur === i ? null : i))
+                  }
+                >
+                  <span aria-hidden>{d.emoji}</span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
+        {selectedDrop != null && drops[selectedDrop] && (
+          <p className="loot-case-card__drop-hint" role="status">
+            <span className="loot-case-card__drop-hint-emoji" aria-hidden>
+              {drops[selectedDrop].emoji}
+            </span>
+            {drops[selectedDrop].title}
+          </p>
+        )}
       </div>
 
       <button

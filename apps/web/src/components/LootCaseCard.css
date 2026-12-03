@@ -142,12 +142,56 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.loot-case-card__drop-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 32px;
   height: 32px;
+  padding: 0;
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.28);
   border: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.loot-case-card__drop-btn:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.loot-case-card__drop-btn--active {
+  border-color: var(--brand-cyan);
+  background: rgba(60, 200, 255, 0.12);
+  transform: scale(1.05);
+}
+
+.loot-case-card__drop-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.92);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.loot-case-card__drop-hint-emoji {
+  font-size: 1rem;
+  flex-shrink: 0;
 }
 
 .loot-case-card__btn {
