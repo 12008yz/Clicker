@@ -15,7 +15,6 @@ import { QuestsModal } from "./components/QuestsModal";
 import { fetchQuestsToday } from "./api";
 import { LeaderboardScreen } from "./screens/LeaderboardScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
-import { AppTopBar } from "./components/AppTopBar";
 import "./App.css";
 
 function legalFromHash(): LegalDocId | null {
@@ -169,13 +168,6 @@ export function App() {
         />
       )}
 
-      <AppTopBar
-        me={me}
-        coinsDisplay={tab === "game" ? displayCoins : me.profile.coins}
-        onOpenShop={() => setTab("shop")}
-        onOpenRewards={() => setTab("rewards")}
-      />
-
       <main
         className={`app-main${tab === "game" ? " app-main--forge" : ""}`}
       >
@@ -191,6 +183,7 @@ export function App() {
             pendingTaps={queueLen}
             punch={punch}
             tapFloats={tapFloats}
+            displayCoins={displayCoins}
             comboDisplayMult={comboDisplay.displayMult}
             comboVisible={comboDisplay.visible}
           />

@@ -1,0 +1,99 @@
+.weekly-podium {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr 1fr;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 4px 0 16px;
+  padding: 16px 10px 0;
+}
+
+.weekly-podium__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+
+.weekly-podium__cup {
+  font-size: 1.85rem;
+  line-height: 1;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+}
+
+.weekly-podium__col--gold .weekly-podium__cup {
+  font-size: 2.2rem;
+}
+
+.weekly-podium__avatar {
+  width: 42px;
+  height: 42px;
+  margin-top: 8px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 80, 160, 0.35);
+}
+
+.weekly-podium__col--gold .weekly-podium__avatar {
+  width: 48px;
+  height: 48px;
+  border-color: rgba(255, 215, 120, 0.55);
+  box-shadow: 0 0 18px rgba(255, 200, 80, 0.25);
+}
+
+.weekly-podium__name {
+  margin: 8px 0 2px;
+  width: 100%;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.weekly-podium__score {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-cyan);
+}
+
+.weekly-podium__plinth {
+  width: 100%;
+  border-radius: 10px 10px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-bottom: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 -4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.weekly-podium__col--silver .weekly-podium__plinth {
+  height: 56px;
+  background: linear-gradient(180deg, #9eb4d8 0%, #5a7294 100%);
+}
+
+.weekly-podium__col--gold .weekly-podium__plinth {
+  height: 78px;
+  background: linear-gradient(180deg, #ffd978 0%, #c99a2e 55%, #9a6a12 100%);
+}
+
+.weekly-podium__col--bronze .weekly-podium__plinth {
+  height: 46px;
+  background: linear-gradient(180deg, #e8a87a 0%, #a65d34 100%);
+}

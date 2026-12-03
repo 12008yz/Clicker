@@ -5,19 +5,13 @@ import type {
   LeaderboardWeekResponse,
 } from "@tapforge/shared";
 import { fetchClanLeaderboard, fetchLeaderboardWeek } from "../api";
+import { WeeklyPodium } from "../components/WeeklyPodium";
 import "./LeaderboardScreen.css";
 
 type Props = {
   token: string;
   active: boolean;
 };
-
-function badgeEmoji(badge: LeaderboardWeekEntry["badge"]): string {
-  if (badge === "gold") return "🥇";
-  if (badge === "silver") return "🥈";
-  if (badge === "bronze") return "🥉";
-  return "";
-}
 
 function avatarLetter(name: string): string {
   const t = name.replace(/^@/, "").trim();
@@ -64,25 +58,48 @@ export function LeaderboardScreen({ token, active }: Props) {
   if (!data) return null;
 
   const f = data.formula;
+  const rest = data.entries.filter((e) => e.rank > 3);
 
   return (
     <div className="leaderboard-screen">
       <header className="leaderboard-screen__head">
-        <h2>Топ недели</h2>
+        <h2 className="screen-title">Топ недели</h2>
         <p className="muted small">
           {data.weekStart} — {data.weekEnd}
         </p>
         {data.me && (
           <p className="leaderboard-screen__me">
-            Твой счёт: <strong>{data.me.score}</strong>
-            {data.me.rank != null ? ` · место ${data.me.rank}` : ""}
+            Ты: <strong>{data.me.score.toLocaleString("ru-RU")}</strong>
+            {data.me.rank != null ? ` · ${data.me.rank} место` : ""}
           </p>
         )}
       </header>
 
       <div className="leaderboard-prize">
-        <p>{f.note}</p>
+        <p className="leaderboard-prize__lead">Топ‑3 забирают приз</p>
+        <p className="leaderboard-prize__body">
+          В конце недели — <strong>случайная награда</strong> из витрины: подарок,
+          Stars или бонус в лавке. Чем выше ступень — тем жирнее пул.
+        </p>
       </div>
+
+      {data.entries.length === 0 ? (
+        <p className="muted center">Пока пусто. Тапай — место само прилетит.</p>
+      ) : (
+        <>
+          <WeeklyPodium entries={data.entries} />
+          {rest.length > 0 && (
+            <>
+              <h3 className="leaderboard-rest__title">Дальше в рейтинге</h3>
+              <ul className="leaderboard-list">
+                {rest.map((e) => (
+                  <LeaderboardRow key={`${e.rank}-${e.displayName}`} entry={e} />
+                ))}
+              </ul>
+            </>
+          )}
+        </>
+      )}
 
       <details className="leaderboard-formula muted small">
         <summary>Как считается активность</summary>
@@ -94,38 +111,16 @@ export function LeaderboardScreen({ token, active }: Props) {
         </ul>
       </details>
 
-      {data.entries.length === 0 ? (
-        <p className="muted center">Пока никого в рейтинге. Тапай и заходи почаще!</p>
-      ) : (
-        <ul className="leaderboard-list">
-          {data.entries.map((e) => (
-            <li key={`${e.rank}-${e.displayName}`} className="leaderboard-row">
-              <span
-                className={`leaderboard-row__rank${e.badge ? ` leaderboard-row__rank--${e.badge}` : ""}`}
-              >
-                {e.badge ? badgeEmoji(e.badge) : e.rank}
-              </span>
-              <span className="leaderboard-row__avatar">
-                {avatarLetter(e.displayName)}
-              </span>
-              <span className="leaderboard-row__name">{e.displayName}</span>
-              <span className="leaderboard-row__score">{e.score}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-
       {clanData && (
         <section className="leaderboard-clans">
           <h3>Топ кланов</h3>
-          <p className="muted small">{clanData.disclaimer}</p>
           {clanData.myClan && (
             <p className="leaderboard-screen__me">
               Твой клан:{" "}
-              <strong>{clanData.myClan.score}</strong>
+              <strong>{clanData.myClan.score.toLocaleString("ru-RU")}</strong>
               {clanData.myClan.rank != null
-                ? ` · место ${clanData.myClan.rank}`
-                : " · нет очков за неделю"}
+                ? ` · ${clanData.myClan.rank} место`
+                : ""}
             </p>
           )}
           {clanData.entries.length === 0 ? (
@@ -136,7 +131,9 @@ export function LeaderboardScreen({ token, active }: Props) {
                 <li key={c.clanId} className="leaderboard-row">
                   <span className="leaderboard-row__rank">{c.rank}</span>
                   <span className="leaderboard-row__name">{c.title}</span>
-                  <span className="leaderboard-row__score">{c.score}</span>
+                  <span className="leaderboard-row__score">
+                    {c.score.toLocaleString("ru-RU")}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -144,5 +141,18 @@ export function LeaderboardScreen({ token, active }: Props) {
         </section>
       )}
     </div>
+  );
+}
+
+function LeaderboardRow({ entry: e }: { entry: LeaderboardWeekEntry }) {
+  return (
+    <li className="leaderboard-row">
+      <span className="leaderboard-row__rank">{e.rank}</span>
+      <span className="leaderboard-row__avatar">{avatarLetter(e.displayName)}</span>
+      <span className="leaderboard-row__name">{e.displayName}</span>
+      <span className="leaderboard-row__score">
+        {e.score.toLocaleString("ru-RU")}
+      </span>
+    </li>
   );
 }

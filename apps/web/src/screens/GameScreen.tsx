@@ -23,6 +23,7 @@ type Props = {
   tired: boolean;
   pendingTaps: number;
   tapFloats: TapFloat[];
+  displayCoins: string;
   punch: boolean;
   comboDisplayMult: number;
   comboVisible: boolean;
@@ -38,6 +39,7 @@ export function GameScreen({
   tired,
   pendingTaps,
   tapFloats,
+  displayCoins,
   punch,
   comboDisplayMult,
   comboVisible,
@@ -66,9 +68,21 @@ export function GameScreen({
       <header className="game-hud">
         <div className="game-hud__panel game-panel">
           <div className="game-hud__top">
-            <div className="game-hud__chip game-hud__chip--level game-hud__chip--wide">
+            <div className="game-hud__chip game-hud__chip--coins">
+              <span className="coin-ico" aria-hidden />
+              <span className="game-hud__coins">
+                {Number(displayCoins).toLocaleString("ru-RU")}
+              </span>
+            </div>
+            <div className="game-hud__chip game-hud__chip--diamonds">
+              <span className="diamond-ico diamond-ico--hud" aria-hidden />
+              <span className="game-hud__diamonds">
+                {Number(me.profile.diamonds ?? "0").toLocaleString("ru-RU")}
+              </span>
+            </div>
+            <div className="game-hud__chip game-hud__chip--level">
               <span className="game-hud__rank">{rankLabel(rank.tier)}</span>
-              <span className="game-hud__level">Уровень {me.profile.level}</span>
+              <span className="game-hud__level">Ур. {me.profile.level}</span>
             </div>
           </div>
           <div className="game-hud__xp-row">

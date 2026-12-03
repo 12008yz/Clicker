@@ -19,7 +19,8 @@ type Props = {
 
 export function RewardsScreen({ token, me, active, onProfile }: Props) {
   const [slide, setSlide] = useState(0);
-  const [count, setCount] = useState(1);
+  /** `null` = подставить максимум за баланс (сразу, без кадра с 0). */
+  const [sliderValue, setSliderValue] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [coinsPerDiamond, setCoinsPerDiamond] = useState(COINS_PER_DIAMOND);
@@ -41,16 +42,19 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
   );
 
   useEffect(() => {
-    if (maxDiamonds <= 0) {
-      setCount(0);
+    if (!active) {
+      setSliderValue(null);
       return;
     }
-    setCount((c) => {
-      if (c < 1) return 1;
-      if (c > maxDiamonds) return maxDiamonds;
-      return c;
-    });
-  }, [maxDiamonds]);
+    setSliderValue(null);
+  }, [active, maxDiamonds]);
+
+  const count =
+    sliderValue !== null
+      ? sliderValue
+      : maxDiamonds > 0
+        ? maxDiamonds
+        : 0;
 
   const cost = useMemo(
     () => coinsForDiamondCount(count, coinsPerDiamond),
@@ -77,7 +81,7 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
 
   const setDiamonds = (next: number) => {
     if (maxDiamonds <= 0) return;
-    setCount(Math.min(maxDiamonds, Math.max(1, next)));
+    setSliderValue(Math.min(maxDiamonds, Math.max(1, next)));
   };
 
   const current = REWARD_SHOWCASE_SLIDES[slide];
