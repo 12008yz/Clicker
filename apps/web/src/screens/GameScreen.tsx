@@ -6,6 +6,7 @@ import {
   rankForLevel,
   xpRequiredForNextLevel,
 } from "@tapforge/shared";
+import { ActiveBoostStrip } from "../components/ActiveBoostStrip";
 import { ComboBadge } from "../components/ComboBadge";
 import { CharacterForge } from "../components/CharacterForge";
 import { formatCoins } from "../lib/format";
@@ -61,7 +62,7 @@ export function GameScreen({
   return (
     <div className="game-screen game-screen--full">
       <header className="game-hud">
-        <div className="game-hud__panel">
+        <div className="game-hud__panel game-panel">
           <div className="game-hud__top">
             <div className="game-hud__chip game-hud__chip--coins">
               <span className="coin-ico" aria-hidden />
@@ -123,6 +124,8 @@ export function GameScreen({
           )}
         </div>
       </header>
+
+      <ActiveBoostStrip me={me} />
 
       <div className="play-stage">
         <div className="play-stage__vignette" aria-hidden />

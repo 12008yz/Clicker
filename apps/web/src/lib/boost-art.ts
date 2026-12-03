@@ -1,0 +1,18 @@
+import {
+  SKU_AUTOCLICK_2H,
+  SKU_MULT_X2_1H,
+  SKU_OFFLINE_FULL_8H,
+} from "@tapforge/shared";
+import artAutoclick from "../assets/boost/autoclick.jpg";
+import artMult from "../assets/boost/mult-x2.jpg";
+import artOffline from "../assets/boost/offline.jpg";
+
+const BOOST_ART: Record<string, string> = {
+  [SKU_AUTOCLICK_2H]: artAutoclick,
+  [SKU_MULT_X2_1H]: artMult,
+  [SKU_OFFLINE_FULL_8H]: artOffline,
+};
+
+export function boostArtSrc(sku: string): string | undefined {
+  return BOOST_ART[sku];
+}

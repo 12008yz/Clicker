@@ -1,0 +1,102 @@
+import type { ShopItem } from "@tapforge/shared";
+import {
+  SKU_AUTOCLICK_2H,
+  SKU_MULT_X2_1H,
+  SKU_OFFLINE_FULL_8H,
+} from "@tapforge/shared";
+
+/** Длительности SKU — для HUD, когда каталог ещё не подгружен. */
+export const BOOST_DURATION_SEC: Record<string, number> = {
+  [SKU_AUTOCLICK_2H]: 2 * 60 * 60,
+  [SKU_MULT_X2_1H]: 60 * 60,
+  [SKU_OFFLINE_FULL_8H]: 8 * 60 * 60,
+};
+
+export function boostEffectHeadline(sku: string): string {
+  switch (sku) {
+    case SKU_AUTOCLICK_2H:
+      return "+1 / сек · 2 ч";
+    case SKU_MULT_X2_1H:
+      return "×2 на всё · 1 ч";
+    case SKU_OFFLINE_FULL_8H:
+      return "100% офлайн · 8 ч";
+    default:
+      return "Буст";
+  }
+}
+
+/** Короткое имя для карточки (без дубля title с API). */
+export function boostShortTitle(sku: string): string {
+  switch (sku) {
+    case SKU_AUTOCLICK_2H:
+      return "Автоклик";
+    case SKU_MULT_X2_1H:
+      return "Усилитель ×2";
+    case SKU_OFFLINE_FULL_8H:
+      return "Полный офлайн";
+    default:
+      return "Усиление";
+  }
+}
+
+export function boostChipLabel(sku: string): string {
+  switch (sku) {
+    case SKU_AUTOCLICK_2H:
+      return "Авто";
+    case SKU_MULT_X2_1H:
+      return "×2";
+    case SKU_OFFLINE_FULL_8H:
+      return "Офлайн";
+    default:
+      return "Буст";
+  }
+}
+
+export function formatBoostRemaining(sec: number): string {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (h > 0) return `${h}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+export function formatDurationShort(durationSec: number): string {
+  const h = Math.floor(durationSec / 3600);
+  const m = Math.floor((durationSec % 3600) / 60);
+  if (h >= 1 && m === 0) return `${h} ч`;
+  if (h >= 1) return `${h} ч ${m} м`;
+  return `${m} м`;
+}
+
+export type ActiveBoostView = {
+  sku: string;
+  remainingSec: number;
+  pct: number;
+  title: string;
+};
+
+export function mapActiveBoosts(
+  boosts: { sku: string; expiresAt: string }[],
+  catalog: Map<string, ShopItem>,
+  nowMs: number,
+): ActiveBoostView[] {
+  return boosts
+    .map((b) => {
+      const meta = catalog.get(b.sku);
+      const remainingSec = Math.max(
+        0,
+        Math.floor((new Date(b.expiresAt).getTime() - nowMs) / 1000),
+      );
+      const totalSec =
+        meta?.durationSec ?? BOOST_DURATION_SEC[b.sku] ?? remainingSec;
+      const pct =
+        totalSec > 0 ? Math.min(100, (remainingSec / totalSec) * 100) : 0;
+      return {
+        sku: b.sku,
+        remainingSec,
+        pct,
+        title: meta?.title ?? b.sku,
+      };
+    })
+    .filter((b) => b.remainingSec > 0);
+}

@@ -170,9 +170,10 @@ export function App() {
             onStreakMaybe={() => void refreshMe(token)}
           />
         )}
-        {tab === "shop" && (
+        {tab === "shop" && me && (
           <ShopScreen
             token={token}
+            me={me}
             onPurchased={() => void refreshMe(token)}
           />
         )}
