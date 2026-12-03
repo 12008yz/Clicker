@@ -24,7 +24,7 @@ export const DAILY_QUEST_TEMPLATES: QuestTemplate[] = [
     description: "Нанеси 100 ударов по наковальне",
     kind: "clicks",
     target: 100,
-    rewardCoins: 150,
+    rewardCoins: 90,
     rewardQuestPoints: 10,
   },
   {
@@ -33,7 +33,7 @@ export const DAILY_QUEST_TEMPLATES: QuestTemplate[] = [
     description: "Собери 250 монет ударами",
     kind: "coins_earned",
     target: 250,
-    rewardCoins: 200,
+    rewardCoins: 120,
     rewardQuestPoints: 15,
   },
   {
@@ -42,7 +42,7 @@ export const DAILY_QUEST_TEMPLATES: QuestTemplate[] = [
     description: "Достигни combo tier 1 (×1.15)",
     kind: "max_combo_tier",
     target: 1,
-    rewardCoins: 120,
+    rewardCoins: 72,
     rewardQuestPoints: 12,
   },
 ];

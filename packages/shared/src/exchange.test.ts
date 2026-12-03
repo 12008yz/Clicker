@@ -4,6 +4,8 @@ import {
   COINS_PER_DIAMOND,
   EXCHANGE_DIAMONDS_MAX_PER_REQUEST,
   coinsForDiamondCount,
+  EXCHANGE_DIAMONDS_WEEKLY_CAP,
+  exchangeDiamondsHeadroom,
   maxDiamondsForCoins,
 } from "./exchange.js";
 
@@ -23,14 +25,27 @@ describe("coinsForDiamondCount", () => {
 describe("maxDiamondsForCoins", () => {
   it("caps by balance and per-request limit", () => {
     assert.equal(maxDiamondsForCoins(0n), 0);
-    assert.equal(maxDiamondsForCoins(9_999n), 0);
-    assert.equal(maxDiamondsForCoins(10_000n), 1);
-    assert.equal(maxDiamondsForCoins(250_000n), 25);
+    assert.equal(maxDiamondsForCoins(49_999n), 0);
+    assert.equal(maxDiamondsForCoins(50_000n), 1);
+    assert.equal(maxDiamondsForCoins(500_000n), 10);
     assert.equal(
       maxDiamondsForCoins(
         BigInt(COINS_PER_DIAMOND) * BigInt(EXCHANGE_DIAMONDS_MAX_PER_REQUEST + 50),
       ),
       EXCHANGE_DIAMONDS_MAX_PER_REQUEST,
     );
+  });
+
+  it("respects weekly headroom", () => {
+    assert.equal(maxDiamondsForCoins(500_000n, COINS_PER_DIAMOND, 2), 2);
+    assert.equal(maxDiamondsForCoins(500_000n, COINS_PER_DIAMOND, 0), 0);
+  });
+});
+
+describe("exchangeDiamondsHeadroom", () => {
+  it("subtracts minted from weekly cap", () => {
+    assert.equal(exchangeDiamondsHeadroom(0), EXCHANGE_DIAMONDS_WEEKLY_CAP);
+    assert.equal(exchangeDiamondsHeadroom(3), 1);
+    assert.equal(exchangeDiamondsHeadroom(99), 0);
   });
 });

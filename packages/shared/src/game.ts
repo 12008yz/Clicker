@@ -1,7 +1,7 @@
 export const CLICK_BATCH_MIN = 1;
 export const CLICK_BATCH_MAX = 10;
-export const OFFLINE_CAP_MS = 8 * 60 * 60 * 1000;
-export const OFFLINE_PCT_DEFAULT = 0.5;
+export const OFFLINE_CAP_MS = 4 * 60 * 60 * 1000;
+export const OFFLINE_PCT_DEFAULT = 0.3;
 export const AUTOCLICK_INTERVAL_MS = 1000;
 export const AUTOCLICK_PER_TICK = 1;
 /** Cap на один sync = офлайн-окно 8ч (анти-взрыв, не режет 2ч автоклик). */

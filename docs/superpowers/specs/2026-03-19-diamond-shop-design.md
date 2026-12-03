@@ -5,14 +5,14 @@
 ## Решения
 
 - Валюта `diamonds` на `profiles`, в `MeResponse.profile`.
-- Обмен монет → бриллианты через API; курс: `COINS_PER_DIAMOND` в `packages/shared` (старт **10 000** монет = 1 бриллиант).
+- Обмен монет → бриллианты через API; курс в `packages/shared` — см. **`2026-12-03-economy-exchange-design.md`**.
 - Витрина подарков / Stars / GRAM — карусель + SKU «скоро», **без выдачи** (CONCEPT).
 - Season Pass только во вкладке «Сезон» в модалке заданий на кузнице.
 - Вкладка «Награды» → карусель + блок обмена.
 
 ## API
 
-- `POST /exchange/coins-for-diamonds` body `{ count: 1..100 }` → `{ diamondsMinted, coinsSpent, profile }`.
+- `POST /exchange/coins-for-diamonds` body `{ count: 1..10 }` → `{ diamondsMinted, coinsSpent, weeklyMinted, weeklyCap, profile }`; `GET /exchange/limits`.
 - Ошибки: `insufficient_coins`, `invalid_body`.
 
 ## UI

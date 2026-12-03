@@ -64,8 +64,8 @@
 ```text
 online_rate     = base_click_value * combo_mult * x2_mult * double_day_mult
 offline_rate    = online_rate_без_combo * offline_pct   # combo не капает офлайн
-offline_pct     = 1.0 если активен offline_full, иначе 0.5
-offline_cap     = 8 часов
+offline_pct     = 1.0 если активен offline_full, иначе 0.3
+offline_cap     = 4 часа
 offline_earned  = offline_rate * min(Δt, cap)   # Δt с last_sync_at, серверные часы
 
 autoclick       = пока expires_at > now:

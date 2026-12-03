@@ -1,7 +1,43 @@
 /** Монет за 1 бриллиант (меняется в shared перед релизом курса). */
-export const COINS_PER_DIAMOND = 10_000;
+export const COINS_PER_DIAMOND = 50_000;
 
-export const EXCHANGE_DIAMONDS_MAX_PER_REQUEST = 100;
+export const EXCHANGE_DIAMONDS_MAX_PER_REQUEST = 10;
+
+/** Сколько 💎 можно отчеканить за игровую неделю (Пн–Вс MSK) с монет. */
+export const EXCHANGE_DIAMONDS_WEEKLY_CAP = 4;
+
+export type PrizeCatalogEntry = {
+  id: string;
+  title: string;
+  diamondsCost: number;
+  /** Выдача оператором (подарок / GRAM). */
+  manualOnly: boolean;
+  /** Будущий redeem: не чаще N раз за неделю на SKU. */
+  weeklyLimit?: number;
+};
+
+/** Цены шага 2 (redeem) — только бухгалтерия, выдача в API позже. */
+export const PRIZE_CATALOG: PrizeCatalogEntry[] = [
+  {
+    id: "stars_100",
+    title: "100 Telegram Stars",
+    diamondsCost: 20,
+    manualOnly: false,
+  },
+  {
+    id: "tg_gift_small",
+    title: "Подарок в Telegram",
+    diamondsCost: 35,
+    manualOnly: true,
+  },
+  {
+    id: "gram_micro",
+    title: "GRAM (микро)",
+    diamondsCost: 25,
+    manualOnly: true,
+    weeklyLimit: 1,
+  },
+];
 
 export type RewardShowcaseSlide = {
   id: string;
@@ -52,6 +88,8 @@ export const REWARD_SHOWCASE_SLIDES: RewardShowcaseSlide[] = [
 export type ExchangeCoinsForDiamondsResponse = {
   diamondsMinted: number;
   coinsSpent: string;
+  weeklyMinted: number;
+  weeklyCap: number;
   profile: {
     coins: string;
     diamonds: string;
@@ -64,6 +102,16 @@ export type ExchangeCoinsForDiamondsResponse = {
   };
 };
 
+export type ExchangeLimitsResponse = {
+  coinsPerDiamond: number;
+  maxDiamondsPerRequest: number;
+  weeklyMintCap: number;
+  diamondsMintedThisWeek: number;
+  diamondsMintableThisWeek: number;
+  weekStart: string;
+  weekEnd: string;
+};
+
 export function coinsForDiamondCount(
   count: number,
   coinsPerDiamond = COINS_PER_DIAMOND,
@@ -72,16 +120,31 @@ export function coinsForDiamondCount(
   return BigInt(count) * BigInt(coinsPerDiamond);
 }
 
-/** Сколько бриллиантов можно купить за `coins` (лимит за один запрос). */
+export function exchangeDiamondsHeadroom(
+  mintedThisWeek: number,
+  weeklyCap = EXCHANGE_DIAMONDS_WEEKLY_CAP,
+): number {
+  if (!Number.isFinite(mintedThisWeek) || mintedThisWeek < 0) mintedThisWeek = 0;
+  return Math.max(0, weeklyCap - mintedThisWeek);
+}
+
+/** Сколько бриллиантов можно купить за `coins` (лимит за один запрос и неделя). */
 export function maxDiamondsForCoins(
   coins: bigint,
   coinsPerDiamond = COINS_PER_DIAMOND,
+  weeklyHeadroom?: number,
 ): number {
   if (coins <= 0n || coinsPerDiamond < 1) return 0;
   const afford = coins / BigInt(coinsPerDiamond);
   if (afford <= 0n) return 0;
   const cap = BigInt(EXCHANGE_DIAMONDS_MAX_PER_REQUEST);
-  const n = afford > cap ? cap : afford;
-  if (n > BigInt(Number.MAX_SAFE_INTEGER)) return EXCHANGE_DIAMONDS_MAX_PER_REQUEST;
-  return Number(n);
+  let n = afford > cap ? cap : afford;
+  if (n > BigInt(Number.MAX_SAFE_INTEGER)) {
+    n = BigInt(EXCHANGE_DIAMONDS_MAX_PER_REQUEST);
+  }
+  let max = Number(n);
+  if (weeklyHeadroom !== undefined) {
+    max = Math.min(max, Math.max(0, weeklyHeadroom));
+  }
+  return max;
 }

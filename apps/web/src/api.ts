@@ -251,10 +251,17 @@ export async function claimSeasonTier(
 export type ExchangeInfoResponse = {
   coinsPerDiamond: number;
   maxDiamondsPerRequest: number;
+  weeklyMintCap: number;
 };
 
 export async function fetchExchangeInfo(): Promise<ExchangeInfoResponse> {
   return api<ExchangeInfoResponse>("/exchange/info");
+}
+
+export async function fetchExchangeLimits(
+  token: string,
+): Promise<import("@tapforge/shared").ExchangeLimitsResponse> {
+  return api("/exchange/limits", { token });
 }
 
 export async function exchangeCoinsForDiamonds(

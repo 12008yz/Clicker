@@ -6,7 +6,11 @@ import {
   coinsForDiamondCount,
   maxDiamondsForCoins,
 } from "@tapforge/shared";
-import { exchangeCoinsForDiamonds, fetchExchangeInfo } from "../api";
+import {
+  exchangeCoinsForDiamonds,
+  fetchExchangeInfo,
+  fetchExchangeLimits,
+} from "../api";
 import { RewardsCarousel } from "../components/RewardsCarousel";
 import "./RewardsScreen.css";
 
@@ -24,21 +28,46 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [coinsPerDiamond, setCoinsPerDiamond] = useState(COINS_PER_DIAMOND);
+  const [weeklyMintable, setWeeklyMintable] = useState<number | null>(null);
+  const [weeklyMintCap, setWeeklyMintCap] = useState<number | null>(null);
+  const [weeklyMinted, setWeeklyMinted] = useState<number | null>(null);
+
+  const refreshLimits = useCallback(() => {
+    if (!token) return;
+    void fetchExchangeLimits(token)
+      .then((limits) => {
+        setCoinsPerDiamond(limits.coinsPerDiamond);
+        setWeeklyMintable(limits.diamondsMintableThisWeek);
+        setWeeklyMintCap(limits.weeklyMintCap);
+        setWeeklyMinted(limits.diamondsMintedThisWeek);
+      })
+      .catch(() => {
+        void fetchExchangeInfo()
+          .then((info) => {
+            setCoinsPerDiamond(info.coinsPerDiamond);
+            setWeeklyMintCap(info.weeklyMintCap);
+          })
+          .catch(() => {
+            /* keep default */
+          });
+      });
+  }, [token]);
 
   useEffect(() => {
     if (!active) return;
-    void fetchExchangeInfo()
-      .then((info) => setCoinsPerDiamond(info.coinsPerDiamond))
-      .catch(() => {
-        /* keep default */
-      });
-  }, [active]);
+    refreshLimits();
+  }, [active, refreshLimits]);
 
   const coinsBalance = BigInt(me.profile.coins);
   const diamondsBalance = BigInt(me.profile.diamonds ?? "0");
   const maxDiamonds = useMemo(
-    () => maxDiamondsForCoins(coinsBalance, coinsPerDiamond),
-    [coinsBalance, coinsPerDiamond],
+    () =>
+      maxDiamondsForCoins(
+        coinsBalance,
+        coinsPerDiamond,
+        weeklyMintable ?? undefined,
+      ),
+    [coinsBalance, coinsPerDiamond, weeklyMintable],
   );
 
   useEffect(() => {
@@ -60,7 +89,8 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
     () => coinsForDiamondCount(count, coinsPerDiamond),
     [count, coinsPerDiamond],
   );
-  const canExchange = maxDiamonds > 0 && count >= 1;
+  const limitsReady = weeklyMintable !== null;
+  const canExchange = limitsReady && maxDiamonds > 0 && count >= 1;
 
   const onExchange = useCallback(async () => {
     if (!canExchange || busy) return;
@@ -72,12 +102,23 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
         coins: res.profile.coins,
         diamonds: res.profile.diamonds,
       });
+      setWeeklyMinted(res.weeklyMinted);
+      setWeeklyMintCap(res.weeklyCap);
+      setWeeklyMintable(Math.max(0, res.weeklyCap - res.weeklyMinted));
+      refreshLimits();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "exchange_failed");
+      const key = e instanceof Error ? e.message : "exchange_failed";
+      if (key === "weekly_cap_exceeded") {
+        setError("На этой неделе лимит чеканки бриллиантов.");
+      } else if (key === "insufficient_coins") {
+        setError("Не хватает монет.");
+      } else {
+        setError(key);
+      }
     } finally {
       setBusy(false);
     }
-  }, [busy, canExchange, count, onProfile, token]);
+  }, [busy, canExchange, count, onProfile, refreshLimits, token]);
 
   const setDiamonds = (next: number) => {
     if (maxDiamonds <= 0) return;
@@ -128,6 +169,12 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
             <span className="muted small">Бриллиантов</span>
             <span className="exchange-slider__max muted small">
               макс. {maxDiamonds.toLocaleString("ru-RU")}
+              {weeklyMintCap != null && (
+                <>
+                  {" "}
+                  · неделя {weeklyMinted ?? 0}/{weeklyMintCap}
+                </>
+              )}
             </span>
           </div>
           <p className="exchange-slider__value">
@@ -158,7 +205,11 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
         >
           {canExchange
             ? "Забрать бриллианты"
-            : `Минимум ${coinsPerDiamond.toLocaleString("ru-RU")} монет`}
+            : !limitsReady
+              ? "Загрузка лимитов…"
+              : weeklyMintable === 0
+                ? "Лимит недели исчерпан"
+                : `Минимум ${coinsPerDiamond.toLocaleString("ru-RU")} монет`}
         </button>
       </section>
 
