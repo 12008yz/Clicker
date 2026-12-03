@@ -176,7 +176,9 @@ export function App() {
         onOpenRewards={() => setTab("rewards")}
       />
 
-      <main className="app-main">
+      <main
+        className={`app-main${tab === "game" ? " app-main--forge" : ""}`}
+      >
         {tab === "game" && (
           <GameScreen
             me={me}

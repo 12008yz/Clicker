@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { MeResponse } from "@tapforge/shared";
 import {
   COINS_PER_DIAMOND,
-  EXCHANGE_DIAMONDS_MAX_PER_REQUEST,
   REWARD_SHOWCASE_SLIDES,
   coinsForDiamondCount,
+  maxDiamondsForCoins,
 } from "@tapforge/shared";
 import { exchangeCoinsForDiamonds, fetchExchangeInfo } from "../api";
+import { RewardsCarousel } from "../components/RewardsCarousel";
 import "./RewardsScreen.css";
 
 type Props = {
@@ -34,14 +35,31 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
 
   const coinsBalance = BigInt(me.profile.coins);
   const diamondsBalance = BigInt(me.profile.diamonds ?? "0");
+  const maxDiamonds = useMemo(
+    () => maxDiamondsForCoins(coinsBalance, coinsPerDiamond),
+    [coinsBalance, coinsPerDiamond],
+  );
+
+  useEffect(() => {
+    if (maxDiamonds <= 0) {
+      setCount(0);
+      return;
+    }
+    setCount((c) => {
+      if (c < 1) return 1;
+      if (c > maxDiamonds) return maxDiamonds;
+      return c;
+    });
+  }, [maxDiamonds]);
+
   const cost = useMemo(
-    () => coinsForDiamondCount(count) || BigInt(count * coinsPerDiamond),
+    () => coinsForDiamondCount(count, coinsPerDiamond),
     [count, coinsPerDiamond],
   );
-  const canAfford = coinsBalance >= cost;
+  const canExchange = maxDiamonds > 0 && count >= 1;
 
   const onExchange = useCallback(async () => {
-    if (!canAfford || busy) return;
+    if (!canExchange || busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -55,71 +73,41 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
     } finally {
       setBusy(false);
     }
-  }, [busy, canAfford, count, onProfile, token]);
+  }, [busy, canExchange, count, onProfile, token]);
 
-  const slides = REWARD_SHOWCASE_SLIDES;
-  const current = slides[slide] ?? slides[0];
-  const bannerUrl = current.bannerImage
-    ? `${import.meta.env.BASE_URL}promo/${current.bannerImage}`
-    : null;
+  const setDiamonds = (next: number) => {
+    if (maxDiamonds <= 0) return;
+    setCount(Math.min(maxDiamonds, Math.max(1, next)));
+  };
+
+  const current = REWARD_SHOWCASE_SLIDES[slide];
 
   return (
     <div className="rewards-screen">
       <header className="rewards-screen__head">
-        <h2 className="rewards-screen__club-title">TapForge Club</h2>
+        <h2 className="rewards-screen__club-title">Лавка призов</h2>
         <p className="screen-sub">
-          Меняй монеты на бриллианты. Подарки — скоро, без гарантии курса.
+          Монеты → бриллианты → приз
         </p>
       </header>
 
-      <div
-        className="rewards-hero"
-        style={
-          bannerUrl
-            ? { backgroundImage: `url(${bannerUrl})` }
-            : undefined
-        }
-      >
-        <div className="rewards-hero__shade" aria-hidden />
-        <div className="rewards-hero__content" aria-live="polite">
-          <span className="rewards-hero__emoji" aria-hidden>
-            {current.emoji}
-          </span>
-          <h3>{current.title}</h3>
-          <p>{current.subtitle}</p>
-          {current.comingSoon ? (
-            <span className="rewards-hero__badge">скоро</span>
-          ) : (
-            <span className="rewards-hero__badge rewards-hero__badge--live">
-              сезон
-            </span>
-          )}
-        </div>
-        <div className="rewards-hero__dots" role="tablist">
-          {slides.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              role="tab"
-              aria-selected={i === slide}
-              aria-label={s.title}
-              className={i === slide ? "active" : ""}
-              onClick={() => setSlide(i)}
-            />
-          ))}
-        </div>
-        <CarouselNav
-          onPrev={() => setSlide((i) => (i - 1 + slides.length) % slides.length)}
-          onNext={() => setSlide((i) => (i + 1) % slides.length)}
-        />
-      </div>
+      <RewardsCarousel
+        slides={REWARD_SHOWCASE_SLIDES}
+        active={active}
+        index={slide}
+        onIndex={setSlide}
+      />
 
       <section className="rewards-exchange club-card">
-        <h3 className="rewards-exchange__title">Обмен валюты</h3>
+        <p className="rewards-step">Шаг 1</p>
+        <h3 className="rewards-exchange__title">Слить монеты</h3>
         <div className="rewards-exchange__balances">
           <span className="rewards-exchange__bal">
             <span className="coin-ico" aria-hidden />
             {Number(coinsBalance).toLocaleString("ru-RU")}
+          </span>
+          <span className="rewards-exchange__arrow" aria-hidden>
+            →
           </span>
           <span className="rewards-exchange__bal">
             <span className="diamond-ico" aria-hidden />
@@ -128,76 +116,84 @@ export function RewardsScreen({ token, me, active, onProfile }: Props) {
         </div>
 
         <p className="rewards-exchange__rate muted small">
-          {coinsPerDiamond.toLocaleString("ru-RU")} монет = 1 бриллиант
+          {coinsPerDiamond.toLocaleString("ru-RU")} монет · 1 бриллиант
         </p>
 
-        <label className="rewards-exchange__field">
-          <span>Купить бриллиантов</span>
+        <div className="exchange-slider">
+          <div className="exchange-slider__head">
+            <span className="muted small">Бриллиантов</span>
+            <span className="exchange-slider__max muted small">
+              макс. {maxDiamonds.toLocaleString("ru-RU")}
+            </span>
+          </div>
+          <p className="exchange-slider__value">
+            <span className="diamond-ico diamond-ico--sm" aria-hidden />
+            <strong>{count.toLocaleString("ru-RU")}</strong>
+          </p>
           <input
             type="range"
-            min={1}
-            max={EXCHANGE_DIAMONDS_MAX_PER_REQUEST}
-            value={count}
-            onChange={(e) => setCount(Number(e.target.value))}
+            className="exchange-slider__range"
+            min={maxDiamonds > 0 ? 1 : 0}
+            max={Math.max(maxDiamonds, 1)}
+            value={maxDiamonds > 0 ? count : 0}
+            disabled={maxDiamonds === 0}
+            onChange={(e) => setDiamonds(Number(e.target.value))}
           />
-          <strong>{count}</strong>
-        </label>
-        <p className="rewards-exchange__cost muted small">
-          Списать: {cost.toLocaleString("ru-RU")} монет
-        </p>
+          <p className="rewards-exchange__cost muted small">
+            Списание: {cost.toLocaleString("ru-RU")} монет
+          </p>
+        </div>
 
         {error && <p className="error small">{error}</p>}
 
         <button
           type="button"
           className="btn-primary rewards-exchange__btn"
-          disabled={!canAfford || busy}
+          disabled={!canExchange || busy}
           onClick={() => void onExchange()}
         >
-          {canAfford ? "Обменять на бриллианты" : "Не хватает монет"}
+          {canExchange
+            ? "Забрать бриллианты"
+            : `Минимум ${coinsPerDiamond.toLocaleString("ru-RU")} монет`}
         </button>
       </section>
 
       <section className="rewards-redeem club-card">
-        <h3 className="rewards-redeem__title">Потратить бриллианты</h3>
-        <p className="muted small">
-          Подарки Telegram, Stars и GRAM появятся в следующих обновлениях. Без
-          фиксированного курса и автовывода.
+        <p className="rewards-step">Шаг 2</p>
+        <h3 className="rewards-redeem__title">Выбрать приз</h3>
+        <p className="rewards-redeem__lead">
+          Сейчас в карусели: <strong>{current?.title}</strong>. Меняешь
+          бриллианты — получаешь это.
         </p>
         <ul className="rewards-redeem__list">
-          <li>
-            🎁 Подарок <span className="rewards-carousel__badge">скоро</span>
-          </li>
-          <li>
-            ⭐ Stars <span className="rewards-carousel__badge">скоро</span>
-          </li>
-          <li>
-            💎 GRAM <span className="rewards-carousel__badge">скоро</span>
-          </li>
+          {REWARD_SHOWCASE_SLIDES.map((s) => (
+            <li key={s.id}>
+              <span className="rewards-redeem__ico" aria-hidden>
+                {s.emoji}
+              </span>
+              <span className="rewards-redeem__name">{s.title}</span>
+              <button
+                type="button"
+                className="rewards-redeem__pick"
+                onClick={() => setSlide(REWARD_SHOWCASE_SLIDES.indexOf(s))}
+              >
+                смотреть
+              </button>
+            </li>
+          ))}
         </ul>
-        <button type="button" className="btn-ghost" disabled>
-          Выбрать награду
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={() => {
+            document
+              .querySelector(".rewards-carousel")
+              ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }}
+        >
+          К призу: {current?.title ?? "витрина"}
         </button>
       </section>
-    </div>
-  );
-}
-
-function CarouselNav({
-  onPrev,
-  onNext,
-}: {
-  onPrev: () => void;
-  onNext: () => void;
-}) {
-  return (
-    <div className="rewards-carousel__nav">
-      <button type="button" className="btn-ghost" onClick={onPrev} aria-label="Назад">
-        ‹
-      </button>
-      <button type="button" className="btn-ghost" onClick={onNext} aria-label="Вперёд">
-        ›
-      </button>
     </div>
   );
 }

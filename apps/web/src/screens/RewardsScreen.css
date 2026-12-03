@@ -7,133 +7,30 @@
 
 .rewards-screen__club-title {
   margin: 0 0 4px;
-  font-size: 1.5rem;
-  font-weight: 900;
-  font-style: italic;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: -0.02em;
   background: linear-gradient(90deg, #fff 10%, var(--brand-cyan) 90%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.rewards-hero {
-  position: relative;
-  min-height: 168px;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  background-color: var(--bg-2);
-  background-size: cover;
-  background-position: center right;
-  border: 1px solid rgba(0, 160, 255, 0.35);
-  box-shadow: 0 16px 40px rgba(0, 60, 140, 0.35);
-}
-
-.rewards-hero__shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    rgba(4, 12, 28, 0.92) 0%,
-    rgba(4, 12, 28, 0.55) 48%,
-    rgba(4, 12, 28, 0.15) 100%
-  );
-}
-
-.rewards-hero__content {
-  position: relative;
-  z-index: 1;
-  max-width: 62%;
-  padding: 18px 16px 48px;
-}
-
-.rewards-hero__content h3 {
-  margin: 6px 0 4px;
-  font-size: 1.05rem;
-  font-weight: 800;
-}
-
-.rewards-hero__content p {
-  margin: 0;
-  font-size: 0.78rem;
-  color: #b8d4f0;
-  line-height: 1.35;
-}
-
-.rewards-hero__emoji {
-  font-size: 1.6rem;
-}
-
-.rewards-hero__badge {
-  display: inline-block;
-  margin-top: 10px;
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
+.rewards-step {
+  margin: 0 0 4px;
   font-size: 0.68rem;
   font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  background: rgba(0, 120, 255, 0.25);
   color: var(--brand-cyan);
-  border: 1px solid rgba(0, 180, 255, 0.35);
 }
 
-.rewards-hero__badge--live {
-  background: rgba(255, 179, 71, 0.18);
-  color: #ffd89a;
-  border-color: rgba(255, 179, 71, 0.35);
-}
-
-.rewards-hero__dots,
-.rewards-carousel__dots {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  bottom: 10px;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-
-.rewards-hero__dots button,
-.rewards-carousel__dots button {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: none;
-  padding: 0;
-  background: rgba(255, 255, 255, 0.25);
-  cursor: pointer;
-}
-
-.rewards-hero__dots button.active,
-.rewards-carousel__dots button.active {
-  background: var(--brand-cyan);
-  transform: scale(1.2);
-}
-
-.rewards-carousel__nav {
-  display: flex;
-  justify-content: space-between;
-  position: absolute;
-  z-index: 2;
-  left: 8px;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.rewards-carousel__nav button {
-  pointer-events: auto;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  font-size: 1.25rem;
-  background: rgba(0, 0, 0, 0.35);
-  border-color: transparent;
-  color: #fff;
+.rewards-exchange__arrow {
+  color: var(--brand-cyan);
+  font-weight: 800;
+  font-size: 1.1rem;
 }
 
 .club-card {
@@ -155,10 +52,12 @@
   gap: 10px;
 }
 
-.rewards-exchange__title {
+.rewards-exchange__title,
+.rewards-redeem__title {
   margin: 0;
+  font-family: var(--font);
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .rewards-exchange__balances {
@@ -196,11 +95,61 @@
   box-shadow: 0 0 10px rgba(94, 184, 255, 0.45);
 }
 
-.rewards-exchange__field {
+.exchange-slider {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
+  gap: 8px;
+}
+
+.exchange-slider__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.exchange-slider__max {
+  font-weight: 600;
+  color: var(--brand-cyan);
+}
+
+.exchange-slider__value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.diamond-ico--sm {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+}
+
+.exchange-slider__range {
+  width: 100%;
+  margin: 0;
+  height: 28px;
+  accent-color: var(--brand-blue);
+  cursor: pointer;
+}
+
+.exchange-slider__range:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.exchange-slider__range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 80, 160, 0.35);
+}
+
+.exchange-slider__range::-webkit-slider-thumb {
+  margin-top: -7px;
 }
 
 .rewards-exchange__btn {
@@ -227,20 +176,37 @@
   font-size: 0.9rem;
 }
 
+.rewards-redeem__lead {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.rewards-redeem__lead strong {
+  color: var(--text);
+}
+
 .rewards-redeem__list li {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 8px;
 }
 
-.rewards-carousel__badge {
-  display: inline-block;
-  margin-left: 4px;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  background: rgba(0, 120, 255, 0.2);
+.rewards-redeem__name {
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.rewards-redeem__pick {
+  border: none;
+  background: transparent;
   color: var(--brand-cyan);
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  padding: 4px 8px;
 }

@@ -35,6 +35,7 @@
   --tap-size: min(72vw, 280px);
 
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Unbounded", var(--font);
   --shadow-card: 0 12px 32px rgba(0, 20, 60, 0.45);
 
   --game-panel-bg: linear-gradient(

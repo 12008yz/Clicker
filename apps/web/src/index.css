@@ -12,11 +12,70 @@
 body {
   margin: 0;
   min-height: 100vh;
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    var(--bg-0) 0%,
+    var(--bg-1) 52%,
+    #070b14 100%
+  );
+  background-attachment: fixed;
+}
+
+/* Звёзды — слабее и видны в основном внизу */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath fill='%23002845' fill-opacity='0.18' d='M28 8l4 12h12l-10 8 4 12-10-8-10 8 4-12-10-8h12z'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+  opacity: 0.85;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 38%,
+    rgba(0, 0, 0, 0.35) 48%,
+    black 62%,
+    black 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 38%,
+    rgba(0, 0, 0, 0.35) 48%,
+    black 62%,
+    black 100%
+  );
+}
+
+/* Сверху плавное затемнение с середины — гасим узор и синее свечение */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
   background:
-    radial-gradient(ellipse 100% 60% at 50% -15%, rgba(0, 140, 255, 0.22), transparent 58%),
-    radial-gradient(ellipse 80% 50% at 100% 100%, rgba(123, 97, 255, 0.12), transparent 50%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath fill='%23002845' fill-opacity='0.35' d='M28 8l4 12h12l-10 8 4 12-10-8-10 8 4-12-10-8h12z'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 50%, #070b14 100%);
+    radial-gradient(
+      ellipse 90% 45% at 50% -12%,
+      rgba(0, 140, 255, 0.14),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 70% 40% at 100% 100%,
+      rgba(123, 97, 255, 0.07),
+      transparent 48%
+    ),
+    linear-gradient(
+      to bottom,
+      var(--bg-0) 0%,
+      rgba(7, 11, 20, 0.97) 32%,
+      rgba(7, 11, 20, 0.72) 50%,
+      rgba(7, 11, 20, 0.2) 68%,
+      transparent 82%
+    );
   background-attachment: fixed;
 }
 
@@ -26,6 +85,8 @@ html {
 }
 
 #root {
+  position: relative;
+  z-index: 1;
   height: 100%;
   min-height: 100dvh;
   overflow: hidden;
