@@ -22,7 +22,7 @@ function legalFromHash(): LegalDocId | null {
 }
 
 export function App() {
-  const { token, me, setMe, mode, error, loading, refreshMe } = useAuth();
+  const { token, me, setMe, error, loading, refreshMe } = useAuth();
   const [tab, setTab] = useState<Tab>("game");
   const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(() =>
     legalFromHash(),
@@ -101,15 +101,6 @@ export function App() {
 
   return (
     <div className="app-shell">
-      {tab !== "game" && (
-        <header className="app-user muted small">
-          {me.user.firstName ?? "Игрок"}
-          {me.user.username ? ` · @${me.user.username}` : ""}
-          <span className="app-user__mode">
-            {mode === "telegram" ? " · TG" : " · mock"}
-          </span>
-        </header>
-      )}
       {summary && (
         <SummaryModal
           offline={summary.offline}

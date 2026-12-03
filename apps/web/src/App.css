@@ -23,15 +23,6 @@
   -webkit-overflow-scrolling: touch;
 }
 
-.app-user {
-  text-align: center;
-  padding: 4px 0 0;
-}
-
-.app-user__mode {
-  opacity: 0.7;
-}
-
 .center {
   text-align: center;
   margin-top: 40vh;
