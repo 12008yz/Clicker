@@ -72,6 +72,11 @@ if (bot) {
     app.log.info("Telegram bot: long polling (dev)");
     void bot.start({
       onStart: () => app.log.info("grammY polling started"),
+    }).catch((err: unknown) => {
+      app.log.error(
+        { err },
+        "grammY polling failed (invalid BOT_TOKEN?) — API keeps running; mock auth still works",
+      );
     });
   } else {
     const path = env.TELEGRAM_WEBHOOK_PATH.startsWith("/")

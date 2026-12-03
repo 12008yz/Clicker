@@ -111,6 +111,15 @@
 
 ---
 
+## Доп. рефы (Figma Community)
+
+- [Game Management App UI Kit](https://www.figma.com/design/DHkmolPSWtBfN9FwLl0dQS/) — панели ресурсов, чипы валют, объёмные бары.
+- [Mobile Game UI kit](https://www.figma.com/design/5uSMLs2sneae9mExgsVYUt/) — HUD, кнопки с «глубиной», подсветка арены.
+
+Переносим **паттерны** (не ассеты 1:1) поверх **Forge Night**: янтарь + фиолет, главный экран первым.
+
+---
+
 ## Связанные рефы той же студии (если понадобится)
 
 - [Telegram Game - Design UX/UI](https://dribbble.com/search/clicker-game-ui) — полный flow.

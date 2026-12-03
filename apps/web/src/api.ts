@@ -19,9 +19,28 @@ import type {
 } from "@tapforge/shared";
 
 // Прод на том же домене: пустой URL → запросы на /auth, /game… (важно для Mini App на телефоне)
-const API_URL =
-  import.meta.env.VITE_API_URL ??
-  (import.meta.env.DEV ? "http://localhost:3000" : "");
+function resolveApiBase(): string {
+  const raw = import.meta.env.VITE_API_URL;
+  const configured =
+    raw === undefined || raw === null
+      ? ""
+      : String(raw).trim().replace(/\/$/, "");
+
+  if (!import.meta.env.DEV) {
+    return configured;
+  }
+
+  if (!configured) return "";
+
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configured)) {
+    return configured;
+  }
+
+  // В .env остался прод-домен — vite dev идёт через proxy, не в novayaglava.space
+  return "";
+}
+
+const API_URL = resolveApiBase();
 
 export type AuthResult = {
   token: string;

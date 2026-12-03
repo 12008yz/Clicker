@@ -2,89 +2,152 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   min-height: 0;
 }
 
-/* Компактный HUD — один блок вместо баннеров и трёх карточек */
+/* HUD — панель в стиле mobile game UI kit */
 .game-hud {
   flex-shrink: 0;
-  padding: 12px 14px;
+}
+
+.game-hud__panel {
+  padding: 12px 14px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--game-panel-bg);
+  border: 1px solid var(--game-panel-border);
+  box-shadow: var(--shadow-card), var(--game-panel-inner);
 }
 
 .game-hud__top {
   display: flex;
-  align-items: flex-end;
+  align-items: stretch;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
-.game-hud__balance {
+.game-hud__chip {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex: 1;
   min-width: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--game-chip-bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.game-hud__chip--level {
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 12px;
 }
 
 .coin-ico {
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #ffe08a, #ffb93a 55%, #c98b1a);
-  box-shadow: 0 0 10px rgba(255, 185, 58, 0.4);
+  box-shadow:
+    0 0 12px rgba(255, 185, 58, 0.45),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.25);
 }
 
 .game-hud__coins {
-  font-size: clamp(1.35rem, 5.5vw, 1.75rem);
+  font-size: clamp(1.25rem, 5vw, 1.65rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
-}
-
-.game-hud__meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  flex-shrink: 0;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
 }
 
 .game-hud__rank {
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.68rem;
+  font-weight: 700;
   color: var(--accent);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
 .game-hud__level {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
   font-weight: 600;
 }
 
-.game-hud__xp {
-  margin-top: 10px;
-  height: 5px;
+.game-hud__xp-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.game-hud__xp-label,
+.game-hud__xp-pct {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.game-hud__xp-pct {
+  min-width: 2.2rem;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* Объёмные прогресс-бары (shared game-bar) */
+.game-bar {
+  height: var(--game-bar-h);
   border-radius: var(--radius-pill);
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
   overflow: hidden;
 }
 
-.game-hud__xp-fill {
+.game-bar__fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--secondary), #c084fc, var(--accent));
-  transition: width 0.3s ease;
+  background: linear-gradient(
+    180deg,
+    #c9b0ff 0%,
+    var(--secondary) 35%,
+    #5a3fd4 100%
+  );
+  box-shadow:
+    0 0 12px var(--secondary-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: width 0.35s ease;
+}
+
+.game-bar__fill--energy {
+  background: linear-gradient(
+    180deg,
+    #ffe566 0%,
+    #fbbf24 40%,
+    #d97706 100%
+  );
+  box-shadow:
+    0 0 10px rgba(251, 191, 36, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .game-hud__stats {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
-  margin: 10px 0 0;
+  gap: 6px;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -93,28 +156,30 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   flex: 1;
   min-width: 0;
-  padding: 4px 0;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.game-hud__stats li:last-child {
-  border-right: none;
+  padding: 8px 4px;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .game-hud__stat-k {
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  font-weight: 600;
 }
 
 .game-hud__stat-v {
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: 0.85rem;
+  font-weight: 800;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  margin-top: 2px;
 }
 
 .game-hud__badges {
@@ -147,6 +212,46 @@
   align-items: center;
   justify-content: center;
   min-height: 0;
+  isolation: isolate;
+}
+
+.play-stage__vignette {
+  position: absolute;
+  inset: -8% -20%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 55%,
+    rgba(123, 97, 255, 0.12) 0%,
+    transparent 65%
+  );
+}
+
+.play-stage__platform {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  width: min(78vw, 260px);
+  height: 28px;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    rgba(255, 159, 67, 0.35) 0%,
+    rgba(123, 97, 255, 0.15) 45%,
+    transparent 70%
+  );
+  filter: blur(2px);
+  opacity: 0.85;
+}
+
+.play-stage .forge-arena,
+.play-stage .combo-badge,
+.play-stage .boost-fab,
+.play-stage .float-earn {
+  z-index: 1;
 }
 
 .float-earn {
@@ -157,6 +262,7 @@
   color: var(--accent);
   font-weight: 800;
   font-size: 1.15rem;
+  text-shadow: 0 0 8px var(--accent-glow);
   animation: float-up 0.75s ease-out forwards;
   pointer-events: none;
 }
@@ -176,57 +282,89 @@
   position: absolute;
   right: 0;
   bottom: 8%;
-  border: none;
-  border-radius: 14px;
-  padding: 10px 12px;
-  background: linear-gradient(135deg, #7b61ff, #5a45e8);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
   color: #fff;
-  font-weight: 600;
-  font-size: 0.8rem;
+  font-weight: 700;
+  font-size: 0.78rem;
   cursor: pointer;
-  box-shadow: 0 4px 18px var(--secondary-glow);
+  background: linear-gradient(
+    180deg,
+    #9b86ff 0%,
+    var(--secondary) 45%,
+    #4a36c4 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 4px 0 #3a2a9e,
+    0 6px 22px var(--secondary-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease;
 }
 
-.energy-row {
+.boost-fab:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #3a2a9e,
+    0 3px 12px var(--secondary-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.game-resource {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 2px 0 4px;
+  gap: 10px;
+  padding: 10px 12px;
   flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--game-chip-bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--game-panel-inner);
 }
 
 .energy-row__bolt {
-  font-size: 1rem;
+  font-size: 1.1rem;
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.5));
+}
+
+.energy-row__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.energy-row__label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
 }
 
 .energy-row__bar {
-  flex: 1;
-  height: 6px;
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-}
-
-.energy-row__fill {
-  height: 100%;
-  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+  width: 100%;
 }
 
 .energy-row__text {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  min-width: 64px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text);
+  min-width: 52px;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
 @media (max-height: 700px) {
-  .game-hud {
+  .game-hud__panel {
     padding: 10px 12px;
   }
 
   .game-hud__coins {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
   }
 
   .play-stage {
