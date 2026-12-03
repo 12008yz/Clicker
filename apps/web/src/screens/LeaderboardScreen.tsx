@@ -27,19 +27,21 @@ export function LeaderboardScreen({ token, active }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
-      setError(null);
-      const [fresh, clans] = await Promise.all([
-        fetchLeaderboardWeek(token),
-        fetchClanLeaderboard(token),
-      ]);
+      const fresh = await fetchLeaderboardWeek(token);
       setData(fresh);
-      setClanData(clans);
     } catch {
       setError("leaderboard_load_failed");
     } finally {
       setLoading(false);
     }
+    void fetchClanLeaderboard(token)
+      .then(setClanData)
+      .catch(() => {
+        /* кланы — фоном */
+      });
   }, [token]);
 
   useEffect(() => {
@@ -70,7 +72,11 @@ export function LeaderboardScreen({ token, active }: Props) {
         {data.me && (
           <p className="leaderboard-screen__me">
             Ты: <strong>{data.me.score.toLocaleString("ru-RU")}</strong>
-            {data.me.rank != null ? ` · ${data.me.rank} место` : ""}
+            {data.me.rank != null
+              ? ` · ${data.me.rank} место`
+              : data.me.score > 0
+                ? " · ниже топ-50 (недельный счёт есть)"
+                : " · в топе нет активности за эту неделю — тапай в кузнице"}
           </p>
         )}
       </header>

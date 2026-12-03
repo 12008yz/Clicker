@@ -38,8 +38,12 @@ export function useTapBurst({
   const floatIdRef = useRef(0);
   const punchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const failStreakRef = useRef(0);
   const meRef = useRef(me);
   meRef.current = me;
+
+  const FLUSH_FAIL_GIVE_UP = 8;
+  const FLUSH_RETRY_MAX_MS = 8_000;
 
   const syncQueueState = useCallback(() => {
     setQueueLen(queuedRef.current);
@@ -104,12 +108,20 @@ export function useTapBurst({
         const batch = Math.min(queuedRef.current, CLICK_BATCH_MAX);
         try {
           const res = await postClick(token, batch);
+          failStreakRef.current = 0;
           queuedRef.current -= batch;
           syncQueueState();
           applyClickResponse(res);
           const accepted = batch - res.rejected;
           if (accepted <= 0) break;
         } catch {
+          failStreakRef.current += 1;
+          if (failStreakRef.current >= FLUSH_FAIL_GIVE_UP) {
+            queuedRef.current = 0;
+            syncQueueState();
+            setOptimisticCoins(0n);
+            failStreakRef.current = 0;
+          }
           break;
         }
       }
@@ -121,7 +133,11 @@ export function useTapBurst({
         (gameActiveRef.current || drainRef.current);
       if (mayRetry) {
         if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
-        const delay = gameActiveRef.current ? 400 : 1200;
+        const base = gameActiveRef.current ? 400 : 1200;
+        const delay = Math.min(
+          FLUSH_RETRY_MAX_MS,
+          base * 2 ** Math.min(failStreakRef.current, 4),
+        );
         retryTimerRef.current = setTimeout(() => {
           void flush();
         }, delay);

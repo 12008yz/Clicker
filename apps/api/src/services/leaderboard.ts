@@ -42,6 +42,37 @@ function rankBadge(rank: number): LeaderboardWeekEntry["badge"] {
   return null;
 }
 
+type WeekAggregateCache = {
+  weekKey: string;
+  rows: WeeklyRawRow[];
+  expiresAt: number;
+};
+
+let weekAggregateCache: WeekAggregateCache | null = null;
+const WEEK_AGGREGATE_TTL_MS = 20_000;
+
+export async function getWeekRowsCached(
+  weekStartKey: string,
+  weekEndKey: string,
+): Promise<WeeklyRawRow[]> {
+  const weekKey = `${weekStartKey}:${weekEndKey}`;
+  const now = Date.now();
+  if (
+    weekAggregateCache &&
+    weekAggregateCache.weekKey === weekKey &&
+    weekAggregateCache.expiresAt > now
+  ) {
+    return weekAggregateCache.rows;
+  }
+  const rows = await aggregateWeekScores(weekStartKey, weekEndKey);
+  weekAggregateCache = {
+    weekKey,
+    rows,
+    expiresAt: now + WEEK_AGGREGATE_TTL_MS,
+  };
+  return rows;
+}
+
 export async function aggregateWeekScores(
   weekStartKey: string,
   weekEndKey: string,
@@ -179,7 +210,7 @@ export async function getLeaderboardWeek(
 ): Promise<LeaderboardWeekResponse> {
   const weights = await loadGameConfigWeights();
   const { weekStart, weekEnd } = weekBoundsForNow(new Date(), env.GAME_TIMEZONE);
-  const rows = await aggregateWeekScores(weekStart, weekEnd);
+  const rows = await getWeekRowsCached(weekStart, weekEnd);
 
   const ranked = rankWeeklyRows(rows, weights);
 

@@ -25,6 +25,8 @@ const AUTH_ERROR_RU: Record<string, string> = {
   open_from_telegram: "Открой игру кнопкой «Играть» в боте, не по прямой ссылке.",
   invalid_init_data: "Не удалось проверить Telegram — перезапусти Mini App.",
   telegram_init_data_missing: "Нет данных Telegram. Открой Mini App из бота.",
+  request_timeout:
+    "Сервер не отвечает. Закрой Mini App, подожди 10 сек и снова «Играть» в боте.",
 };
 
 function authErrorMessage(code: string | null): string {
@@ -86,7 +88,9 @@ export function App() {
   useEffect(() => {
     if (tab !== "rewards" || queueLen <= 0) return;
     void flushClickQueue();
-  }, [tab, queueLen, flushClickQueue]);
+    // Только при входе на «Лавку», не на каждое изменение queueLen (иначе шторм запросов).
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- queueLen намеренно снят с deps
+  }, [tab, flushClickQueue]);
 
   useEffect(() => {
     if (!token || loading) return;

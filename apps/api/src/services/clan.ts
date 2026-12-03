@@ -6,7 +6,7 @@ import type {
 import { weekBoundsForNow } from "@tapforge/shared";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
-import { aggregateWeekScores, scoreFromRow } from "./leaderboard.js";
+import { getWeekRowsCached, scoreFromRow } from "./leaderboard.js";
 import { loadGameConfigWeights } from "./game-config.js";
 
 const CLAN_DISCLAIMER =
@@ -107,7 +107,7 @@ export async function getClanLeaderboard(
   await ensureClansSeeded();
   const weights = await loadGameConfigWeights();
   const { weekStart, weekEnd } = weekBoundsForNow(new Date(), env.GAME_TIMEZONE);
-  const weeklyRows = await aggregateWeekScores(weekStart, weekEnd);
+  const weeklyRows = await getWeekRowsCached(weekStart, weekEnd);
   const scoreByUser = new Map(
     weeklyRows.map((row) => [row.userId, scoreFromRow(row, weights)]),
   );

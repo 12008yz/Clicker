@@ -10,6 +10,15 @@ import {
 } from "../authSession";
 import { getTelegramWebApp, isTelegramMiniApp } from "../telegram";
 
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) => {
+      window.setTimeout(() => reject(new Error("request_timeout")), ms);
+    }),
+  ]);
+}
+
 export function useAuth() {
   const [token, setToken] = useState<string | null>(
     () => localStorage.getItem(TOKEN_KEY),
@@ -41,7 +50,7 @@ export function useAuth() {
         let t: string | null = null;
 
         if (telegramEnv) {
-          const auth = await loginFromTelegramInitData();
+          const auth = await withTimeout(loginFromTelegramInitData(), 20_000);
           t = auth.token;
           if (!cancelled) {
             setToken(t);
@@ -85,7 +94,7 @@ export function useAuth() {
         ) {
           try {
             localStorage.removeItem(TOKEN_KEY);
-            const auth = await loginFromTelegramInitData();
+            const auth = await withTimeout(loginFromTelegramInitData(), 20_000);
             if (!cancelled) {
               setToken(auth.token);
               setMe(auth.me);
@@ -111,6 +120,8 @@ export function useAuth() {
           setError("bot_token_invalid");
         } else if (msg.includes("_401") || msg === "session_stale") {
           setError("session_expired");
+        } else if (msg === "request_timeout") {
+          setError("request_timeout");
         } else {
           setError(msg);
         }
