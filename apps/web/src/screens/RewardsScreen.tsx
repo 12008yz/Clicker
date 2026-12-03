@@ -16,6 +16,7 @@ import type { LootStatusResponse } from "@tapforge/shared";
 import { LootPlayPanel } from "../components/LootPlayPanel";
 import { RewardsCarousel } from "../components/RewardsCarousel";
 import { fetchLootStatus } from "../api";
+import { formatApiError } from "../lib/apiErrors";
 import "./RewardsScreen.css";
 
 type Props = {
@@ -26,16 +27,6 @@ type Props = {
   beforeSpend?: () => Promise<boolean>;
   onProfile: (patch: { coins: string; diamonds: string }) => void;
 };
-
-function spendErrorMessage(key: string): string {
-  if (key === "request_timeout") {
-    return "Сервер долго не отвечает. Подожди пару секунд и попробуй снова.";
-  }
-  if (key === "rate_limit_unavailable") {
-    return "Сервер перегружен. Подожди и снова открой лавку.";
-  }
-  return key;
-}
 
 export function RewardsScreen({
   token,
@@ -161,7 +152,7 @@ export function RewardsScreen({
       } else if (key === "insufficient_coins") {
         setError("Не хватает монет.");
       } else {
-        setError(spendErrorMessage(key));
+        setError(formatApiError(key));
       }
     } finally {
       setBusy(false);

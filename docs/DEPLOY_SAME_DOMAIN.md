@@ -11,13 +11,14 @@ Mini App по правилам Telegram всё равно грузится по 
 novayaglava.space/
   /              → pyBot (8088) — как сейчас
   /tapforge/     → статика TapForge (Mini App)
-  /webhook/telegram, /auth, /me, /game/… → TapForge API (3000)
+  /webhook/telegram, /auth, /me, /game/… → TapForge API (3001)
 ```
 
 | Сервис | Процесс | Порт |
 |--------|---------|------|
 | pyBot | `systemctl pybot` | 8088 |
-| TapForge API | `systemctl tapforge-api` | 3000 |
+| loveapp (если есть) | upstream | 3000 |
+| TapForge API | `systemctl tapforge-api` | **3001** (`PORT` в `.env`) |
 | Postgres/Redis | docker compose в `/opt/tapforge` | 5433, 6379 |
 
 **pyBot не выключаем.** Ставим TapForge рядом.
@@ -62,10 +63,13 @@ sudo nginx -t && sudo systemctl reload nginx
 Проверки:
 
 ```bash
-curl -s https://novayaglava.space/health          # pyBot (как раньше)
-curl -s http://127.0.0.1:3000/health              # TapForge на сервере
-curl -s https://novayaglava.space/legal/privacy   # TapForge API
-curl -sI https://novayaglava.space/tapforge/      # Mini App HTML
+curl -s https://novayaglava.space/health              # pyBot (как раньше)
+curl -s http://127.0.0.1:3001/health                 # TapForge API (PORT в .env)
+curl -s https://novayaglava.space/legal/privacy      # TapForge через nginx
+curl -sI https://novayaglava.space/tapforge/        # Mini App HTML
+# POST не должен отдавать 405 (401 без токена — норма):
+bash scripts/verify-tapforge-proxy.sh http://127.0.0.1:3001
+bash scripts/verify-tapforge-proxy.sh https://novayaglava.space
 ```
 
 ## BotFather (бот TapForge)
@@ -86,6 +90,6 @@ https://novayaglava.space/webhook/telegram
 
 Тексты бота **не** рекламируют novayaglava и UnitPay. Legal — только внутри Mini App (Профиль). Кнопка «Играть» открывает `/tapforge/` — это техническое требование Telegram, не «второй лендинг».
 
-`/health` снаружи по-прежнему **pyBot**. Статус TapForge — `curl 127.0.0.1:3000/health` на VPS.
+`/health` снаружи по-прежнему **pyBot**. Статус TapForge — `curl 127.0.0.1:3001/health` на VPS.
 
 См. также: [MIGRATE_FROM_PYBOT.md](./MIGRATE_FROM_PYBOT.md) (сценарий «полная замена»), [DEPLOY_REG.RU.md](./DEPLOY_REG.RU.md).

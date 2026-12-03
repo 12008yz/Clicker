@@ -16,6 +16,7 @@ import { CaseOpenRoulette } from "./CaseOpenRoulette";
 import { FortuneWheel } from "./FortuneWheel";
 import { LootPrizeReveal } from "./LootPrizeReveal";
 import { LootCaseCard } from "./LootCaseCard";
+import { formatApiError } from "../lib/apiErrors";
 import "./LootPlayPanel.css";
 
 type Props = {
@@ -40,13 +41,11 @@ function uniqueDrops(rewards: LootReward[]): LootReward[] {
 }
 
 function lootErrorMessage(key: string): string {
-  if (key === "request_timeout") {
-    return "Сервер долго не отвечает. Подожди и попробуй снова.";
+  if (key === "insufficient_diamonds") return "Не хватает";
+  if (key === "welcome_already_claimed") {
+    return "Стартовый сундук уже открыт сегодня — загляни завтра.";
   }
-  if (key === "rate_limit_unavailable") {
-    return "Сервер перегружен — подожди.";
-  }
-  return key === "insufficient_diamonds" ? "Не хватает" : key;
+  return formatApiError(key);
 }
 
 export function LootPlayPanel({
@@ -209,13 +208,7 @@ export function LootPlayPanel({
         setCaseRoulette(sequence);
       } catch (e) {
         const key = e instanceof Error ? e.message : "loot_failed";
-        if (key === "welcome_already_claimed") {
-          setCaseError("Стартовый сундук уже открыт сегодня — загляни завтра.");
-        } else if (key === "insufficient_diamonds") {
-          setCaseError("Не хватает");
-        } else {
-          setCaseError(lootErrorMessage(key));
-        }
+        setCaseError(lootErrorMessage(key));
         setCaseBusy(false);
         setOpeningCase(null);
       }

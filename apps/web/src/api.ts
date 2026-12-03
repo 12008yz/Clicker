@@ -19,6 +19,23 @@ import type {
   LegalDocId,
 } from "@tapforge/shared";
 
+/** API на корне домена (/exchange/…), не под /tapforge/ (там статика → POST даёт 405). */
+function normalizeProdApiBase(configured: string): string {
+  if (!configured) return "";
+  if (!/^https?:\/\//i.test(configured)) return "";
+  try {
+    const u = new URL(configured);
+    if (/\/tapforge(\/|$)/i.test(u.pathname)) {
+      u.pathname = u.pathname.replace(/\/tapforge\/?$/i, "");
+    }
+    if (u.pathname === "/" || u.pathname === "") return u.origin;
+    // Любой иной path в VITE_API_URL — только origin (эндпоинты отдельными path в fetch)
+    return u.origin;
+  } catch {
+    return configured.replace(/\/tapforge\/?$/i, "").replace(/\/$/, "");
+  }
+}
+
 // Прод на том же домене: пустой URL → запросы на /auth, /game… (важно для Mini App на телефоне)
 function resolveApiBase(): string {
   const raw = import.meta.env.VITE_API_URL;
@@ -28,7 +45,7 @@ function resolveApiBase(): string {
       : String(raw).trim().replace(/\/$/, "");
 
   if (!import.meta.env.DEV) {
-    return configured;
+    return normalizeProdApiBase(configured);
   }
 
   if (!configured) return "";
@@ -42,6 +59,20 @@ function resolveApiBase(): string {
 }
 
 const API_URL = resolveApiBase();
+
+function requestUrl(path: string): string {
+  const url = `${API_URL}${path}`;
+  if (
+    !import.meta.env.DEV &&
+    /\/tapforge\/(auth|me|game|shop|exchange|loot|quests)\b/i.test(url)
+  ) {
+    console.error(
+      "[tapforge] Неверный VITE_API_URL: запрос уходит в /tapforge/. Исправь .env и пересобери.",
+      url,
+    );
+  }
+  return url;
+}
 
 export type AuthResult = {
   token: string;
@@ -63,7 +94,7 @@ async function api<T>(
 
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, {
+    res = await fetch(requestUrl(path), {
       ...opts,
       headers,
       signal: opts.signal ?? timeoutCtrl.signal,
@@ -119,6 +150,9 @@ async function api<T>(
       }
     }
 
+    if (res.status === 405) {
+      throw new Error("api_method_not_allowed");
+    }
     throw new Error(detail);
   }
   return res.json() as Promise<T>;

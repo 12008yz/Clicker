@@ -31,13 +31,19 @@ fi
 systemctl enable tapforge-api
 systemctl restart tapforge-api
 
+API_PORT="$(grep -E '^PORT=' "$ROOT/.env" | cut -d= -f2 || true)"
+API_PORT="${API_PORT:-3001}"
+
 echo "API health:"
-curl -s "http://127.0.0.1:$(grep -E '^PORT=' .env | cut -d= -f2 || echo 3001)/health" || curl -s http://127.0.0.1:3001/health
+curl -s "http://127.0.0.1:${API_PORT}/health"
 
 if [[ "${1:-}" == "--nginx" ]]; then
   cp "$ROOT/deploy/loveapp-novayaglava.full.conf" /etc/nginx/sites-enabled/loveapp
   nginx -t && systemctl reload nginx
   echo "nginx reloaded (loveapp + tapforge)"
+  if [[ -f "$ROOT/scripts/verify-tapforge-proxy.sh" ]]; then
+    bash "$ROOT/scripts/verify-tapforge-proxy.sh" "http://127.0.0.1:${API_PORT}" || true
+  fi
 fi
 
 echo "Готово. Webhook с ПК: scripts/set-webhook.ps1 (с VPS api.telegram.org часто недоступен)."
