@@ -82,17 +82,19 @@ export function LootPlayPanel({
     [],
   );
 
+  const standardCost =
+    status?.standardCaseCostDiamonds ?? LOOT_CASE_STANDARD_COST_DIAMONDS;
+
   const patchStatus = useCallback(
     (welcomeCaseAvailable: boolean) => {
       onStatus({
         welcomeCaseAvailable,
         wheelCostDiamonds: status?.wheelCostDiamonds ?? LOOT_WHEEL_COST_DIAMONDS,
-        standardCaseCostDiamonds:
-          status?.standardCaseCostDiamonds ?? LOOT_CASE_STANDARD_COST_DIAMONDS,
+        standardCaseCostDiamonds: standardCost,
         wheelSegmentIds: status?.wheelSegmentIds ?? [],
       });
     },
-    [onStatus, status],
+    [onStatus, standardCost, status],
   );
 
   const finishCaseOpen = useCallback(() => {
@@ -152,9 +154,9 @@ export function LootPlayPanel({
     async (caseId: typeof LOOT_CASE_WELCOME_ID | typeof LOOT_CASE_STANDARD_ID) => {
       if (caseBusy) return;
       if (
-        LOOT_CASE_STANDARD_COST_DIAMONDS > 0 &&
+        standardCost > 0 &&
         caseId === LOOT_CASE_STANDARD_ID &&
-        diamonds < BigInt(LOOT_CASE_STANDARD_COST_DIAMONDS)
+        diamonds < BigInt(standardCost)
       ) {
         setCaseError("Не хватает бриллиантов.");
         return;
@@ -187,10 +189,12 @@ export function LootPlayPanel({
         setOpeningCase(null);
       }
     },
-    [caseBusy, diamonds, token],
+    [caseBusy, diamonds, standardCost, token],
   );
 
   const welcomeFree = status == null ? true : status.welcomeCaseAvailable;
+  const canAffordStandard =
+    standardCost <= 0 || diamonds >= BigInt(standardCost);
 
   return (
     <div className="loot-play-stack">
@@ -221,10 +225,6 @@ export function LootPlayPanel({
       <section className="loot-play club-card" id="loot-cases">
         <p className="rewards-step">Кейсы</p>
         <h3 className="loot-play__title">Сундуки лавки</h3>
-        <p className="muted small loot-play__lead">
-          Стартовый — раз в сутки бесплатно. Клубный — {LOOT_CASE_STANDARD_COST_DIAMONDS}{" "}
-          💎 за открытие.
-        </p>
         <div className="loot-cases-grid">
           <LootCaseCard
             variant="welcome"
@@ -233,6 +233,7 @@ export function LootPlayPanel({
             priceLabel="Бесплатно · раз в день"
             drops={welcomeDrops}
             disabled={!welcomeFree}
+            disabledReason={!welcomeFree ? "welcome_cooldown" : undefined}
             busy={caseBusy && openingCase === LOOT_CASE_WELCOME_ID}
             opened={openedCase === LOOT_CASE_WELCOME_ID && !welcomeFree}
             onOpen={() => void onCase(LOOT_CASE_WELCOME_ID)}
@@ -247,6 +248,10 @@ export function LootPlayPanel({
                 : "Бесплатно"
             }
             drops={standardDrops}
+            disabled={!canAffordStandard}
+            disabledReason={
+              !canAffordStandard ? "insufficient_diamonds" : undefined
+            }
             busy={caseBusy && openingCase === LOOT_CASE_STANDARD_ID}
             opened={openedCase === LOOT_CASE_STANDARD_ID}
             onOpen={() => void onCase(LOOT_CASE_STANDARD_ID)}

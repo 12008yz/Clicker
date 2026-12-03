@@ -8,6 +8,10 @@ const CASE_ART: Record<LootCaseVariant, string> = {
   standard: `${import.meta.env.BASE_URL}promo/case-premium.png`,
 };
 
+export type LootCaseDisabledReason =
+  | "welcome_cooldown"
+  | "insufficient_diamonds";
+
 type Props = {
   variant: LootCaseVariant;
   title: string;
@@ -15,6 +19,7 @@ type Props = {
   priceLabel: string;
   drops: LootReward[];
   disabled?: boolean;
+  disabledReason?: LootCaseDisabledReason;
   busy?: boolean;
   opened?: boolean;
   onOpen: () => void;
@@ -27,10 +32,18 @@ export function LootCaseCard({
   priceLabel,
   drops,
   disabled,
+  disabledReason,
   busy,
   opened,
   onOpen,
 }: Props) {
+  const btnLabel = busy
+    ? "Открываем…"
+    : disabled && disabledReason === "insufficient_diamonds"
+      ? "Не хватает"
+      : disabled && disabledReason === "welcome_cooldown"
+        ? "Завтра"
+        : "Открыть";
   return (
     <article
       className={`loot-case-card loot-case-card--${variant}${opened ? " loot-case-card--opened" : ""}${busy ? " loot-case-card--busy" : ""}`}
@@ -73,11 +86,7 @@ export function LootCaseCard({
         disabled={disabled || busy}
         onClick={onOpen}
       >
-        {busy
-          ? "Открываем…"
-          : disabled && variant === "welcome"
-            ? "Завтра"
-            : "Открыть"}
+        {btnLabel}
       </button>
     </article>
   );

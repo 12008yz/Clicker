@@ -45,7 +45,7 @@ describe("maxDiamondsForCoins", () => {
 describe("exchangeDiamondsHeadroom", () => {
   it("subtracts minted from weekly cap", () => {
     assert.equal(exchangeDiamondsHeadroom(0), EXCHANGE_DIAMONDS_WEEKLY_CAP);
-    assert.equal(exchangeDiamondsHeadroom(3), 1);
+    assert.equal(exchangeDiamondsHeadroom(3), EXCHANGE_DIAMONDS_WEEKLY_CAP - 3);
     assert.equal(exchangeDiamondsHeadroom(99), 0);
   });
 });

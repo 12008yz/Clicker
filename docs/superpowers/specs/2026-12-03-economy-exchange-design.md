@@ -12,7 +12,7 @@
 |----------|------|-------|
 | `COINS_PER_DIAMOND` | 10 000 | **50 000** |
 | `EXCHANGE_DIAMONDS_MAX_PER_REQUEST` | 100 | **10** |
-| `EXCHANGE_DIAMONDS_WEEKLY_CAP` | — | **4** |
+| `EXCHANGE_DIAMONDS_WEEKLY_CAP` | 4 | **50** |
 | `OFFLINE_PCT_DEFAULT` | 0.5 | **0.3** |
 | `OFFLINE_CAP_MS` | 8 ч | **4 ч** |
 
@@ -42,7 +42,7 @@
 
 ## UI
 
-- Лавка: слайдер `max` = min(баланс, за запрос, остаток недели); подсказка про лимит **4 💎 / нед**.
+- Лавка: слайдер `max` = min(баланс, за запрос, остаток недели); подсказка про лимит **50 💎 / нед**.
 
 ## Вне scope
 

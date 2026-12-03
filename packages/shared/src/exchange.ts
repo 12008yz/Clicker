@@ -4,7 +4,7 @@ export const COINS_PER_DIAMOND = 50_000;
 export const EXCHANGE_DIAMONDS_MAX_PER_REQUEST = 10;
 
 /** Сколько 💎 можно отчеканить за игровую неделю (Пн–Вс MSK) с монет. */
-export const EXCHANGE_DIAMONDS_WEEKLY_CAP = 4;
+export const EXCHANGE_DIAMONDS_WEEKLY_CAP = 50;
 
 export type PrizeCatalogEntry = {
   id: string;
