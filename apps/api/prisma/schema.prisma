@@ -41,6 +41,7 @@ model Profile {
   userId          String    @id @map("user_id")
   user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   coins           BigInt    @default(0)
+  diamonds        BigInt    @default(0)
   level           Int       @default(1)
   xp              BigInt    @default(0)
   lastActiveAt    DateTime? @map("last_active_at")

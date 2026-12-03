@@ -19,6 +19,7 @@ function toMeResponse(
     firstName: string | null;
     profile: {
       coins: bigint;
+      diamonds: bigint;
       level: number;
       xp: bigint;
       energy: number;
@@ -42,6 +43,7 @@ function toMeResponse(
     },
     profile: {
       coins: user.profile.coins.toString(),
+      diamonds: user.profile.diamonds.toString(),
       level: user.profile.level,
       xp: user.profile.xp.toString(),
       energy: user.profile.energy,

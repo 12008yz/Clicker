@@ -8,10 +8,14 @@ type Item = {
   Icon: (props: { active: boolean }) => JSX.Element;
 };
 
+function stroke(active: boolean) {
+  return active ? "var(--nav-active)" : "var(--nav-icon)";
+}
+
 function IconForge({ active }: { active: boolean }) {
-  const c = active ? "var(--accent)" : "currentColor";
+  const c = stroke(active);
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
       <path
         d="M7 14h10l-1.5 5h-7L7 14Z"
         stroke={c}
@@ -19,7 +23,7 @@ function IconForge({ active }: { active: boolean }) {
         strokeLinejoin="round"
       />
       <path
-        d="M9 14V9.5c0-1.5 1.2-2.5 3-2.5s3 1 3 2.5V14"
+        d="M9 14V9.5c0-1.5 1.2-2.5 3-2.5s3 1 2.5V14"
         stroke={c}
         strokeWidth="1.75"
         strokeLinecap="round"
@@ -36,7 +40,7 @@ function IconForge({ active }: { active: boolean }) {
 }
 
 function IconShop({ active }: { active: boolean }) {
-  const c = active ? "var(--accent)" : "currentColor";
+  const c = stroke(active);
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
       <path
@@ -51,18 +55,12 @@ function IconShop({ active }: { active: boolean }) {
         strokeWidth="1.75"
         strokeLinecap="round"
       />
-      <path
-        d="M12 13v3"
-        stroke={c}
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
     </svg>
   );
 }
 
 function IconGift({ active }: { active: boolean }) {
-  const c = active ? "var(--accent)" : "currentColor";
+  const c = stroke(active);
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
       <rect
@@ -86,7 +84,7 @@ function IconGift({ active }: { active: boolean }) {
 }
 
 function IconTrophy({ active }: { active: boolean }) {
-  const c = active ? "var(--accent)" : "currentColor";
+  const c = stroke(active);
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
       <path
@@ -112,7 +110,7 @@ function IconTrophy({ active }: { active: boolean }) {
 }
 
 function IconUser({ active }: { active: boolean }) {
-  const c = active ? "var(--accent)" : "currentColor";
+  const c = stroke(active);
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
       <circle cx="12" cy="8" r="3.25" stroke={c} strokeWidth="1.75" />
@@ -128,8 +126,8 @@ function IconUser({ active }: { active: boolean }) {
 
 const items: Item[] = [
   { id: "game", label: "Кузница", Icon: IconForge },
-  { id: "shop", label: "Усиления", Icon: IconShop },
-  { id: "rewards", label: "Награды", Icon: IconGift },
+  { id: "shop", label: "Буст", Icon: IconShop },
+  { id: "rewards", label: "Лавка", Icon: IconGift },
   { id: "friends", label: "Топ", Icon: IconTrophy },
   { id: "mine", label: "Профиль", Icon: IconUser },
 ];
@@ -141,23 +139,37 @@ type Props = {
 
 export function BottomNav({ tab, onTab }: Props) {
   return (
-    <nav className="bottom-nav bottom-nav--five">
-      {items.map((item) => {
-        const active = tab === item.id;
-        return (
-          <button
-            key={item.id}
-            type="button"
-            className={active ? "active" : ""}
-            onClick={() => onTab(item.id)}
-          >
-            <span className="bottom-nav__icon">
-              <item.Icon active={active} />
-            </span>
-            <span className="bottom-nav__label">{item.label}</span>
-          </button>
-        );
-      })}
+    <nav className="bottom-nav" aria-label="Основное меню">
+      <div className="bottom-nav__dock">
+        {items.map((item) => {
+          const active = tab === item.id;
+          const Icon = item.Icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`bottom-nav__btn${active ? " bottom-nav__btn--active" : ""}${
+                item.id === "game" ? " bottom-nav__btn--forge" : ""
+              }`}
+              aria-current={active ? "page" : undefined}
+              onClick={() => {
+                try {
+                  window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("light");
+                } catch {
+                  /* outside TMA */
+                }
+                onTab(item.id);
+              }}
+            >
+              <span className="bottom-nav__icon-wrap">
+                <Icon active={active} />
+              </span>
+              <span className="bottom-nav__label">{item.label}</span>
+              {active && <span className="bottom-nav__shine" aria-hidden />}
+            </button>
+          );
+        })}
+      </div>
     </nav>
   );
 }

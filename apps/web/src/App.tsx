@@ -10,9 +10,12 @@ import { useTapBurst } from "./hooks/useTapBurst";
 import { postSync } from "./api";
 import { GameScreen } from "./screens/GameScreen";
 import { ShopScreen } from "./screens/ShopScreen";
-import { QuestsScreen } from "./screens/QuestsScreen";
+import { RewardsScreen } from "./screens/RewardsScreen";
+import { QuestsModal } from "./components/QuestsModal";
+import { fetchQuestsToday } from "./api";
 import { LeaderboardScreen } from "./screens/LeaderboardScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
+import { AppTopBar } from "./components/AppTopBar";
 import "./App.css";
 
 function legalFromHash(): LegalDocId | null {
@@ -24,6 +27,8 @@ function legalFromHash(): LegalDocId | null {
 export function App() {
   const { token, me, setMe, error, loading, refreshMe } = useAuth();
   const [tab, setTab] = useState<Tab>("game");
+  const [questsOpen, setQuestsOpen] = useState(false);
+  const [questsBadge, setQuestsBadge] = useState(false);
   const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(() =>
     legalFromHash(),
   );
@@ -67,6 +72,25 @@ export function App() {
   }, [me]);
 
   useEffect(() => {
+    if (!token || tab !== "game") return;
+    let cancelled = false;
+    void fetchQuestsToday(token)
+      .then((data) => {
+        if (cancelled) return;
+        const claimable = data.quests.some(
+          (q) => q.completed && !q.claimed,
+        );
+        setQuestsBadge(claimable);
+      })
+      .catch(() => {
+        /* ignore */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, tab, me?.profile.coins]);
+
+  useEffect(() => {
     const onHash = () => {
       const doc = legalFromHash();
       setLegalDoc(doc);
@@ -108,6 +132,29 @@ export function App() {
           onClose={() => setSummary(null)}
         />
       )}
+      {questsOpen && token && (
+        <QuestsModal
+          token={token}
+          onClose={() => {
+            setQuestsOpen(false);
+            void fetchQuestsToday(token)
+              .then((data) => {
+                setQuestsBadge(
+                  data.quests.some((q) => q.completed && !q.claimed),
+                );
+              })
+              .catch(() => {
+                /* ignore */
+              });
+          }}
+          onCoinsChange={(coins) =>
+            setMe((prev) =>
+              prev ? { ...prev, profile: { ...prev.profile, coins } } : prev,
+            )
+          }
+          onRefreshMe={() => void refreshMe(token)}
+        />
+      )}
       {legalDoc && (
         <LegalOverlay
           docId={legalDoc}
@@ -122,18 +169,26 @@ export function App() {
         />
       )}
 
+      <AppTopBar
+        me={me}
+        coinsDisplay={tab === "game" ? displayCoins : me.profile.coins}
+        onOpenShop={() => setTab("shop")}
+        onOpenRewards={() => setTab("rewards")}
+      />
+
       <main className="app-main">
         {tab === "game" && (
           <GameScreen
             me={me}
             onTap={onTap}
             onBoost={() => setTab("shop")}
+            onQuests={() => setQuestsOpen(true)}
+            questsBadge={questsBadge}
             canTap={canTap}
             tired={tired}
             pendingTaps={queueLen}
             punch={punch}
             tapFloats={tapFloats}
-            displayCoins={displayCoins}
             comboDisplayMult={comboDisplay.displayMult}
             comboVisible={comboDisplay.visible}
           />
@@ -150,15 +205,17 @@ export function App() {
           <LeaderboardScreen token={token} active={tab === "friends"} />
         )}
         {tab === "rewards" && token && (
-          <QuestsScreen
+          <RewardsScreen
             token={token}
+            me={me}
             active={tab === "rewards"}
-            onCoinsChange={(coins) =>
+            onProfile={({ coins, diamonds }) =>
               setMe((prev) =>
-                prev ? { ...prev, profile: { ...prev.profile, coins } } : prev,
+                prev
+                  ? { ...prev, profile: { ...prev.profile, coins, diamonds } }
+                  : prev,
               )
             }
-            onStreakMaybe={() => void refreshMe(token)}
           />
         )}
         {tab === "shop" && me && (

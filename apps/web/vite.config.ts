@@ -25,7 +25,7 @@ export default defineConfig({
     port: 5173,
     host: true,
     proxy: {
-      "^/(auth|game|me|shop|quests|cosmetics|leaderboard|referral|share|clan|season|legal|health|admin|webhook)":
+      "^/(auth|game|me|shop|quests|cosmetics|leaderboard|referral|share|clan|season|exchange|legal|health|admin|webhook)":
         {
           target: "http://127.0.0.1:3000",
           changeOrigin: true,

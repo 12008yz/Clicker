@@ -17,11 +17,12 @@ type Props = {
   me: MeResponse;
   onTap: () => void;
   onBoost: () => void;
+  onQuests: () => void;
+  questsBadge?: boolean;
   canTap: boolean;
   tired: boolean;
   pendingTaps: number;
   tapFloats: TapFloat[];
-  displayCoins: string;
   punch: boolean;
   comboDisplayMult: number;
   comboVisible: boolean;
@@ -31,11 +32,12 @@ export function GameScreen({
   me,
   onTap,
   onBoost,
+  onQuests,
+  questsBadge,
   canTap,
   tired,
   pendingTaps,
   tapFloats,
-  displayCoins,
   punch,
   comboDisplayMult,
   comboVisible,
@@ -64,15 +66,9 @@ export function GameScreen({
       <header className="game-hud">
         <div className="game-hud__panel game-panel">
           <div className="game-hud__top">
-            <div className="game-hud__chip game-hud__chip--coins">
-              <span className="coin-ico" aria-hidden />
-              <span className="game-hud__coins">
-                {Number(displayCoins).toLocaleString("ru-RU")}
-              </span>
-            </div>
-            <div className="game-hud__chip game-hud__chip--level">
+            <div className="game-hud__chip game-hud__chip--level game-hud__chip--wide">
               <span className="game-hud__rank">{rankLabel(rank.tier)}</span>
-              <span className="game-hud__level">Ур. {me.profile.level}</span>
+              <span className="game-hud__level">Уровень {me.profile.level}</span>
             </div>
           </div>
           <div className="game-hud__xp-row">
@@ -150,6 +146,17 @@ export function GameScreen({
           </p>
         ))}
         <ComboBadge displayMult={comboDisplayMult} visible={comboVisible} />
+        <button
+          type="button"
+          className="quests-fab"
+          onClick={onQuests}
+          aria-label="Задания"
+        >
+          <span className="quests-fab__icon" aria-hidden>
+            ✓
+          </span>
+          {questsBadge ? <span className="quests-fab__badge" aria-hidden /> : null}
+        </button>
         <button type="button" className="boost-fab" onClick={onBoost}>
           🚀 Усиление
         </button>

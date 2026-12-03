@@ -3,9 +3,9 @@
 .glass-card {
   background: linear-gradient(
     165deg,
-    rgba(123, 97, 255, 0.1) 0%,
-    var(--bg-card) 40%,
-    rgba(10, 10, 18, 0.72) 100%
+    rgba(0, 140, 255, 0.14) 0%,
+    var(--bg-card) 42%,
+    rgba(8, 14, 28, 0.92) 100%
   );
   border: 1px solid var(--stroke);
   border-radius: var(--radius-lg);
@@ -38,9 +38,9 @@
   font-weight: 700;
   font-size: 0.92rem;
   cursor: pointer;
-  color: #1a1208;
-  background: linear-gradient(180deg, #ffb45c, var(--accent));
-  box-shadow: 0 4px 18px var(--accent-glow);
+  color: #fff;
+  background: linear-gradient(180deg, #4dd4ff, var(--brand-blue));
+  box-shadow: 0 4px 18px var(--brand-glow);
 }
 
 .btn-primary:disabled {
@@ -74,7 +74,7 @@
 .progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--secondary), #c084fc, var(--accent));
+  background: linear-gradient(90deg, var(--brand-blue), var(--brand-cyan), #a78bfa);
   transition: width 0.3s ease;
 }
 

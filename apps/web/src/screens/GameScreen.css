@@ -17,7 +17,8 @@
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
 }
 
 .game-hud__chip {
@@ -36,10 +37,14 @@
 .game-hud__chip--level {
   flex: 0 1 auto;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
   gap: 2px;
   padding: 6px 12px;
+}
+
+.game-hud__chip--wide {
+  flex: 1 1 100%;
 }
 
 .coin-ico {
@@ -65,7 +70,7 @@
 .game-hud__rank {
   font-size: 0.68rem;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--brand-cyan);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -207,6 +212,7 @@
 .play-stage .forge-arena,
 .play-stage .combo-badge,
 .play-stage .boost-fab,
+.play-stage .quests-fab,
 .play-stage .float-earn {
   z-index: 1;
 }
@@ -235,6 +241,74 @@
   }
 }
 
+.diamond-ico {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #b8f0ff, #5eb8ff 45%, #2d6fd4);
+  box-shadow: 0 0 10px rgba(94, 184, 255, 0.45);
+}
+
+.diamond-ico--hud {
+  transform: rotate(45deg) scale(0.85);
+}
+
+.game-hud__chip--diamonds {
+  flex: 0 1 auto;
+  padding: 8px 10px;
+}
+
+.game-hud__diamonds {
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #a8dcff;
+  text-shadow: 0 0 8px rgba(94, 184, 255, 0.35);
+}
+
+.quests-fab {
+  position: absolute;
+  left: 0;
+  bottom: 8%;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(
+    180deg,
+    #5ee89a 0%,
+    #2fa86a 55%,
+    #1e7a4c 100%
+  );
+  box-shadow:
+    0 4px 0 #165a38,
+    0 6px 18px rgba(46, 168, 106, 0.45);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quests-fab__icon {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1;
+}
+
+.quests-fab__badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #1e7a4c;
+}
+
 .boost-fab {
   position: absolute;
   right: 0;
@@ -245,16 +319,11 @@
   font-weight: 700;
   font-size: 0.78rem;
   cursor: pointer;
-  background: linear-gradient(
-    180deg,
-    #9b86ff 0%,
-    var(--secondary) 45%,
-    #4a36c4 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, #4dd4ff 0%, var(--brand-blue) 50%, #0048a0 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
-    0 4px 0 #3a2a9e,
-    0 6px 22px var(--secondary-glow),
+    0 4px 0 #003870,
+    0 6px 22px var(--brand-glow),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition:
     transform 0.08s ease,

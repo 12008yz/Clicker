@@ -1,0 +1,155 @@
+.app-topbar {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 2px 10px;
+}
+
+.app-topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.app-topbar__logo-mark {
+  color: var(--brand-cyan);
+  font-size: 1.1rem;
+  text-shadow: 0 0 12px var(--brand-glow);
+}
+
+.app-topbar__logo-text {
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.03em;
+  font-size: 1rem;
+  background: linear-gradient(90deg, #fff 20%, var(--brand-cyan) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.app-topbar__balances {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.app-topbar__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(0, 160, 255, 0.35);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 120, 255, 0.28) 0%,
+    rgba(0, 60, 140, 0.45) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 4px 16px rgba(0, 120, 255, 0.2);
+  color: #fff;
+  cursor: pointer;
+  max-width: 46%;
+}
+
+.app-topbar__pill--gems {
+  border-color: rgba(120, 200, 255, 0.35);
+  background: linear-gradient(
+    180deg,
+    rgba(40, 100, 200, 0.35) 0%,
+    rgba(20, 50, 120, 0.55) 100%
+  );
+}
+
+.app-topbar__amount {
+  font-weight: 800;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-topbar__plus {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(180deg, #2aabff, #0078e8);
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 140, 255, 0.45);
+}
+
+.app-topbar__level {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 180, 255, 0.5);
+  background: radial-gradient(circle at 30% 30%, #1a3a5c, #0c1528);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px rgba(0, 140, 255, 0.25);
+}
+
+.app-topbar__level-inner {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--brand-cyan);
+}
+
+.coin-ico--sm {
+  width: 20px;
+  height: 20px;
+}
+
+.diamond-ico--sm {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.coin-ico {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe08a, #ffb93a 55%, #c98b1a);
+  box-shadow:
+    0 0 12px rgba(255, 185, 58, 0.45),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.diamond-ico {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #b8f0ff, #5eb8ff 45%, #2d6fd4);
+  box-shadow: 0 0 10px rgba(94, 184, 255, 0.45);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

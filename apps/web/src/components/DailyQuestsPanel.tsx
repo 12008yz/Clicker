@@ -1,21 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
 import type { QuestsTodayResponse } from "@tapforge/shared";
 import { claimQuest, fetchQuestsToday } from "../api";
-import { SeasonPassPanel } from "../components/SeasonPassPanel";
-import "./QuestsScreen.css";
+import "../screens/QuestsScreen.css";
 
 type Props = {
   token: string;
   active: boolean;
   onCoinsChange: (coins: string) => void;
   onStreakMaybe?: () => void;
+  onClaimableChange?: (hasClaimable: boolean) => void;
 };
 
-export function QuestsScreen({
+export function DailyQuestsPanel({
   token,
   active,
   onCoinsChange,
   onStreakMaybe,
+  onClaimableChange,
 }: Props) {
   const [data, setData] = useState<QuestsTodayResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -27,12 +28,16 @@ export function QuestsScreen({
       setError(null);
       const fresh = await fetchQuestsToday(token);
       setData(fresh);
+      const claimable = fresh.quests.some(
+        (q) => q.completed && !q.claimed,
+      );
+      onClaimableChange?.(claimable);
     } catch {
       setError("quests_load_failed");
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, onClaimableChange]);
 
   useEffect(() => {
     if (!active) return;
@@ -64,13 +69,7 @@ export function QuestsScreen({
   if (!data) return null;
 
   return (
-    <div className="quests-screen">
-      <SeasonPassPanel
-        token={token}
-        active={active}
-        onCoinsChange={onCoinsChange}
-        onPremiumPurchased={onStreakMaybe}
-      />
+    <>
       <header className="quests-screen__head">
         <h2 className="screen-title">Ежедневные задания</h2>
         <p className="screen-sub">
@@ -80,6 +79,8 @@ export function QuestsScreen({
           очки сегодня: <strong>{data.questPointsToday}</strong>
         </p>
       </header>
+
+      {error && <p className="error center">{error}</p>}
 
       <ul className="quest-list">
         {data.quests.map((q) => {
@@ -93,10 +94,7 @@ export function QuestsScreen({
               </div>
               <p className="muted small">{q.description}</p>
               <div className="progress-track quest-card__bar">
-                <div
-                  className="progress-fill"
-                  style={{ width: `${pct}%` }}
-                />
+                <div className="progress-fill" style={{ width: `${pct}%` }} />
               </div>
               <p className="quest-card__progress">
                 {q.progress}/{q.target}
@@ -120,6 +118,6 @@ export function QuestsScreen({
           );
         })}
       </ul>
-    </div>
+    </>
   );
 }

@@ -1,47 +1,54 @@
-/* TapForge — Forge Night */
+/* TapForge — Club Night (Wingram-inspired, TapForge identity) */
 
 :root {
-  --bg-0: #0a0a12;
-  --bg-1: #12121f;
-  --bg-card: rgba(255, 255, 255, 0.06);
-  --bg-card-strong: rgba(255, 255, 255, 0.09);
-  --stroke: rgba(255, 255, 255, 0.1);
-  --stroke-strong: rgba(255, 255, 255, 0.16);
+  --bg-0: #070b14;
+  --bg-1: #0d1424;
+  --bg-2: #121c30;
+  --bg-card: rgba(12, 24, 48, 0.72);
+  --bg-card-strong: rgba(18, 36, 72, 0.88);
+  --stroke: rgba(0, 170, 255, 0.14);
+  --stroke-strong: rgba(0, 170, 255, 0.28);
 
-  --accent: #ff9f43;
-  --accent-dim: #e88a2d;
-  --accent-glow: rgba(255, 159, 67, 0.45);
+  --brand-cyan: #3bc9ff;
+  --brand-blue: #0088ee;
+  --brand-glow: rgba(59, 201, 255, 0.45);
+
+  --accent: #3bc9ff;
+  --accent-dim: #22a8e8;
+  --accent-glow: rgba(59, 201, 255, 0.4);
   --secondary: #7b61ff;
-  --secondary-glow: rgba(123, 97, 255, 0.4);
+  --secondary-glow: rgba(123, 97, 255, 0.35);
 
-  --text: var(--tg-theme-text-color, #f4f4f8);
-  --text-muted: var(--tg-theme-hint-color, #8b8ba3);
+  --forge-amber: #ffb347;
+  --forge-amber-glow: rgba(255, 179, 71, 0.35);
+
+  --text: var(--tg-theme-text-color, #eef6ff);
+  --text-muted: var(--tg-theme-hint-color, #7a92b8);
   --bg-app: var(--tg-theme-bg-color, var(--bg-0));
   --bg-secondary: var(--tg-theme-secondary-bg-color, var(--bg-1));
 
   --radius-sm: 12px;
   --radius-md: 16px;
-  --radius-lg: 20px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
   --radius-pill: 999px;
   --tap-size: min(72vw, 280px);
 
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 12px 32px rgba(0, 20, 60, 0.45);
 
-  /* Mobile game HUD (Figma kit–style depth) */
   --game-panel-bg: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.08) 0%,
-    rgba(20, 18, 32, 0.92) 28%,
-    rgba(12, 11, 20, 0.96) 100%
+    rgba(0, 140, 255, 0.12) 0%,
+    rgba(12, 20, 36, 0.94) 35%,
+    rgba(8, 12, 22, 0.98) 100%
   );
-  --game-panel-border: rgba(255, 255, 255, 0.12);
-  --game-panel-inner: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --game-panel-border: rgba(0, 170, 255, 0.22);
+  --game-panel-inner: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --game-bar-h: 10px;
   --game-chip-bg: linear-gradient(
     165deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    rgba(255, 255, 255, 0.03) 100%
+    rgba(0, 120, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 100%
   );
 }
-

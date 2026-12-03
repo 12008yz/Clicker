@@ -14,6 +14,7 @@ import type {
   ClanLeaderboardResponse,
   SeasonClaimTierResponse,
   SeasonCurrentResponse,
+  ExchangeCoinsForDiamondsResponse,
   LegalDoc,
   LegalDocId,
 } from "@tapforge/shared";
@@ -245,4 +246,27 @@ export async function claimSeasonTier(
     token,
     body: JSON.stringify({ tier, track }),
   });
+}
+
+export type ExchangeInfoResponse = {
+  coinsPerDiamond: number;
+  maxDiamondsPerRequest: number;
+};
+
+export async function fetchExchangeInfo(): Promise<ExchangeInfoResponse> {
+  return api<ExchangeInfoResponse>("/exchange/info");
+}
+
+export async function exchangeCoinsForDiamonds(
+  token: string,
+  count: number,
+): Promise<ExchangeCoinsForDiamondsResponse> {
+  return api<ExchangeCoinsForDiamondsResponse>(
+    "/exchange/coins-for-diamonds",
+    {
+      method: "POST",
+      token,
+      body: JSON.stringify({ count }),
+    },
+  );
 }

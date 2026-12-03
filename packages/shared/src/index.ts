@@ -11,6 +11,7 @@ export type ActiveBoost = {
 
 export type GameProfile = {
   coins: string;
+  diamonds: string;
   level: number;
   xp: string;
   energy: number;
@@ -88,3 +89,4 @@ export * from "./referral.js";
 export * from "./share.js";
 export * from "./season.js";
 export * from "./legal.js";
+export * from "./exchange.js";

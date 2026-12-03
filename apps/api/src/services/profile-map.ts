@@ -2,6 +2,7 @@ import type { ActiveBoost, GameProfile } from "@tapforge/shared";
 
 export function toGameProfile(row: {
   coins: bigint;
+  diamonds: bigint;
   level: number;
   xp: bigint;
   energy: number;
@@ -11,6 +12,7 @@ export function toGameProfile(row: {
 }): GameProfile {
   return {
     coins: row.coins.toString(),
+    diamonds: row.diamonds.toString(),
     level: row.level,
     xp: row.xp.toString(),
     energy: row.energy,

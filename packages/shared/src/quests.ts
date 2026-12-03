@@ -82,6 +82,7 @@ export type QuestClaimResponse = {
   questPointsToday: number;
   profile: {
     coins: string;
+    diamonds: string;
     level: number;
     xp: string;
     energy: number;
