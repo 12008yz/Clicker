@@ -1,0 +1,42 @@
+import { useEffect, type ReactNode } from "react";
+import "./ProfileSheet.css";
+
+type Props = {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+};
+
+export function ProfileSheet({ open, title, onClose, children }: Props) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div className="profile-sheet" role="dialog" aria-modal aria-labelledby="profile-sheet-title">
+      <button
+        type="button"
+        className="profile-sheet__backdrop"
+        onClick={onClose}
+        aria-label="Закрыть"
+      />
+      <div className="profile-sheet__panel">
+        <header className="profile-sheet__head">
+          <h2 id="profile-sheet-title">{title}</h2>
+          <button type="button" className="profile-sheet__close" onClick={onClose}>
+            ✕
+          </button>
+        </header>
+        <div className="profile-sheet__body">{children}</div>
+      </div>
+    </div>
+  );
+}

@@ -37,6 +37,9 @@
 .forge-arena--frame-frame_referral .forge-arena__glow {
   border-color: #5bc0de;
 }
+.forge-arena--frame-frame_season_gold .forge-arena__glow {
+  border-color: #ffb347;
+}
 
 .forge-arena__title {
   position: absolute;

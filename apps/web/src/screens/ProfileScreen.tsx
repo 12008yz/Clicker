@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   ClanMeResponse,
   CosmeticItem,
   MeResponse,
   ReferralLinkResponse,
 } from "@tapforge/shared";
+import { rankForLevel } from "@tapforge/shared";
 import {
   claimChest,
   fetchClanMe,
@@ -16,6 +17,20 @@ import {
   leaveClan,
   patchCosmeticEquipped,
 } from "../api";
+import { ProfileAvatar } from "../components/profile/ProfileAvatar";
+import { ProfileMenuRow } from "../components/profile/ProfileMenuRow";
+import { ProfileMenuSection } from "../components/profile/ProfileMenuSection";
+import {
+  BookIcon,
+  ChestIcon,
+  FriendsIcon,
+  InfoIcon,
+  ShareIcon,
+  ShieldIcon,
+  SparklesIcon,
+} from "../components/profile/ProfileIcons";
+import { ProfileSheet } from "../components/profile/ProfileSheet";
+import { rankLabel } from "../lib/rankLabel";
 import "./ProfileScreen.css";
 
 type Props = {
@@ -23,6 +38,8 @@ type Props = {
   me: MeResponse;
   onMe: (me: MeResponse) => void;
 };
+
+type SheetId = "invite" | "clan" | "chest" | "cosmetics" | "about" | null;
 
 export function ProfileScreen({ token, me, onMe }: Props) {
   const [catalog, setCatalog] = useState<CosmeticItem[]>([]);
@@ -36,6 +53,7 @@ export function ProfileScreen({ token, me, onMe }: Props) {
   const [clanError, setClanError] = useState<string | null>(null);
   const [shareBusy, setShareBusy] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<SheetId>(null);
 
   const load = useCallback(async () => {
     try {
@@ -55,6 +73,42 @@ export function ProfileScreen({ token, me, onMe }: Props) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const displayName = useMemo(
+    () =>
+      me.user.firstName?.trim() ||
+      (me.user.username ? `@${me.user.username}` : "Кузнец"),
+    [me.user.firstName, me.user.username],
+  );
+
+  const rank = rankForLevel(me.profile.level);
+  const titleCosmetic = me.equippedCosmetics.find((c) => c.kind === "title");
+  const frameCosmetic = me.equippedCosmetics.find((c) => c.kind === "frame");
+  const equippedOwned = catalog.filter((c) => c.owned && c.equipped).length;
+  const chest = me.chest;
+  const chestPct =
+    chest.target > 0
+      ? Math.min(100, (chest.progress / chest.target) * 100)
+      : 0;
+
+  const coinsFmt = Number(me.profile.coins).toLocaleString("ru-RU");
+  const diamondsFmt = Number(me.profile.diamonds ?? "0").toLocaleString("ru-RU");
+
+  const chestHint = chest.claimed
+    ? "Открыт на этой неделе"
+    : chest.canClaim
+      ? "Можно открыть!"
+      : `${chest.progress} / ${chest.target} кликов`;
+
+  const clanHint = clan?.clan
+    ? `${clan.clan.title} · ${clan.clan.memberCount} чел.`
+    : "Вступи по коду";
+
+  const cosmeticsHint = loading
+    ? "Загрузка…"
+    : equippedOwned > 0
+      ? `${equippedOwned} надето`
+      : "Рамки и титулы";
 
   const onEquip = async (cosmeticId: string, equipped: boolean) => {
     setBusy(cosmeticId);
@@ -77,86 +131,192 @@ export function ProfileScreen({ token, me, onMe }: Props) {
     }
   };
 
-  const chest = me.chest;
-  const pct = Math.min(100, (chest.progress / chest.target) * 100);
+  const openLegal = (kind: "privacy" | "terms") => {
+    setSheet(null);
+    window.location.hash = `#legal/${kind}`;
+  };
+
+  const shareInvite = async () => {
+    const tg = window.Telegram?.WebApp;
+    const canShare =
+      typeof tg?.shareMessage === "function" &&
+      (tg.isVersionAtLeast?.("8.0") ?? false);
+    if (!canShare) {
+      setShareError(
+        "Обнови Telegram: шаринг карточки нужен клиент с Mini App 8.0+.",
+      );
+      return;
+    }
+    setShareBusy(true);
+    setShareError(null);
+    try {
+      const prepared = await fetchShareInvitePrepared(token);
+      tg.shareMessage!(prepared.preparedMessageId, (ok) => {
+        if (!ok) setShareError("Не удалось отправить — попробуй ещё раз.");
+      });
+    } catch (e) {
+      setShareError(
+        e instanceof Error && e.message
+          ? e.message
+          : "Карточка недоступна. Нужны share-banner.jpg и share-banner-thumb.jpg в статике или URL в .env.",
+      );
+    } finally {
+      setShareBusy(false);
+    }
+  };
 
   return (
-    <div className="profile-screen">
-      <header>
-        <h2>Профиль</h2>
-        <p className="muted small">
-          Серия {me.profile.streakDays} дн. · экипировка и сундук недели
-        </p>
-      </header>
+    <>
+      <div className="profile-page">
+        <h1 className="profile-page__title">Профиль</h1>
 
-      {referral && (
-        <section className="profile-card glass-card">
-          <h3>Пригласить друга</h3>
-          <p className="muted small">{referral.hint}</p>
-          {referral.botStartUrl ? (
-            <p className="profile-share small">
-              <a href={referral.botStartUrl} target="_blank" rel="noreferrer">
-                Ссылка для Telegram
-              </a>
-            </p>
-          ) : (
-            <p className="muted small">
-              Параметр: <code>{referral.startParam}</code>
-            </p>
-          )}
-          <button
-            type="button"
-            className="profile-share-btn"
-            disabled={shareBusy}
-            onClick={async () => {
-              const tg = window.Telegram?.WebApp;
-              const canShare =
-                typeof tg?.shareMessage === "function" &&
-                (tg.isVersionAtLeast?.("8.0") ?? false);
-              if (!canShare) {
-                setShareError(
-                  "Обнови Telegram: шаринг карточки нужен клиент с Mini App 8.0+.",
-                );
-                return;
-              }
-              setShareBusy(true);
-              setShareError(null);
-              try {
-                const prepared = await fetchShareInvitePrepared(token);
-                tg.shareMessage!(prepared.preparedMessageId, (ok) => {
-                  if (!ok) setShareError("Не удалось отправить — попробуй ещё раз.");
-                });
-              } catch (e) {
-                setShareError(
-                  e instanceof Error && e.message
-                    ? e.message
-                    : "Карточка недоступна. Нужны share-banner.jpg и share-banner-thumb.jpg в статике или URL в .env.",
-                );
-              } finally {
-                setShareBusy(false);
-              }
-            }}
-          >
-            {shareBusy ? "Готовим…" : "Поделиться карточкой в чат"}
-          </button>
-          {shareError ? (
-            <p className="profile-share-error small" role="alert">
-              {shareError}
-            </p>
+        <div
+          className={[
+            "profile-page__hero",
+            frameCosmetic ? `profile-page__hero--frame-${frameCosmetic.id}` : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          <ProfileAvatar name={displayName} level={me.profile.level} />
+          <p className="profile-page__name">{displayName}</p>
+          {titleCosmetic ? (
+            <p className="profile-page__title-badge">{titleCosmetic.title}</p>
           ) : null}
-        </section>
-      )}
+          <p className="profile-page__rank">
+            {rankLabel(rank.tier)} · ур. {me.profile.level}
+          </p>
+        </div>
 
-      <section className="profile-card glass-card">
-        <h3>Клан</h3>
+        <div className="profile-page__stats">
+          <div className="profile-page__stat">
+            <span className="profile-page__stat-value">{coinsFmt}</span>
+            <span className="profile-page__stat-label">монет</span>
+          </div>
+          <div className="profile-page__stat">
+            <span className="profile-page__stat-value">{diamondsFmt}</span>
+            <span className="profile-page__stat-label">бриллиантов</span>
+          </div>
+          <div className="profile-page__stat">
+            <span className="profile-page__stat-value">
+              {me.profile.streakDays > 0 ? `🔥 ${me.profile.streakDays}` : "—"}
+            </span>
+            <span className="profile-page__stat-label">серия дней</span>
+          </div>
+        </div>
+
+        <div className="profile-page__main">
+          <ProfileMenuSection title="Игра">
+            <ProfileMenuRow
+              icon={<ChestIcon />}
+              label="Сундук недели"
+              hint={chestHint}
+              onClick={() => setSheet("chest")}
+            />
+            <ProfileMenuRow
+              icon={<SparklesIcon />}
+              label="Косметика"
+              hint={cosmeticsHint}
+              onClick={() => setSheet("cosmetics")}
+            />
+          </ProfileMenuSection>
+
+          <ProfileMenuSection title="Друзья и клан">
+            <ProfileMenuRow
+              icon={<ShareIcon />}
+              label="Пригласить друга"
+              hint={referral ? "Карточка в чат Telegram" : "Ссылка бота"}
+              onClick={() => {
+                setShareError(null);
+                setSheet("invite");
+              }}
+            />
+            <ProfileMenuRow
+              icon={<FriendsIcon />}
+              label="Мой клан"
+              hint={clanHint}
+              onClick={() => {
+                setClanError(null);
+                setSheet("clan");
+              }}
+            />
+          </ProfileMenuSection>
+
+          <ProfileMenuSection title="О приложении">
+            <ProfileMenuRow
+              icon={<InfoIcon />}
+              label="Правила и монеты"
+              hint="Без вывода, только игра"
+              onClick={() => setSheet("about")}
+            />
+            <ProfileMenuRow
+              icon={<ShieldIcon />}
+              label="Конфиденциальность"
+              onClick={() => openLegal("privacy")}
+            />
+            <ProfileMenuRow
+              icon={<BookIcon />}
+              label="Пользовательское соглашение"
+              onClick={() => openLegal("terms")}
+            />
+          </ProfileMenuSection>
+        </div>
+      </div>
+
+      <ProfileSheet
+        open={sheet === "invite"}
+        title="Пригласить друга"
+        onClose={() => setSheet(null)}
+      >
+        {referral ? (
+          <>
+            <p className="muted small">{referral.hint}</p>
+            {referral.botStartUrl ? (
+              <p className="profile-sheet__link-row small">
+                <a href={referral.botStartUrl} target="_blank" rel="noreferrer">
+                  Ссылка для Telegram
+                </a>
+              </p>
+            ) : (
+              <p className="muted small">
+                Параметр: <code>{referral.startParam}</code>
+              </p>
+            )}
+            <button
+              type="button"
+              className="btn-primary profile-sheet__cta"
+              disabled={shareBusy}
+              onClick={() => void shareInvite()}
+            >
+              {shareBusy ? "Готовим…" : "Поделиться карточкой в чат"}
+            </button>
+            {shareError ? (
+              <p className="error small" role="alert">
+                {shareError}
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <p className="muted small">Загрузка ссылки…</p>
+        )}
+      </ProfileSheet>
+
+      <ProfileSheet
+        open={sheet === "clan"}
+        title="Мой клан"
+        onClose={() => setSheet(null)}
+      >
         {clan?.clan ? (
           <>
             <p>
-              <strong>{clan.clan.title}</strong> · код {clan.clan.code} ·{" "}
-              {clan.clan.memberCount} чел.
+              <strong>{clan.clan.title}</strong>
+            </p>
+            <p className="muted small">
+              Код {clan.clan.code} · {clan.clan.memberCount} участников
             </p>
             <button
               type="button"
+              className="btn-ghost profile-sheet__cta"
               disabled={clanBusy}
               onClick={async () => {
                 setClanBusy(true);
@@ -170,7 +330,7 @@ export function ProfileScreen({ token, me, onMe }: Props) {
                 }
               }}
             >
-              Выйти
+              Выйти из клана
             </button>
           </>
         ) : (
@@ -187,12 +347,14 @@ export function ProfileScreen({ token, me, onMe }: Props) {
               />
               <button
                 type="button"
+                className="btn-primary"
                 disabled={clanBusy || clanCode.trim().length < 2}
                 onClick={async () => {
                   setClanBusy(true);
                   setClanError(null);
                   try {
                     setClan(await joinClan(token, clanCode.trim()));
+                    setClanCode("");
                   } catch {
                     setClanError("Неверный код или уже в другом клане");
                   } finally {
@@ -205,62 +367,67 @@ export function ProfileScreen({ token, me, onMe }: Props) {
             </div>
           </>
         )}
-        {clanError ? <p className="error small">{clanError}</p> : null}
-      </section>
+        {clanError ? (
+          <p className="error small" role="alert">
+            {clanError}
+          </p>
+        ) : null}
+      </ProfileSheet>
 
-      <section className="profile-card glass-card">
-        <h3>Сундук недели</h3>
+      <ProfileSheet
+        open={sheet === "chest"}
+        title="Сундук недели"
+        onClose={() => setSheet(null)}
+      >
         <p className="muted small">
-          {chest.weekStart} · {chest.progress}/{chest.target} кликов
+          Неделя с {chest.weekStart}. Накопи клики за неделю и открой сундук один раз.
         </p>
-        <div className="profile-bar">
-          <div className="profile-bar__fill" style={{ width: `${pct}%` }} />
+        <p className="profile-sheet__metric">
+          {chest.progress} / {chest.target} кликов
+        </p>
+        <div className="game-bar profile-sheet__bar">
+          <div
+            className="game-bar__fill"
+            style={{ width: `${chestPct}%` }}
+          />
         </div>
         {chest.claimed ? (
           <p className="muted small">Сундук этой недели уже открыт.</p>
         ) : (
           <button
             type="button"
-            className="btn-primary"
+            className="btn-game profile-sheet__cta"
             disabled={!chest.canClaim || chestBusy}
             onClick={() => void onChest()}
           >
             {chestBusy ? "…" : "Открыть сундук"}
           </button>
         )}
-      </section>
+      </ProfileSheet>
 
-      <section className="profile-card glass-card profile-legal">
-        <h3>Правовая информация</h3>
-        <p className="muted small">
-          Игра для развлечения. Монеты не выводятся. Подарки за активность — на
-          усмотрение команды, без гарантии.
-        </p>
-        <div className="profile-legal__links">
-          <a href="#legal/privacy">Конфиденциальность</a>
-          <a href="#legal/terms">Пользовательское соглашение</a>
-        </div>
-      </section>
-
-      <section className="profile-card glass-card">
-        <h3>Косметика</h3>
+      <ProfileSheet
+        open={sheet === "cosmetics"}
+        title="Косметика"
+        onClose={() => setSheet(null)}
+      >
         {loading ? (
           <p className="muted">Загрузка…</p>
+        ) : catalog.length === 0 ? (
+          <p className="muted small">Пока ничего нет — забирай награды в игре.</p>
         ) : (
           <ul className="profile-cosmetics">
             {catalog.map((c) => (
-              <li key={c.id}>
-                <div>
+              <li key={c.id} className="profile-cosmetics__item glass-card">
+                <div className="profile-cosmetics__copy">
                   <strong>{c.title}</strong>
                   <p className="muted small">{c.description}</p>
                 </div>
                 {c.owned ? (
                   <button
                     type="button"
+                    className="profile-cosmetics__action"
                     disabled={busy === c.id}
-                    onClick={() =>
-                      void onEquip(c.id, !c.equipped)
-                    }
+                    onClick={() => void onEquip(c.id, !c.equipped)}
                   >
                     {c.equipped ? "Снять" : "Надеть"}
                   </button>
@@ -271,7 +438,30 @@ export function ProfileScreen({ token, me, onMe }: Props) {
             ))}
           </ul>
         )}
-      </section>
-    </div>
+      </ProfileSheet>
+
+      <ProfileSheet
+        open={sheet === "about"}
+        title="Правила и монеты"
+        onClose={() => setSheet(null)}
+      >
+        <p className="small">
+          TapForge — игровой кликер в Telegram. Монеты и бриллианты не выводятся и не
+          являются деньгами.
+        </p>
+        <p className="muted small">
+          Покупки за Stars — только внутриигровые бусты. Подарки за активность — на
+          усмотрение команды, без гарантии.
+        </p>
+        <div className="profile-sheet__legal-actions">
+          <button type="button" className="btn-ghost" onClick={() => openLegal("privacy")}>
+            Конфиденциальность
+          </button>
+          <button type="button" className="btn-ghost" onClick={() => openLegal("terms")}>
+            Пользовательское соглашение
+          </button>
+        </div>
+      </ProfileSheet>
+    </>
   );
 }

@@ -11,6 +11,7 @@ import { ComboBadge } from "../components/ComboBadge";
 import { CharacterForge } from "../components/CharacterForge";
 import { formatCoins } from "../lib/format";
 import type { TapFloat } from "../hooks/useTapBurst";
+import { rankLabel } from "../lib/rankLabel";
 import "./GameScreen.css";
 
 type Props = {
@@ -208,19 +209,4 @@ function formatCompact(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
   return String(Math.floor(n));
-}
-
-function rankLabel(tier: string): string {
-  const map: Record<string, string> = {
-    Bronze: "Бронза",
-    Silver: "Серебро",
-    Steel: "Сталь",
-    Gold: "Золото",
-    Platinum: "Платина",
-    Mythril: "Мифрил",
-    Epic: "Эпик",
-    Legend: "Легенда",
-    "Forge Master": "Мастер кузни",
-  };
-  return map[tier] ?? tier;
 }
