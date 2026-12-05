@@ -17,6 +17,7 @@ import type {
   ExchangeCoinsForDiamondsResponse,
   LegalDoc,
   LegalDocId,
+  PublicPlayerProfile,
 } from "@tapforge/shared";
 
 /** API на корне домена (/exchange/…), не под /tapforge/ (там статика → POST даёт 405). */
@@ -228,6 +229,15 @@ export async function fetchLeaderboardWeek(
   token: string,
 ): Promise<LeaderboardWeekResponse> {
   return api<LeaderboardWeekResponse>("/leaderboard/week", { token });
+}
+
+export async function fetchPublicPlayer(
+  token: string,
+  userId: string,
+): Promise<PublicPlayerProfile> {
+  return api<PublicPlayerProfile>(`/players/${encodeURIComponent(userId)}`, {
+    token,
+  });
 }
 
 export async function fetchCosmetics(token: string): Promise<CosmeticItem[]> {

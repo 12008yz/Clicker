@@ -99,6 +99,22 @@
   padding: 10px 12px;
 }
 
+.leaderboard-row--btn {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.leaderboard-row--btn:active {
+  border-color: var(--stroke-strong);
+  background: rgba(0, 120, 255, 0.12);
+}
+
 .leaderboard-row__rank {
   font-weight: 700;
   text-align: center;

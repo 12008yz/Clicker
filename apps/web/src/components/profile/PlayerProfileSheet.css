@@ -1,0 +1,102 @@
+.player-profile__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 8px 0;
+}
+
+.player-profile__hero--frame-frame_bronze {
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(205, 127, 50, 0.45);
+}
+
+.player-profile__hero--frame-frame_silver {
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(192, 200, 212, 0.45);
+}
+
+.player-profile__hero--frame-frame_referral {
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(91, 192, 222, 0.45);
+}
+
+.player-profile__hero--frame-frame_season_gold {
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 179, 71, 0.45);
+}
+
+.player-profile__name {
+  margin: 10px 0 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.player-profile__title-badge {
+  margin: 4px 0 0;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #ffd89a;
+  background: rgba(255, 159, 67, 0.14);
+  border: 1px solid rgba(255, 159, 67, 0.28);
+}
+
+.player-profile__rank {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.player-profile__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.player-profile__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: var(--radius-md);
+  background: var(--game-chip-bg);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  text-align: center;
+}
+
+.player-profile__stat-value {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.player-profile__stat-label {
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+.player-profile__clan {
+  margin: 0 0 10px;
+}
+
+.player-profile__cosmetics {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.player-profile__week {
+  margin: 0;
+}

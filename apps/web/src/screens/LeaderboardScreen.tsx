@@ -5,11 +5,13 @@ import type {
   LeaderboardWeekResponse,
 } from "@tapforge/shared";
 import { fetchClanLeaderboard, fetchLeaderboardWeek } from "../api";
+import { PlayerProfileSheet } from "../components/profile/PlayerProfileSheet";
 import { WeeklyPodium } from "../components/WeeklyPodium";
 import "./LeaderboardScreen.css";
 
 type Props = {
   token: string;
+  onOpenMyProfile?: () => void;
 };
 
 function avatarLetter(name: string): string {
@@ -17,13 +19,14 @@ function avatarLetter(name: string): string {
   return (t[0] ?? "?").toUpperCase();
 }
 
-export function LeaderboardScreen({ token }: Props) {
+export function LeaderboardScreen({ token, onOpenMyProfile }: Props) {
   const [data, setData] = useState<LeaderboardWeekResponse | null>(null);
   const [clanData, setClanData] = useState<ClanLeaderboardResponse | null>(
     null,
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -46,6 +49,8 @@ export function LeaderboardScreen({ token }: Props) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const openPlayer = (userId: string) => setSelectedUserId(userId);
 
   if (loading) {
     return <p className="muted center">Загрузка топа…</p>;
@@ -91,13 +96,17 @@ export function LeaderboardScreen({ token }: Props) {
         <p className="muted center">Пока пусто. Тапай — место само прилетит.</p>
       ) : (
         <>
-          <WeeklyPodium entries={data.entries} />
+          <WeeklyPodium entries={data.entries} onPlayerClick={openPlayer} />
           {rest.length > 0 && (
             <>
               <h3 className="leaderboard-rest__title">Дальше в рейтинге</h3>
               <ul className="leaderboard-list">
                 {rest.map((e) => (
-                  <LeaderboardRow key={`${e.rank}-${e.displayName}`} entry={e} />
+                  <LeaderboardRow
+                    key={e.userId}
+                    entry={e}
+                    onOpen={() => openPlayer(e.userId)}
+                  />
                 ))}
               </ul>
             </>
@@ -144,19 +153,39 @@ export function LeaderboardScreen({ token }: Props) {
           )}
         </section>
       )}
+
+      <PlayerProfileSheet
+        token={token}
+        userId={selectedUserId}
+        onClose={() => setSelectedUserId(null)}
+        onOpenMyProfile={onOpenMyProfile}
+      />
     </div>
   );
 }
 
-function LeaderboardRow({ entry: e }: { entry: LeaderboardWeekEntry }) {
+function LeaderboardRow({
+  entry: e,
+  onOpen,
+}: {
+  entry: LeaderboardWeekEntry;
+  onOpen: () => void;
+}) {
   return (
-    <li className="leaderboard-row">
-      <span className="leaderboard-row__rank">{e.rank}</span>
-      <span className="leaderboard-row__avatar">{avatarLetter(e.displayName)}</span>
-      <span className="leaderboard-row__name">{e.displayName}</span>
-      <span className="leaderboard-row__score">
-        {e.score.toLocaleString("ru-RU")}
-      </span>
+    <li>
+      <button
+        type="button"
+        className="leaderboard-row leaderboard-row--btn"
+        onClick={onOpen}
+        aria-label={`Профиль: ${e.displayName}`}
+      >
+        <span className="leaderboard-row__rank">{e.rank}</span>
+        <span className="leaderboard-row__avatar">{avatarLetter(e.displayName)}</span>
+        <span className="leaderboard-row__name">{e.displayName}</span>
+        <span className="leaderboard-row__score">
+          {e.score.toLocaleString("ru-RU")}
+        </span>
+      </button>
     </li>
   );
 }

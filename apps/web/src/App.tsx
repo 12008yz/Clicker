@@ -243,7 +243,10 @@ export function App() {
           />
         </TabPane>
         <TabPane visible={tab === "friends"}>
-          <LeaderboardScreen token={token} />
+          <LeaderboardScreen
+            token={token}
+            onOpenMyProfile={() => onTab("mine")}
+          />
         </TabPane>
         <TabPane visible={tab === "rewards"}>
           <RewardsScreen

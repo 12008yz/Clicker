@@ -27,7 +27,10 @@ export type WeeklyRawRow = {
   username: string | null;
 };
 
-function displayName(row: Pick<WeeklyRawRow, "firstName" | "username">): string {
+/** Имя для топа и публичного профиля — один источник. */
+export function displayName(
+  row: Pick<WeeklyRawRow, "firstName" | "username">,
+): string {
   const first = row.firstName?.trim();
   if (first) return first;
   const user = row.username?.trim();
@@ -223,6 +226,7 @@ export async function getLeaderboardWeek(
     }
     if (entries.length < limit) {
       entries.push({
+        userId: item.row.userId,
         rank: item.rank,
         displayName: displayName(item.row),
         score: item.score,

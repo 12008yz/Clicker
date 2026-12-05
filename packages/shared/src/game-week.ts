@@ -34,6 +34,7 @@ export function weekBoundsForNow(
 }
 
 export type LeaderboardWeekEntry = {
+  userId: string;
   rank: number;
   displayName: string;
   score: number;
