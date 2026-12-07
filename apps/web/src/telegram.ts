@@ -1,3 +1,10 @@
+type SafeAreaInset = {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
 type TelegramWebApp = {
   ready: () => void;
   expand: () => void;
@@ -6,7 +13,67 @@ type TelegramWebApp = {
   initDataUnsafe?: {
     user?: { id?: number; photo_url?: string };
   };
+  safeAreaInset?: SafeAreaInset;
+  contentSafeAreaInset?: SafeAreaInset;
+  onEvent?: (event: string, handler: () => void) => void;
+  offEvent?: (event: string, handler: () => void) => void;
+  setHeaderColor?: (color: string) => void;
+  setBackgroundColor?: (color: string) => void;
 };
+
+const ZERO_INSET: SafeAreaInset = { top: 0, bottom: 0, left: 0, right: 0 };
+
+function fallbackTelegramHeaderPx(platform: string | undefined): number {
+  const p = (platform ?? "").toLowerCase();
+  if (p === "ios" || p === "android") return 56;
+  if (p === "tdesktop" || p === "macos" || p === "unigram") return 0;
+  return 48;
+}
+
+function syncAppSafeAreaVars(tg: TelegramWebApp): void {
+  const root = document.documentElement;
+  const content = tg.contentSafeAreaInset ?? ZERO_INSET;
+  const device = tg.safeAreaInset ?? ZERO_INSET;
+
+  let top = content.top;
+  if (top <= 0 && isTelegramMiniApp()) {
+    top = Math.max(device.top, fallbackTelegramHeaderPx(tg.platform));
+  }
+
+  const bottom = Math.max(content.bottom, device.bottom);
+  const left = Math.max(content.left, device.left);
+  const right = Math.max(content.right, device.right);
+
+  root.style.setProperty("--app-safe-top", `${top}px`);
+  root.style.setProperty("--app-safe-bottom", `${bottom}px`);
+  root.style.setProperty("--app-safe-left", `${left}px`);
+  root.style.setProperty("--app-safe-right", `${right}px`);
+}
+
+/** Отступы под шапку Telegram и вырезы экрана (в т.ч. после refresh Mini App). */
+export function initTelegramChrome(): void {
+  const tg = getTelegramWebApp();
+  if (!tg) return;
+
+  const apply = () => syncAppSafeAreaVars(tg);
+  apply();
+  window.requestAnimationFrame(() => {
+    apply();
+    window.requestAnimationFrame(apply);
+  });
+  window.setTimeout(apply, 150);
+
+  tg.onEvent?.("contentSafeAreaChanged", apply);
+  tg.onEvent?.("safeAreaChanged", apply);
+  tg.onEvent?.("viewportChanged", apply);
+
+  try {
+    tg.setHeaderColor?.("#0d1424");
+    tg.setBackgroundColor?.("#0d1424");
+  } catch {
+    /* ignore outside supported clients */
+  }
+}
 
 export function getTelegramWebApp(): TelegramWebApp | null {
   return window.Telegram?.WebApp ?? null;

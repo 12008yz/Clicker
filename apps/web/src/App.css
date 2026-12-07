@@ -9,7 +9,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: max(8px, env(safe-area-inset-top)) 12px 0;
+  padding: var(--app-shell-pad-top) var(--app-shell-pad-right) 0
+    var(--app-shell-pad-left);
   opacity: 0;
   transform: translateY(8px);
   transition:
