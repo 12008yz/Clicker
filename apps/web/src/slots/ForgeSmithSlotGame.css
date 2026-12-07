@@ -1,0 +1,102 @@
+.forge-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.forge-slot__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.forge-slot__spin {
+  width: 100%;
+}
+
+.forge-slot__cost {
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+}
+
+.forge-slot__error {
+  margin: 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--danger, #f87171);
+}
+
+.forge-slot__win {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: #4ade80;
+}
+
+.forge-slot-bonus-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(3, 7, 18, 0.82);
+}
+
+.forge-slot-bonus-modal {
+  width: min(100%, 340px);
+  padding: 18px 16px;
+  text-align: center;
+}
+
+.forge-slot-bonus-modal__title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.forge-slot-bonus-modal__lead {
+  margin: 8px 0 16px;
+  font-size: 0.85rem;
+}
+
+.forge-slot-bonus-modal__chests {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.forge-slot-bonus-modal__chest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 72px;
+  padding: 12px 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stroke);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 2rem;
+  cursor: pointer;
+}
+
+.forge-slot-bonus-modal__chest--win {
+  border-color: rgba(74, 222, 128, 0.6);
+  box-shadow: 0 0 16px rgba(74, 222, 128, 0.25);
+}
+
+.forge-slot-bonus-modal__chest--dim {
+  opacity: 0.45;
+}
+
+.forge-slot-bonus-modal__prize {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #4ade80;
+}
+
+.forge-slot-bonus-modal__close {
+  margin-top: 16px;
+  width: 100%;
+}

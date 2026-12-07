@@ -67,12 +67,6 @@ export async function processClick(
 ): Promise<ClickResponse | null> {
   const { allowed: rlAllowed } = await allowClickBurst(userId, count);
 
-  let questPatch: {
-    clicks: number;
-    coinsEarned: bigint;
-    comboTier: number;
-  } | null = null;
-
   const result = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT user_id FROM profiles WHERE user_id = ${userId} FOR UPDATE`;
 
@@ -107,6 +101,7 @@ export async function processClick(
           profile.comboStreak,
           profile.lastClickRequestAt?.getTime() ?? null,
         ),
+        activityClicks: 0,
       };
     }
 
@@ -201,26 +196,34 @@ export async function processClick(
     await bumpChestProgress(tx, userId, processedClicks);
     await addSeasonXpFromCoins(userId, earned, tx);
 
-    questPatch = {
-      clicks: processedClicks,
-      coinsEarned: earned,
-      comboTier: comboNow.tier,
-    };
+    if (processedClicks > 0) {
+      await recordQuestActivity(
+        userId,
+        {
+          clicks: processedClicks,
+          coinsEarned: earned,
+          comboTier: comboNow.tier,
+        },
+        { now, tx },
+      );
+    }
 
     return {
       profile: toGameProfile(updated),
       earned: earned.toString(),
       rejected: count - processedClicks,
       combo: comboStateFromStreak(comboNow.streak),
+      activityClicks: processedClicks,
     };
   });
 
   if (!result) return null;
 
-  if (questPatch) {
-    await recordQuestActivity(userId, questPatch);
+  if ((result.activityClicks ?? 0) > 0) {
     await tryUpdateStreakDay(userId);
   }
+
+  const { activityClicks: _ac, ...clickResponse } = result;
 
   const streakRow = await prisma.profile.findUnique({
     where: { userId },
@@ -229,7 +232,7 @@ export async function processClick(
   const streakDays = streakRow?.streakDays ?? 0;
 
   return {
-    ...result,
+    ...clickResponse,
     streakDays,
     streakFireTier: streakFireTier(streakDays),
     chest: await getChestStatus(userId),
@@ -265,6 +268,8 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
     const dayMult = await doubleDayCoinMult(now);
     const coinFactor = boostMult * dayMult;
     const autoclick = await hasActiveAutoclick(userId, tx);
+    let activityClicks = 0;
+    let offlineSeconds = 0;
 
     if (autoclick) {
       const tickFrom = profile.lastAutoclickAt ?? lastSync;
@@ -284,6 +289,7 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
       autoclickEarned = autoclickSettled.coins;
       remainderMilli = autoclickSettled.remainderMilli;
       if (ticks > 0) {
+        activityClicks += ticks;
         nextAutoclickAt = new Date(
           tickFrom.getTime() + ticks * AUTOCLICK_INTERVAL_MS,
         );
@@ -292,7 +298,7 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
       const offlinePct = (await hasActiveOfflineFull(userId, tx))
         ? 1
         : OFFLINE_PCT_DEFAULT;
-      const offlineSeconds = Math.floor(cappedMs / 1000);
+      offlineSeconds = Math.floor(cappedMs / 1000);
       const offlineSettled = settleClickEarn(
         profile.level,
         offlineSeconds,
@@ -324,6 +330,20 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
     const showSummary = offlineEarned > 0n || autoclickEarned > 0n;
     await addSeasonXpFromCoins(userId, totalGain, tx);
 
+    if (offlineEarned > 0n && activityClicks === 0) {
+      activityClicks += offlineSeconds;
+    }
+
+    await recordQuestActivity(
+      userId,
+      {
+        sync: true,
+        clicks: activityClicks > 0 ? activityClicks : undefined,
+        coinsEarned: totalGain > 0n ? totalGain : undefined,
+      },
+      { now, tx },
+    );
+
     return {
       profile: toGameProfile(updated),
       offlineEarned: offlineEarned.toString(),
@@ -332,6 +352,5 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
     };
   });
 
-  if (result) await recordQuestActivity(userId, { sync: true });
   return result;
 }

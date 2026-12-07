@@ -1,12 +1,13 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import type { MeResponse } from "@tapforge/shared";
 import {
   REWARD_SHOWCASE_SLIDES,
+  SLOT_SPIN_COST_COINS,
   coinsToNextLevel,
   estimateProfitPerHour,
   estimateProfitPerTap,
   rankForLevel,
   xpRequiredForNextLevel,
+  type MeResponse,
 } from "@tapforge/shared";
 import { ActiveBoostStrip } from "../components/ActiveBoostStrip";
 import { ComboBadge } from "../components/ComboBadge";
@@ -30,9 +31,9 @@ const LOBBY_GAMES: readonly {
     id: "slots",
     icon: "🎰",
     title: "Слоты",
-    note: "Скоро",
+    note: `от ${SLOT_SPIN_COST_COINS}`,
     tab: "slots",
-    ariaLabel: "Слоты — скоро",
+    ariaLabel: "Слоты — кузнец",
   },
   {
     id: "roulette",
@@ -206,7 +207,7 @@ export function GameScreen({
             className="casino-lobby__hint-btn muted small"
             onClick={() => onNavigateTab("slots")}
           >
-            скоро больше столов
+            кузнец · слот
           </button>
         </div>
         <button
@@ -214,7 +215,7 @@ export function GameScreen({
           className="casino-lobby__stand muted small"
           onClick={() => onNavigateTab("rewards")}
         >
-          Сундуки и рулетка — во вкладке «Лавка». Здесь появятся слоты и столы.
+          Сундуки и рулетка — в «Лавке». Слот «Кузнец» — во вкладке «Слоты».
         </button>
         <div className="casino-lobby__grid">
           {LOBBY_GAMES.map((g) =>

@@ -95,3 +95,4 @@ export * from "./exchange.js";
 export * from "./loot.js";
 export * from "./player.js";
 export * from "./gold-packs.js";
+export * from "./slot.js";

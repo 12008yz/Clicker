@@ -56,5 +56,7 @@ export type LeaderboardWeekResponse = {
   me: {
     rank: number | null;
     score: number;
+    /** Почему очки 0 при возможной активности (только для себя). */
+    excludedReason?: "fraud" | "banned" | null;
   } | null;
 };

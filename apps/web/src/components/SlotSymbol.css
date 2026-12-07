@@ -1,0 +1,31 @@
+.slot-symbol {
+  display: block;
+  flex-shrink: 0;
+}
+
+.slot-symbol--sm {
+  width: 36px;
+  height: 36px;
+}
+
+.slot-symbol--md {
+  width: 52px;
+  height: 52px;
+}
+
+.slot-symbol--lg {
+  width: 64px;
+  height: 64px;
+}
+
+.slot-symbol--wild {
+  filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.65));
+}
+
+.slot-symbol--bonus {
+  filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.75));
+}
+
+.slot-symbol--ingot {
+  filter: drop-shadow(0 2px 4px rgba(245, 158, 11, 0.4));
+}

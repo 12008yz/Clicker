@@ -84,48 +84,66 @@ export async function recordDailyLogin(userId: string, now = new Date()): Promis
   });
 }
 
+export type QuestActivityPatch = {
+  clicks?: number;
+  coinsEarned?: bigint;
+  comboTier?: number;
+  sync?: boolean;
+};
+
+async function applyQuestActivityPatch(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  patch: QuestActivityPatch,
+  gameDate: Date,
+): Promise<void> {
+  await ensureActivity(tx, userId, gameDate);
+  const data: Prisma.DailyActivityUpdateInput = {};
+  if (patch.clicks != null && patch.clicks > 0) {
+    data.clicks = { increment: patch.clicks };
+  }
+  if (patch.coinsEarned != null && patch.coinsEarned > 0n) {
+    data.coinsEarned = { increment: patch.coinsEarned };
+  }
+  if (patch.sync) data.syncCount = { increment: 1 };
+
+  if (Object.keys(data).length > 0) {
+    await tx.dailyActivity.update({
+      where: { userId_gameDate: { userId, gameDate } },
+      data,
+    });
+  }
+
+  if (patch.comboTier != null) {
+    await tx.$executeRaw`
+      UPDATE daily_activity
+      SET max_combo_tier = GREATEST(max_combo_tier, ${patch.comboTier})
+      WHERE user_id = ${userId} AND game_date = ${gameDate}::date
+    `;
+  }
+}
+
+/** Запись daily_activity для топа и квестов. Внутри tx клика/sync — одна транзакция с монетами. */
 export async function recordQuestActivity(
   userId: string,
-  patch: {
-    clicks?: number;
-    coinsEarned?: bigint;
-    comboTier?: number;
-    sync?: boolean;
-  },
-  now = new Date(),
+  patch: QuestActivityPatch,
+  opts?: { now?: Date; tx?: Prisma.TransactionClient },
 ): Promise<void> {
+  const now = opts?.now ?? new Date();
   const key = todayKey(now);
   const gameDate = gameDateFromKey(key);
 
   try {
+    if (opts?.tx) {
+      await applyQuestActivityPatch(opts.tx, userId, patch, gameDate);
+      return;
+    }
     await prisma.$transaction(async (tx) => {
-      await ensureActivity(tx, userId, gameDate);
-      const data: Prisma.DailyActivityUpdateInput = {};
-      if (patch.clicks != null && patch.clicks > 0) {
-        data.clicks = { increment: patch.clicks };
-      }
-      if (patch.coinsEarned != null && patch.coinsEarned > 0n) {
-        data.coinsEarned = { increment: patch.coinsEarned };
-      }
-      if (patch.sync) data.syncCount = { increment: 1 };
-
-      if (Object.keys(data).length > 0) {
-        await tx.dailyActivity.update({
-          where: { userId_gameDate: { userId, gameDate } },
-          data,
-        });
-      }
-
-      if (patch.comboTier != null) {
-        await tx.$executeRaw`
-          UPDATE daily_activity
-          SET max_combo_tier = GREATEST(max_combo_tier, ${patch.comboTier})
-          WHERE user_id = ${userId} AND game_date = ${gameDate}::date
-        `;
-      }
+      await applyQuestActivityPatch(tx, userId, patch, gameDate);
     });
-  } catch {
-    /* прогресс квеста не должен ронять клик/sync */
+  } catch (err) {
+    if (opts?.tx) throw err;
+    /* автономный вызов не должен ронять клик/sync */
   }
 }
 

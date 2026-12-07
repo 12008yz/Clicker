@@ -50,6 +50,7 @@ function legalFromHash(): LegalDocId | null {
 export function App() {
   const { token, me, setMe, error, loading, refreshMe, loginMockDev } = useAuth();
   const [tab, setTab] = useState<Tab>("game");
+  const [slotInGame, setSlotInGame] = useState(false);
   const [cashierOpen, setCashierOpen] = useState(false);
   const tabSwitchLock = useRef(false);
   const [questsOpen, setQuestsOpen] = useState(false);
@@ -314,11 +315,25 @@ export function App() {
           />
         </TabPane>
         <TabPane visible={tab === "slots"}>
-          <SlotsScreen />
+          <SlotsScreen
+            token={token}
+            me={me}
+            active={tab === "slots"}
+            pendingTaps={queueLen}
+            beforeSpend={flushClickQueue}
+            onInGameChange={setSlotInGame}
+            onProfile={({ coins }) =>
+              setMe((prev) =>
+                prev
+                  ? { ...prev, profile: { ...prev.profile, coins } }
+                  : prev,
+              )
+            }
+          />
         </TabPane>
       </main>
 
-      <BottomNav tab={tab} onTab={onTab} />
+      {!slotInGame ? <BottomNav tab={tab} onTab={onTab} /> : null}
     </div>
   );
 }

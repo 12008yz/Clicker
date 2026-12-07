@@ -1,0 +1,144 @@
+.slot-lobby-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  background: #1e2236;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slot-lobby-card:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.slot-lobby-card--locked {
+  cursor: default;
+  opacity: 0.88;
+}
+
+.slot-lobby-card__art {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+
+.slot-lobby-card__art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.05) 0%,
+    rgba(0, 0, 0, 0.15) 55%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+  pointer-events: none;
+}
+
+.slot-lobby-card__art--forge-smith {
+  background-color: #431407;
+}
+
+.slot-lobby-card__art--temple-luck {
+  background: linear-gradient(145deg, #1e3a8a 0%, #7c3aed 48%, #fbbf24 100%);
+}
+
+.slot-lobby-card__art--candy-rush {
+  background: linear-gradient(160deg, #db2777 0%, #f472b6 40%, #38bdf8 100%);
+}
+
+.slot-lobby-card__art--storm-gods {
+  background: linear-gradient(165deg, #0c4a6e 0%, #6366f1 45%, #dc2626 100%);
+}
+
+.slot-lobby-card__art--book-sands {
+  background: linear-gradient(155deg, #92400e 0%, #f59e0b 50%, #78350f 100%);
+}
+
+.slot-lobby-card__art--neon-city {
+  background: linear-gradient(160deg, #0f172a 0%, #ec4899 35%, #22d3ee 100%);
+}
+
+.slot-lobby-card__badge {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  z-index: 2;
+  padding: 4px 10px 4px 8px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fff;
+  clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%);
+}
+
+.slot-lobby-card__badge--new {
+  background: linear-gradient(90deg, #ea580c, #f97316);
+}
+
+.slot-lobby-card__badge--hot {
+  background: linear-gradient(90deg, #dc2626, #ef4444);
+}
+
+.slot-lobby-card__provider {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.slot-lobby-card__lock {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 10, 18, 0.42);
+}
+
+.slot-lobby-card__lock::before {
+  content: "🔒";
+  font-size: 1.75rem;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+}
+
+.slot-lobby-card__titlebar {
+  padding: 10px 10px 11px;
+  background: rgba(12, 14, 22, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.slot-lobby-card__title {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #f4f4f5;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -65,7 +65,7 @@ function requestUrl(path: string): string {
   const url = `${API_URL}${path}`;
   if (
     !import.meta.env.DEV &&
-    /\/tapforge\/(auth|me|game|shop|exchange|loot|quests)\b/i.test(url)
+    /\/tapforge\/(auth|me|game|shop|exchange|loot|slot|quests)\b/i.test(url)
   ) {
     console.error(
       "[tapforge] Неверный VITE_API_URL: запрос уходит в /tapforge/. Исправь .env и пересобери.",
@@ -365,6 +365,16 @@ export async function spinLootWheel(
   token: string,
 ): Promise<import("@tapforge/shared").LootSpinResponse> {
   return api("/loot/spin-wheel", {
+    method: "POST",
+    token,
+    body: JSON.stringify({}),
+  });
+}
+
+export async function spinSlot(
+  token: string,
+): Promise<import("@tapforge/shared").SlotSpinResponse> {
+  return api("/slot/spin", {
     method: "POST",
     token,
     body: JSON.stringify({}),

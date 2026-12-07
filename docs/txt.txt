@@ -2,6 +2,6 @@
 
 Проверь всё ещё раз. Что бы точно всё ок
 
-Yqe5VJO2HXtQOf8j
+Yqe5VJO2HXtQOf
 
 cd /opt/tapforge && git pull && ./scripts/server-deploy.sh

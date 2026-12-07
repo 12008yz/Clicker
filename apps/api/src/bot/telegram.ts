@@ -15,7 +15,7 @@ export function registerBotHandlers(bot: Bot): void {
   bot.command("start", async (ctx) => {
     const payload = typeof ctx.match === "string" ? ctx.match.trim() : "";
     const from = ctx.from;
-    if (from && payload) {
+    if (from) {
       const telegramId = BigInt(from.id);
       await prisma.user.upsert({
         where: { telegramId },
@@ -23,13 +23,14 @@ export function registerBotHandlers(bot: Bot): void {
           telegramId,
           username: from.username ?? null,
           firstName: from.first_name ?? null,
-          pendingStartParam: payload,
+          pendingStartParam: payload || null,
           profile: { create: {} },
         },
         update: {
           username: from.username ?? null,
           firstName: from.first_name ?? null,
-          pendingStartParam: payload,
+          ...(payload ? { pendingStartParam: payload } : {}),
+          comboAnomalyHits: 0,
         },
       });
     }

@@ -217,7 +217,18 @@ export async function getLeaderboardWeek(
 
   const ranked = rankWeeklyRows(rows, weights);
 
-  let viewer: { rank: number | null; score: number } | null = null;
+  const viewerFlags = await prisma.user.findUnique({
+    where: { id: viewerUserId },
+    select: { bannedAt: true, fraudSuspect: true },
+  });
+  const excludedReason =
+    viewerFlags?.bannedAt != null
+      ? ("banned" as const)
+      : viewerFlags?.fraudSuspect
+        ? ("fraud" as const)
+        : null;
+
+  let viewer: LeaderboardWeekResponse["me"] = null;
   const entries: LeaderboardWeekEntry[] = [];
 
   for (const item of ranked) {
@@ -239,10 +250,12 @@ export async function getLeaderboardWeek(
     const raw = rows.find((r) => r.userId === viewerUserId);
     if (raw) {
       const score = scoreFromRow(raw, weights);
-      viewer = { rank: null, score };
+      viewer = { rank: null, score, excludedReason };
     } else {
-      viewer = { rank: null, score: 0 };
+      viewer = { rank: null, score: 0, excludedReason };
     }
+  } else {
+    viewer = { ...viewer, excludedReason };
   }
 
   return {
