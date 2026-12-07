@@ -14,7 +14,7 @@ type Args = {
   me: MeResponse | null;
   setMe: React.Dispatch<React.SetStateAction<MeResponse | null>>;
   comboTierRef: React.MutableRefObject<number>;
-  /** Вкладка «Кузница» — без фоновых ретраев кликов на других экранах. */
+  /** Вкладка «Главная» — без фоновых ретраев кликов на других экранах. */
   gameActive?: boolean;
 };
 

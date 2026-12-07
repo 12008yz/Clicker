@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import type { MeResponse, ShopItem } from "@tapforge/shared";
-import { SKU_AUTOCLICK_2H, parseSeasonPremiumSku } from "@tapforge/shared";
+import {
+  SKU_AUTOCLICK_2H,
+  isGoldPackSku,
+  parseSeasonPremiumSku,
+} from "@tapforge/shared";
 import { createInvoice, fetchShop } from "../api";
 import { BoostArtThumb } from "../components/BoostArtThumb";
+import { GoldPackCard } from "../components/GoldPackCard";
 import { ShopBoostBanner } from "../components/ShopBoostBanner";
 import { ShopOfferCard } from "../components/ShopOfferCard";
 import { useBoostClock } from "../hooks/useBoostClock";
@@ -20,6 +25,12 @@ type Props = {
   onPurchased: () => void;
 };
 
+function isGoldItem(item: ShopItem): boolean {
+  return Boolean(
+    item.coinsGrant && BigInt(item.coinsGrant) > 0n,
+  ) || isGoldPackSku(item.sku);
+}
+
 export function ShopScreen({ token, me, onPurchased }: Props) {
   const [items, setItems] = useState<ShopItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,9 +45,22 @@ export function ShopScreen({ token, me, onPurchased }: Props) {
       .finally(() => setLoading(false));
   }, []);
 
-  const catalogBySku = useMemo(
-    () => new Map(items.map((i) => [i.sku, i])),
+  const goldPacks = useMemo(
+    () =>
+      [...items]
+        .filter(isGoldItem)
+        .sort((a, b) => a.starsPrice - b.starsPrice),
     [items],
+  );
+
+  const boostItems = useMemo(
+    () => items.filter((i) => !isGoldItem(i)),
+    [items],
+  );
+
+  const catalogBySku = useMemo(
+    () => new Map(boostItems.map((i) => [i.sku, i])),
+    [boostItems],
   );
 
   const activeBoosts = useMemo(
@@ -44,15 +68,15 @@ export function ShopScreen({ token, me, onPurchased }: Props) {
     [me.boosts, catalogBySku, now],
   );
 
-  const sortedItems = useMemo(() => {
-    const copy = [...items];
+  const sortedBoosts = useMemo(() => {
+    const copy = [...boostItems];
     copy.sort((a, b) => {
       if (a.sku === SKU_AUTOCLICK_2H) return -1;
       if (b.sku === SKU_AUTOCLICK_2H) return 1;
       return a.sku.localeCompare(b.sku);
     });
     return copy;
-  }, [items]);
+  }, [boostItems]);
 
   const buy = async (sku: string) => {
     try {
@@ -87,11 +111,28 @@ export function ShopScreen({ token, me, onPurchased }: Props) {
   return (
     <div className="shop-screen">
       <ShopBoostBanner
-        catalogCount={items.length}
+        catalogCount={goldPacks.length + boostItems.length}
         activeCount={activeBoosts.length}
       />
 
       {error && <p className="error shop-error">{error}</p>}
+
+      <section className="shop-gold" aria-label="Пополнение золота">
+        <h3 className="shop-section-title">Пополнить золото</h3>
+        <p className="shop-gold__lead muted small">
+          Оплата только Telegram Stars. Зачисление сразу после оплаты.
+        </p>
+        <ul className="shop-gold__list">
+          {goldPacks.map((item) => (
+            <li key={item.sku}>
+              <GoldPackCard item={item} onBuy={() => void buy(item.sku)} />
+            </li>
+          ))}
+        </ul>
+        {!goldPacks.length && (
+          <p className="muted small">Пакеты золота скоро появятся в каталоге.</p>
+        )}
+      </section>
 
       {activeBoosts.length > 0 && (
         <section className="shop-active" aria-label="Активные усиления">
@@ -129,19 +170,19 @@ export function ShopScreen({ token, me, onPurchased }: Props) {
       )}
 
       <section className="shop-catalog" aria-label="Каталог усилений">
-        <h3 className="shop-section-title">Каталог</h3>
+        <h3 className="shop-section-title">Усиления за Stars</h3>
         <ul className="shop-catalog__list">
-          {sortedItems.map((item) => (
+          {sortedBoosts.map((item) => (
             <li key={item.sku}>
               <ShopOfferCard
                 item={item}
                 live={activeBoosts.some((b) => b.sku === item.sku)}
-                onBuy={() => buy(item.sku)}
+                onBuy={() => void buy(item.sku)}
               />
             </li>
           ))}
         </ul>
-        {!items.length && <p className="muted">Пока пусто</p>}
+        {!boostItems.length && <p className="muted">Пока пусто</p>}
       </section>
     </div>
   );

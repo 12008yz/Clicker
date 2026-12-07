@@ -2,13 +2,13 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { LootOpenCaseResponse, LootReward, LootStatusResponse } from "@tapforge/shared";
 import {
   buildCaseRouletteSequence,
-  LOOT_CASE_STANDARD_COST_DIAMONDS,
+  LOOT_CASE_STANDARD_COST_COINS,
   LOOT_CASE_STANDARD_ID,
   LOOT_CASE_WELCOME_ID,
   LOOT_CASE_ROULETTE_STUBS,
   LOOT_STANDARD_CASE_TIERS,
   LOOT_WELCOME_CASE_TIERS,
-  LOOT_WHEEL_COST_DIAMONDS,
+  LOOT_WHEEL_COST_COINS,
   wheelSegmentIndex,
 } from "@tapforge/shared";
 import { openLootCase, spinLootWheel } from "../api";
@@ -21,13 +21,17 @@ import "./LootPlayPanel.css";
 
 type Props = {
   token: string;
-  diamonds: bigint;
+  coinsBalance: bigint;
   status: LootStatusResponse | null;
   pendingTaps?: number;
   beforeSpend?: () => Promise<boolean>;
   onStatus: (next: LootStatusResponse) => void;
-  onProfile: (patch: { coins: string; diamonds: string }) => void;
+  onProfile: (patch: { coins: string }) => void;
 };
+
+function formatGold(n: number | bigint): string {
+  return Number(n).toLocaleString("ru-RU");
+}
 
 function uniqueDrops(rewards: LootReward[]): LootReward[] {
   const seen = new Set<string>();
@@ -41,7 +45,7 @@ function uniqueDrops(rewards: LootReward[]): LootReward[] {
 }
 
 function lootErrorMessage(key: string): string {
-  if (key === "insufficient_diamonds") return "Не хватает";
+  if (key === "insufficient_coins") return "Не хватает золота";
   if (key === "welcome_already_claimed") {
     return "Стартовый сундук уже открыт сегодня — загляни завтра.";
   }
@@ -50,7 +54,7 @@ function lootErrorMessage(key: string): string {
 
 export function LootPlayPanel({
   token,
-  diamonds,
+  coinsBalance,
   status,
   pendingTaps = 0,
   beforeSpend,
@@ -96,18 +100,19 @@ export function LootPlayPanel({
   );
 
   const standardCost =
-    status?.standardCaseCostDiamonds ?? LOOT_CASE_STANDARD_COST_DIAMONDS;
+    status?.standardCaseCostCoins ?? LOOT_CASE_STANDARD_COST_COINS;
+  const wheelCost = status?.wheelCostCoins ?? LOOT_WHEEL_COST_COINS;
 
   const patchStatus = useCallback(
     (welcomeCaseAvailable: boolean) => {
       onStatus({
         welcomeCaseAvailable,
-        wheelCostDiamonds: status?.wheelCostDiamonds ?? LOOT_WHEEL_COST_DIAMONDS,
-        standardCaseCostDiamonds: standardCost,
+        wheelCostCoins: wheelCost,
+        standardCaseCostCoins: standardCost,
         wheelSegmentIds: status?.wheelSegmentIds ?? [],
       });
     },
-    [onStatus, standardCost, status],
+    [onStatus, standardCost, status?.wheelSegmentIds, wheelCost],
   );
 
   const finishCaseOpen = useCallback(() => {
@@ -115,10 +120,7 @@ export function LootPlayPanel({
     if (!pending) return;
     setCaseReward(pending.reward);
     setOpenedCase(pending.caseId);
-    onProfile({
-      coins: pending.profile.coins,
-      diamonds: pending.profile.diamonds,
-    });
+    onProfile({ coins: pending.profile.coins });
     patchStatus(pending.welcomeCaseAvailable);
     pendingCaseRef.current = null;
     setCaseRoulette(null);
@@ -132,7 +134,7 @@ export function LootPlayPanel({
   }, []);
 
   const onWheel = useCallback(async () => {
-    if (wheelBusy || pendingTaps > 0 || diamonds < BigInt(LOOT_WHEEL_COST_DIAMONDS)) return;
+    if (wheelBusy || pendingTaps > 0 || coinsBalance < BigInt(wheelCost)) return;
     setWheelBusy(true);
     setWheelError(null);
     setWheelReward(null);
@@ -142,7 +144,7 @@ export function LootPlayPanel({
         const drained = await beforeSpend();
         if (!drained) {
           setWheelError(
-            "Не удалось синхронизировать клики. Вернись в кузницу или подожди.",
+            "Не удалось синхронизировать клики. Вернись на главную или подожди.",
           );
           setWheelBusy(false);
           return;
@@ -154,10 +156,7 @@ export function LootPlayPanel({
         setWheelSpinning(false);
         setWheelIndex(idx >= 0 ? idx : 0);
         setWheelReward(res.reward);
-        onProfile({
-          coins: res.profile.coins,
-          diamonds: res.profile.diamonds,
-        });
+        onProfile({ coins: res.profile.coins });
         patchStatus(res.welcomeCaseAvailable);
         setWheelBusy(false);
       }, 3200);
@@ -167,7 +166,16 @@ export function LootPlayPanel({
       setWheelError(lootErrorMessage(key));
       setWheelBusy(false);
     }
-  }, [beforeSpend, diamonds, onProfile, patchStatus, pendingTaps, token, wheelBusy]);
+  }, [
+    beforeSpend,
+    coinsBalance,
+    onProfile,
+    patchStatus,
+    pendingTaps,
+    token,
+    wheelBusy,
+    wheelCost,
+  ]);
 
   const onCase = useCallback(
     async (caseId: typeof LOOT_CASE_WELCOME_ID | typeof LOOT_CASE_STANDARD_ID) => {
@@ -175,9 +183,9 @@ export function LootPlayPanel({
       if (
         standardCost > 0 &&
         caseId === LOOT_CASE_STANDARD_ID &&
-        diamonds < BigInt(standardCost)
+        coinsBalance < BigInt(standardCost)
       ) {
-        setCaseError("Не хватает");
+        setCaseError("Не хватает золота");
         return;
       }
       setCaseBusy(true);
@@ -193,7 +201,7 @@ export function LootPlayPanel({
           const drained = await beforeSpend();
           if (!drained) {
             setCaseError(
-              "Не удалось синхронизировать клики. Вернись в кузницу или подожди.",
+              "Не удалось синхронизировать клики. Вернись на главную или подожди.",
             );
             setCaseBusy(false);
             setOpeningCase(null);
@@ -213,13 +221,13 @@ export function LootPlayPanel({
         setOpeningCase(null);
       }
     },
-    [beforeSpend, caseBusy, diamonds, pendingTaps, standardCost, token],
+    [beforeSpend, caseBusy, coinsBalance, pendingTaps, standardCost, token],
   );
 
   const welcomeFree = status == null ? true : status.welcomeCaseAvailable;
   const canAffordStandard =
-    standardCost <= 0 || diamonds >= BigInt(standardCost);
-  const canAffordWheel = diamonds >= BigInt(LOOT_WHEEL_COST_DIAMONDS);
+    standardCost <= 0 || coinsBalance >= BigInt(standardCost);
+  const canAffordWheel = coinsBalance >= BigInt(wheelCost);
 
   return (
     <div className="loot-play-stack">
@@ -227,8 +235,7 @@ export function LootPlayPanel({
         <p className="rewards-step">Колесо</p>
         <h3 className="loot-play__title">Колесо фортуны</h3>
         <p className="muted small loot-play__lead">
-          {LOOT_WHEEL_COST_DIAMONDS} 💎 за спин — монеты или редкая заявка на
-          приз.
+          {formatGold(wheelCost)} золота за спин — призы или заявка на подарок.
         </p>
         <FortuneWheel highlightIndex={wheelIndex} spinning={wheelSpinning} />
         {wheelReward && !wheelSpinning && (
@@ -246,8 +253,8 @@ export function LootPlayPanel({
             : wheelSpinning
               ? "Крутим…"
               : !canAffordWheel
-                ? "Не хватает"
-                : `Крутить · ${LOOT_WHEEL_COST_DIAMONDS} 💎`}
+                ? "Не хватает золота"
+                : `Крутить · ${formatGold(wheelCost)} 🪙`}
         </button>
       </section>
 
@@ -255,8 +262,7 @@ export function LootPlayPanel({
         <p className="rewards-step">Кейсы</p>
         <h3 className="loot-play__title">Сундуки лавки</h3>
         <p className="muted small loot-play__lead">
-          Стартовый — раз в сутки. Клубный — {LOOT_CASE_STANDARD_COST_DIAMONDS}{" "}
-          💎 за открытие.
+          Стартовый — раз в сутки. Клубный — {formatGold(standardCost)} золота.
         </p>
         <div className="loot-cases-grid">
           <LootCaseCard
@@ -276,14 +282,14 @@ export function LootPlayPanel({
             title="Клубный кейс"
             badge="premium"
             priceLabel={
-              LOOT_CASE_STANDARD_COST_DIAMONDS > 0
-                ? `${LOOT_CASE_STANDARD_COST_DIAMONDS} 💎`
+              standardCost > 0
+                ? `${formatGold(standardCost)} 🪙`
                 : "Бесплатно"
             }
             drops={standardDrops}
             disabled={!canAffordStandard || pendingTaps > 0}
             disabledReason={
-              !canAffordStandard ? "insufficient_diamonds" : undefined
+              !canAffordStandard ? "insufficient_coins" : undefined
             }
             busy={caseBusy && openingCase === LOOT_CASE_STANDARD_ID}
             opened={openedCase === LOOT_CASE_STANDARD_ID}

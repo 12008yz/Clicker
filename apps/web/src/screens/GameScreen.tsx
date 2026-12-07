@@ -1,5 +1,7 @@
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { MeResponse } from "@tapforge/shared";
 import {
+  REWARD_SHOWCASE_SLIDES,
   coinsToNextLevel,
   estimateProfitPerHour,
   estimateProfitPerTap,
@@ -8,23 +10,29 @@ import {
 } from "@tapforge/shared";
 import { ActiveBoostStrip } from "../components/ActiveBoostStrip";
 import { ComboBadge } from "../components/ComboBadge";
-import { CharacterForge } from "../components/CharacterForge";
+import { RewardsCarousel } from "../components/RewardsCarousel";
 import { formatCoins } from "../lib/format";
 import type { TapFloat } from "../hooks/useTapBurst";
 import { rankLabel } from "../lib/rankLabel";
 import "./GameScreen.css";
 
+const LOBBY_GAMES = [
+  { id: "slots", icon: "🎰", title: "Слоты", note: "Скоро" },
+  { id: "roulette", icon: "🎡", title: "Рулетка", note: "Скоро" },
+  { id: "wheel", icon: "💎", title: "Колесо", note: "В лавке" },
+  { id: "cards", icon: "🃏", title: "Карты", note: "Скоро" },
+] as const;
+
 type Props = {
   me: MeResponse;
+  active: boolean;
   onTap: () => void;
-  onBoost: () => void;
   onQuests: () => void;
   questsBadge?: boolean;
   canTap: boolean;
   tired: boolean;
   pendingTaps: number;
   tapFloats: TapFloat[];
-  displayCoins: string;
   punch: boolean;
   comboDisplayMult: number;
   comboVisible: boolean;
@@ -32,19 +40,20 @@ type Props = {
 
 export function GameScreen({
   me,
+  active,
   onTap,
-  onBoost,
   onQuests,
   questsBadge,
   canTap,
   tired,
   pendingTaps,
   tapFloats,
-  displayCoins,
   punch,
   comboDisplayMult,
   comboVisible,
 }: Props) {
+  const [slide, setSlide] = useState(0);
+  const boostsRef = useRef<HTMLDivElement>(null);
   const rank = rankForLevel(me.profile.level);
   const hasAutoclick = me.boosts.some((b) => b.sku === "autoclick_2h");
   const perTap = estimateProfitPerTap(me.profile.level);
@@ -62,122 +71,198 @@ export function GameScreen({
       ? (displayEnergy / me.profile.energyMax) * 100
       : 0;
 
-  const hasBadges = me.doubleDayActive || me.profile.streakDays > 0;
+  const tapHint = tired
+    ? "Нет энергии — отдохни"
+    : !canTap
+      ? "Подождите…"
+      : "Нажми — быстрая ставка";
+
+  const handleChipPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
+    if (!canTap) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    onTap();
+  };
+
+  const handleChipKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (!canTap) return;
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    onTap();
+  };
 
   return (
-    <div className="game-screen game-screen--full">
-      <header className="game-hud">
-        <div className="game-hud__panel game-panel">
-          <div className="game-hud__top">
-            <div className="game-hud__chip game-hud__chip--coins">
-              <span className="coin-ico" aria-hidden />
-              <span className="game-hud__coins">
-                {Number(displayCoins).toLocaleString("ru-RU")}
-              </span>
-            </div>
-            <div className="game-hud__chip game-hud__chip--diamonds">
-              <span className="diamond-ico diamond-ico--hud" aria-hidden />
-              <span className="game-hud__diamonds">
-                {Number(me.profile.diamonds ?? "0").toLocaleString("ru-RU")}
-              </span>
-            </div>
-            <div className="game-hud__chip game-hud__chip--level">
-              <span className="game-hud__rank">{rankLabel(rank.tier)}</span>
-              <span className="game-hud__level">Ур. {me.profile.level}</span>
-            </div>
-          </div>
-          <div className="game-hud__xp-row">
-            <span className="game-hud__xp-label">Опыт</span>
-            <div
-              className="game-hud__xp game-bar"
-              role="progressbar"
-              aria-valuenow={Math.round(levelPct)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label="Прогресс уровня"
-            >
-              <div
-                className="game-bar__fill"
-                style={{ width: `${levelPct}%` }}
-              />
-            </div>
-            <span className="game-hud__xp-pct">{Math.floor(levelPct)}%</span>
-          </div>
-          <ul className="game-hud__stats" aria-label="Статистика">
-            <li>
-              <span className="game-hud__stat-k">удар</span>
-              <span className="game-hud__stat-v">+{perTap}</span>
-            </li>
-            <li>
-              <span className="game-hud__stat-k">до апа</span>
-              <span className="game-hud__stat-v">
-                {formatCompact(Number(toNext))}
-              </span>
-            </li>
-            <li>
-              <span className="game-hud__stat-k">/ час</span>
-              <span className="game-hud__stat-v">
-                +{formatCompact(perHour)}
-              </span>
-            </li>
-          </ul>
-          {hasBadges && (
-            <div className="game-hud__badges">
-              {me.doubleDayActive && (
-                <span className="game-hud__pill game-hud__pill--x2">×2 день</span>
-              )}
-              {me.profile.streakDays > 0 && (
-                <span className="game-hud__pill">
-                  🔥 {me.profile.streakDays} дн.
-                </span>
-              )}
-            </div>
+    <div className="game-screen game-screen--casino">
+      <header className="casino-home__head">
+        <div>
+          <p className="casino-home__eyebrow">Live</p>
+          <h1 className="casino-home__title">Главная</h1>
+        </div>
+        <div className="casino-home__badges-inline">
+          {me.doubleDayActive && (
+            <span className="casino-pill casino-pill--gold">×2 день</span>
+          )}
+          {me.profile.streakDays > 0 && (
+            <span className="casino-pill">🔥 {me.profile.streakDays}</span>
           )}
         </div>
       </header>
 
-      <ActiveBoostStrip me={me} />
-
-      <div className="play-stage">
-        <div className="play-stage__vignette" aria-hidden />
-        <div className="play-stage__platform" aria-hidden />
-        <CharacterForge
-          me={me}
-          onTap={onTap}
-          disabled={!canTap}
-          tired={tired}
-          punch={punch}
-        />
-        {tapFloats.map((f, i) => (
-          <p
-            key={f.id}
-            className="float-earn"
-            style={{
-              marginLeft: `${(i % 3) * 12 - 12}px`,
-              animationDelay: `${i * 0.04}s`,
-            }}
+      <div className="casino-wallet game-panel">
+        <div className="casino-wallet__meta">
+          <span className="casino-wallet__rank">{rankLabel(rank.tier)}</span>
+          <span className="casino-wallet__sep">·</span>
+          <span>Ур. {me.profile.level}</span>
+          <span className="casino-wallet__sep">·</span>
+          <span>+{perTap} за тап</span>
+        </div>
+        <div className="casino-wallet__xp-row">
+          <span className="casino-wallet__xp-label">VIP</span>
+          <div
+            className="casino-wallet__xp game-bar"
+            role="progressbar"
+            aria-valuenow={Math.round(levelPct)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Прогресс уровня"
           >
-            +{formatCoins(f.amount)}
-          </p>
-        ))}
-        <ComboBadge displayMult={comboDisplayMult} visible={comboVisible} />
-        <button
-          type="button"
-          className="quests-fab"
-          onClick={onQuests}
-          aria-label="Задания"
-        >
-          <span className="quests-fab__icon" aria-hidden>
-            ✓
-          </span>
-          {questsBadge ? <span className="quests-fab__badge" aria-hidden /> : null}
-        </button>
-        <button type="button" className="boost-fab" onClick={onBoost}>
-          🚀 Усиление
-        </button>
+            <div
+              className="game-bar__fill game-bar__fill--gold"
+              style={{ width: `${levelPct}%` }}
+            />
+          </div>
+          <span className="casino-wallet__xp-pct">{Math.floor(levelPct)}%</span>
+        </div>
+        <ul className="casino-wallet__stats" aria-label="Статистика">
+          <li>
+            <span className="casino-wallet__stat-k">ставка</span>
+            <span className="casino-wallet__stat-v">+{perTap}</span>
+          </li>
+          <li>
+            <span className="casino-wallet__stat-k">до уровня</span>
+            <span className="casino-wallet__stat-v">
+              {formatCompact(Number(toNext))}
+            </span>
+          </li>
+          <li>
+            <span className="casino-wallet__stat-k">пассив / ч</span>
+            <span className="casino-wallet__stat-v">
+              +{formatCompact(perHour)}
+            </span>
+          </li>
+        </ul>
       </div>
 
-      <div className="energy-row game-resource">
+      <div className="casino-home__banner">
+        <RewardsCarousel
+          slides={REWARD_SHOWCASE_SLIDES}
+          active={active}
+          index={slide}
+          onIndex={setSlide}
+        />
+      </div>
+
+      <section className="casino-lobby" aria-label="Игры">
+        <div className="casino-lobby__head">
+          <h2 className="casino-lobby__title">Зал игр</h2>
+          <span className="casino-lobby__hint muted small">скоро больше столов</span>
+        </div>
+        <p className="casino-lobby__stand muted small">
+          Колесо и сундуки — во вкладке «Лавка». Здесь появятся слоты и столы.
+        </p>
+        <div className="casino-lobby__grid">
+          {LOBBY_GAMES.map((g) => (
+            <div key={g.id} className="casino-lobby__tile">
+              <span className="casino-lobby__tile-icon" aria-hidden>
+                {g.icon}
+              </span>
+              <span className="casino-lobby__tile-title">{g.title}</span>
+              <span className="casino-lobby__tile-note">{g.note}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div ref={boostsRef} id="active-boosts">
+        <ActiveBoostStrip me={me} />
+      </div>
+
+      <section className="casino-play game-panel" aria-label="Быстрая игра">
+        <div className="casino-play__head">
+          <p className="casino-play__label">Быстрая ставка</p>
+          <span className="casino-play__hint muted small">{tapHint}</span>
+        </div>
+        <div className="casino-play__stage">
+          <div className="casino-play__glow" aria-hidden />
+          <div className="casino-play__pulse" aria-hidden />
+          {tapFloats.map((f, i) => (
+            <p
+              key={f.id}
+              className="float-earn float-earn--gold"
+              style={{
+                marginLeft: `${(i % 3) * 12 - 12}px`,
+                animationDelay: `${i * 0.04}s`,
+              }}
+            >
+              +{formatCoins(f.amount)}
+            </p>
+          ))}
+          <ComboBadge displayMult={comboDisplayMult} visible={comboVisible} />
+          <button
+            type="button"
+            className={[
+              "casino-chip-btn",
+              punch ? "casino-chip-btn--punch" : "",
+              tired ? "casino-chip-btn--tired" : "",
+              !canTap ? "casino-chip-btn--wait" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            disabled={!canTap}
+            onPointerDown={handleChipPointerDown}
+            onKeyDown={handleChipKeyDown}
+            aria-label={tapHint}
+          >
+            <span className="casino-chip-btn__face">
+              <span className="casino-chip-btn__logo" aria-hidden>
+                ♠
+              </span>
+              <span className="casino-chip-btn__text">Играть</span>
+            </span>
+          </button>
+        </div>
+        <div className="casino-play__actions">
+          <button
+            type="button"
+            className="casino-play__action"
+            onClick={onQuests}
+            aria-label="Задания"
+          >
+            <span className="casino-play__action-icon" aria-hidden>
+              ◎
+            </span>
+            <span className="casino-play__action-label">Задания</span>
+            {questsBadge ? <span className="casino-play__action-badge" aria-hidden /> : null}
+          </button>
+          <button
+            type="button"
+            className="casino-play__action casino-play__action--boost"
+            onClick={() =>
+              boostsRef.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest",
+              })
+            }
+          >
+            <span className="casino-play__action-icon" aria-hidden>
+              ★
+            </span>
+            <span className="casino-play__action-label">Усиления</span>
+          </button>
+        </div>
+      </section>
+
+      <div className="energy-row game-resource energy-row--casino">
         <span className="energy-row__bolt" aria-hidden>
           ⚡
         </span>

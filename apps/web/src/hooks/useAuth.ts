@@ -8,7 +8,7 @@ import {
   persistSession,
   syncTelegramIdFromMe,
 } from "../authSession";
-import { getTelegramWebApp, isTelegramMiniApp } from "../telegram";
+import { getTelegramWebApp, readTelegramInitData } from "../telegram";
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([
@@ -17,6 +17,36 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
       window.setTimeout(() => reject(new Error("request_timeout")), ms);
     }),
   ]);
+}
+
+function clearTelegramStubSession(): void {
+  try {
+    sessionStorage.removeItem("initParams");
+  } catch {
+    /* ignore */
+  }
+}
+
+async function shouldUseTelegramLogin(): Promise<boolean> {
+  const initData = await readTelegramInitData();
+  return initData.length > 0;
+}
+
+function isRecoverableWithMock(msg: string): boolean {
+  return (
+    msg === "telegram_init_data_missing" ||
+    msg.includes("invalid_init_data") ||
+    msg === "request_timeout" ||
+    msg === "session_stale" ||
+    msg === "session_expired" ||
+    msg.includes("invalid_token") ||
+    msg.includes("unauthorized") ||
+    msg.includes("_401") ||
+    msg.includes("bot_token_invalid") ||
+    msg.includes("bot_not_configured") ||
+    msg.includes("_503") ||
+    msg === "mock_disabled"
+  );
 }
 
 export function useAuth() {
@@ -35,21 +65,32 @@ export function useAuth() {
     return fresh;
   }, []);
 
+  const loginMockDev = useCallback(async () => {
+    clearTelegramStubSession();
+    localStorage.removeItem(TOKEN_KEY);
+    const auth = await loginMock();
+    persistSession(auth.token, auth.me);
+    setToken(auth.token);
+    setMe(auth.me);
+    setMode("mock");
+    setError(null);
+    return auth;
+  }, []);
+
   useEffect(() => {
     const tg = getTelegramWebApp();
     tg?.ready();
     tg?.expand();
 
-    // Только реальный Mini App (initData/user), не скрипт telegram-web-app.js в обычном браузере.
-    const telegramEnv = isTelegramMiniApp() || hasTelegramWebAppShell();
     let cancelled = false;
 
     (async () => {
       try {
         setError(null);
+        const telegramLogin = await shouldUseTelegramLogin();
         let t: string | null = null;
 
-        if (telegramEnv) {
+        if (telegramLogin) {
           const auth = await withTimeout(loginFromTelegramInitData(), 20_000);
           t = auth.token;
           if (!cancelled) {
@@ -58,7 +99,6 @@ export function useAuth() {
             setMode("telegram");
             setLoading(false);
           }
-          // Токен уже от /auth/telegram — refresh подтягивает логин дня в топ.
           void refreshMe(t).catch(() => {});
           return;
         }
@@ -85,8 +125,10 @@ export function useAuth() {
         if (cancelled) return;
         const msg = e instanceof Error ? e.message : "auth_error";
 
+        const telegramShell = hasTelegramWebAppShell();
+
         if (
-          telegramEnv &&
+          telegramShell &&
           (msg.includes("invalid_init_data") ||
             msg.includes("session_stale") ||
             msg.includes("invalid_token") ||
@@ -107,21 +149,28 @@ export function useAuth() {
           }
         }
 
+        if (import.meta.env.DEV && isRecoverableWithMock(msg)) {
+          try {
+            await loginMockDev();
+            return;
+          } catch {
+            /* fall through */
+          }
+        }
+
         localStorage.removeItem(TOKEN_KEY);
         setToken(null);
         setMe(null);
         if (msg === "telegram_init_data_missing") {
-          setError(
-            telegramEnv
-              ? "bot_token_invalid"
-              : "open_from_telegram",
-          );
+          setError(telegramShell ? "bot_token_invalid" : "open_from_telegram");
         } else if (msg.includes("invalid_init_data")) {
           setError("bot_token_invalid");
         } else if (msg.includes("_401") || msg === "session_stale") {
           setError("session_expired");
         } else if (msg === "request_timeout") {
           setError("request_timeout");
+        } else if (msg === "mock_disabled") {
+          setError("mock_disabled");
         } else {
           setError(msg);
         }
@@ -133,7 +182,7 @@ export function useAuth() {
     return () => {
       cancelled = true;
     };
-  }, [refreshMe]);
+  }, [loginMockDev, refreshMe]);
 
   const reloginTelegram = useCallback(async () => {
     const auth = await loginFromTelegramInitData();
@@ -143,5 +192,15 @@ export function useAuth() {
     return auth.token;
   }, []);
 
-  return { token, me, setMe, mode, error, loading, refreshMe, reloginTelegram };
+  return {
+    token,
+    me,
+    setMe,
+    mode,
+    error,
+    loading,
+    refreshMe,
+    reloginTelegram,
+    loginMockDev,
+  };
 }

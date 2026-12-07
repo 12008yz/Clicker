@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
 import {
-  LOOT_CASE_STANDARD_COST_DIAMONDS,
+  LOOT_CASE_STANDARD_COST_COINS,
   LOOT_CASE_STANDARD_ID,
   LOOT_CASE_WELCOME_ID,
-  LOOT_WHEEL_COST_DIAMONDS,
+  LOOT_WHEEL_COST_COINS,
   LOOT_WHEEL_SEGMENTS,
   type LootReward,
   isWelcomeCaseAvailableToday,
@@ -43,8 +43,8 @@ export async function getLootStatus(userId: string): Promise<LootStatusResponse>
   });
   return {
     welcomeCaseAvailable: isWelcomeCaseAvailableToday(profile.welcomeCaseOpenedAt),
-    wheelCostDiamonds: LOOT_WHEEL_COST_DIAMONDS,
-    standardCaseCostDiamonds: LOOT_CASE_STANDARD_COST_DIAMONDS,
+    wheelCostCoins: LOOT_WHEEL_COST_COINS,
+    standardCaseCostCoins: LOOT_CASE_STANDARD_COST_COINS,
     wheelSegmentIds: LOOT_WHEEL_SEGMENTS.map((s) => s.id),
   };
 }
@@ -53,7 +53,7 @@ async function applyReward(
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
   userId: string,
   source: string,
-  diamondsSpent: number,
+  entryFeeCoins: number,
   reward: LootReward,
 ): Promise<ReturnType<typeof toGameProfile>> {
   const { coinsDelta, voucherId } = rewardToPayload(reward);
@@ -74,7 +74,7 @@ async function applyReward(
       rewardTitle: reward.title,
       voucherId,
       coinsAwarded: coinsDelta > 0n ? coinsDelta : null,
-      diamondsSpent,
+      diamondsSpent: entryFeeCoins,
     },
   });
 
@@ -88,8 +88,9 @@ export async function spinWheel(
     await tx.$executeRaw`SELECT user_id FROM profiles WHERE user_id = ${userId} FOR UPDATE`;
 
     const profile = await tx.profile.findUniqueOrThrow({ where: { userId } });
-    if (profile.diamonds < BigInt(LOOT_WHEEL_COST_DIAMONDS)) {
-      return { error: "insufficient_diamonds" };
+    const fee = BigInt(LOOT_WHEEL_COST_COINS);
+    if (profile.coins < fee) {
+      return { error: "insufficient_coins" };
     }
 
     const segment = rollWheel(secureRnd);
@@ -104,11 +105,17 @@ export async function spinWheel(
     await tx.profile.update({
       where: { userId },
       data: {
-        diamonds: profile.diamonds - BigInt(LOOT_WHEEL_COST_DIAMONDS),
+        coins: profile.coins - fee,
       },
     });
 
-    const gameProfile = await applyReward(tx, userId, "wheel", LOOT_WHEEL_COST_DIAMONDS, reward);
+    const gameProfile = await applyReward(
+      tx,
+      userId,
+      "wheel",
+      LOOT_WHEEL_COST_COINS,
+      reward,
+    );
 
     const welcomeRow = await tx.profile.findUniqueOrThrow({
       where: { userId },
@@ -121,7 +128,7 @@ export async function spinWheel(
     return {
       segmentId: segment.id,
       reward,
-      diamondsSpent: LOOT_WHEEL_COST_DIAMONDS,
+      coinsSpent: LOOT_WHEEL_COST_COINS,
       welcomeCaseAvailable,
       profile: gameProfile,
     };
@@ -140,20 +147,20 @@ export async function openCase(
     await tx.$executeRaw`SELECT user_id FROM profiles WHERE user_id = ${userId} FOR UPDATE`;
 
     const profile = await tx.profile.findUniqueOrThrow({ where: { userId } });
-    let diamondsSpent = 0;
+    let coinsSpent = 0;
 
     if (caseId === LOOT_CASE_WELCOME_ID) {
       if (!isWelcomeCaseAvailableToday(profile.welcomeCaseOpenedAt)) {
         return { error: "welcome_already_claimed" };
       }
-    } else if (LOOT_CASE_STANDARD_COST_DIAMONDS > 0) {
-      diamondsSpent = LOOT_CASE_STANDARD_COST_DIAMONDS;
-      if (profile.diamonds < BigInt(diamondsSpent)) {
-        return { error: "insufficient_diamonds" };
+    } else if (LOOT_CASE_STANDARD_COST_COINS > 0) {
+      coinsSpent = LOOT_CASE_STANDARD_COST_COINS;
+      if (profile.coins < BigInt(coinsSpent)) {
+        return { error: "insufficient_coins" };
       }
       await tx.profile.update({
         where: { userId },
-        data: { diamonds: profile.diamonds - BigInt(diamondsSpent) },
+        data: { coins: profile.coins - BigInt(coinsSpent) },
       });
     }
 
@@ -173,7 +180,7 @@ export async function openCase(
       tx,
       userId,
       caseId === LOOT_CASE_WELCOME_ID ? "case_welcome" : "case_standard",
-      diamondsSpent,
+      coinsSpent,
       reward,
     );
 
@@ -188,7 +195,7 @@ export async function openCase(
     return {
       caseId,
       reward,
-      diamondsSpent,
+      coinsSpent,
       welcomeCaseAvailable,
       profile: gameProfile,
     };

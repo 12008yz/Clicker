@@ -3,21 +3,25 @@ import {
   SKU_AUTOCLICK_2H,
   SKU_MULT_X2_1H,
   SKU_OFFLINE_FULL_8H,
+  applyXpGain,
+  GOLD_PACK_CATALOG,
   parseSeasonPremiumSku,
 } from "@tapforge/shared";
+import type { Prisma } from "@prisma/client";
 import { Bot } from "grammy";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { grantBoost } from "./boost.js";
 import { grantSeasonPremium } from "./season.js";
 
-const CATALOG_SEED = [
+const BOOST_CATALOG_SEED = [
   {
     sku: SKU_AUTOCLICK_2H,
     starsPrice: 50,
     durationSec: 2 * 60 * 60,
     title: "Автоклик 2 часа",
     description: "Усилитель в игре TapForge. Сервер начисляет очки, пока буст активен.",
+    coinsGrant: null as bigint | null,
   },
   {
     sku: SKU_MULT_X2_1H,
@@ -25,6 +29,7 @@ const CATALOG_SEED = [
     durationSec: 60 * 60,
     title: "Усилитель ×2 (1 час)",
     description: "Удваивает клики, автоклик и офлайн на 1 час.",
+    coinsGrant: null,
   },
   {
     sku: SKU_OFFLINE_FULL_8H,
@@ -32,15 +37,69 @@ const CATALOG_SEED = [
     durationSec: 8 * 60 * 60,
     title: "Офлайн 100% (8 ч)",
     description: "Пока активен — офлайн капает как в игре, до 8 часов.",
+    coinsGrant: null,
   },
 ] as const;
 
+async function grantCoinsFromPurchase(
+  userId: string,
+  amount: bigint,
+  tx: Prisma.TransactionClient,
+): Promise<void> {
+  const profile = await tx.profile.findUniqueOrThrow({ where: { userId } });
+  const leveled = applyXpGain(profile.level, profile.xp, amount);
+  await tx.profile.update({
+    where: { userId },
+    data: {
+      coins: profile.coins + amount,
+      level: leveled.level,
+      xp: leveled.xp,
+    },
+  });
+}
+
 export async function ensureCatalogSeeded() {
-  for (const item of CATALOG_SEED) {
+  for (const item of BOOST_CATALOG_SEED) {
     await prisma.boostCatalog.upsert({
       where: { sku: item.sku },
-      create: item,
-      update: { title: item.title, description: item.description, starsPrice: item.starsPrice, durationSec: item.durationSec },
+      create: {
+        sku: item.sku,
+        starsPrice: item.starsPrice,
+        durationSec: item.durationSec,
+        title: item.title,
+        description: item.description,
+        coinsGrant: item.coinsGrant,
+      },
+      update: {
+        title: item.title,
+        description: item.description,
+        starsPrice: item.starsPrice,
+        durationSec: item.durationSec,
+        coinsGrant: item.coinsGrant,
+      },
+    });
+  }
+
+  for (const pack of GOLD_PACK_CATALOG) {
+    const grant = BigInt(pack.coinsGrant);
+    await prisma.boostCatalog.upsert({
+      where: { sku: pack.sku },
+      create: {
+        sku: pack.sku,
+        starsPrice: pack.starsPrice,
+        durationSec: 0,
+        title: pack.title,
+        description: pack.description,
+        coinsGrant: grant,
+      },
+      update: {
+        title: pack.title,
+        description: pack.description,
+        starsPrice: pack.starsPrice,
+        durationSec: 0,
+        coinsGrant: grant,
+        active: true,
+      },
     });
   }
 }
@@ -56,6 +115,9 @@ export async function listShop(): Promise<ShopItem[]> {
     description: r.description,
     starsPrice: r.starsPrice,
     durationSec: r.durationSec,
+    ...(r.coinsGrant != null && r.coinsGrant > 0n
+      ? { coinsGrant: r.coinsGrant.toString() }
+      : {}),
   }));
 }
 
@@ -117,6 +179,11 @@ export async function fulfillPurchase(
       data: { status: "completed", telegramPaymentChargeId: chargeId },
     });
 
+    if (item.coinsGrant != null && item.coinsGrant > 0n) {
+      await grantCoinsFromPurchase(purchase.userId, item.coinsGrant, tx);
+      return;
+    }
+
     const seasonId = parseSeasonPremiumSku(item.sku);
     if (seasonId) {
       await grantSeasonPremium(purchase.userId, seasonId, tx);
@@ -124,4 +191,22 @@ export async function fulfillPurchase(
       await grantBoost(purchase.userId, item.sku, item.durationSec, tx);
     }
   });
+}
+
+/** Для ответа бота после оплаты. */
+export async function purchaseFulfillmentKind(
+  purchaseId: string,
+): Promise<"gold" | "season" | "boost" | null> {
+  const purchase = await prisma.purchase.findUnique({
+    where: { id: purchaseId },
+    include: { user: false },
+  });
+  if (!purchase) return null;
+  const item = await prisma.boostCatalog.findUnique({
+    where: { sku: purchase.sku },
+  });
+  if (!item) return null;
+  if (item.coinsGrant != null && item.coinsGrant > 0n) return "gold";
+  if (parseSeasonPremiumSku(item.sku)) return "season";
+  return "boost";
 }

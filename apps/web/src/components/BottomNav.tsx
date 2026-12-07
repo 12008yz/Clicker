@@ -1,6 +1,6 @@
 import "./BottomNav.css";
 
-export type Tab = "game" | "mine" | "friends" | "rewards" | "shop";
+export type Tab = "game" | "slots" | "rewards" | "friends" | "mine";
 
 type Item = {
   id: Tab;
@@ -12,49 +12,40 @@ function stroke(active: boolean) {
   return active ? "var(--nav-active)" : "var(--nav-icon)";
 }
 
-function IconForge({ active }: { active: boolean }) {
+function IconHome({ active }: { active: boolean }) {
   const c = stroke(active);
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
       <path
-        d="M7 14h10l-1.5 5h-7L7 14Z"
+        d="M5 10.5 12 5l7 5.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6h-6v6H6.5A1.5 1.5 0 0 1 5 19v-8.5Z"
         stroke={c}
         strokeWidth="1.75"
         strokeLinejoin="round"
       />
-      <path
-        d="M9 14V9.5c0-1.5 1.2-2.5 3-2.5s3 1 2.5V14"
-        stroke={c}
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-      <path
-        d="M12 7V4M10 5.5l2-1.5 2 1.5"
-        stroke={c}
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <circle cx="17.5" cy="8" r="2.25" stroke={c} strokeWidth="1.5" />
+      <circle cx="19.25" cy="8" r="0.55" fill={c} />
     </svg>
   );
 }
 
-function IconShop({ active }: { active: boolean }) {
+function IconSlots({ active }: { active: boolean }) {
   const c = stroke(active);
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M5 10h14l-1 9H6L5 10Z"
+      <rect
+        x="4"
+        y="5"
+        width="16"
+        height="14"
+        rx="2.5"
         stroke={c}
         strokeWidth="1.75"
-        strokeLinejoin="round"
       />
-      <path
-        d="M9 10V7a3 3 0 0 1 6 0v3"
-        stroke={c}
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
+      <path d="M4 10h16" stroke={c} strokeWidth="1.75" />
+      <circle cx="8.5" cy="13.5" r="1.25" fill={c} />
+      <circle cx="12" cy="13.5" r="1.25" fill={c} />
+      <circle cx="15.5" cy="13.5" r="1.25" fill={c} />
+      <path d="M9 3.5v2M15 3.5v2" stroke={c} strokeWidth="1.75" strokeLinecap="round" />
     </svg>
   );
 }
@@ -125,8 +116,8 @@ function IconUser({ active }: { active: boolean }) {
 }
 
 const items: Item[] = [
-  { id: "game", label: "Кузница", Icon: IconForge },
-  { id: "shop", label: "Буст", Icon: IconShop },
+  { id: "game", label: "Главная", Icon: IconHome },
+  { id: "slots", label: "Слоты", Icon: IconSlots },
   { id: "rewards", label: "Лавка", Icon: IconGift },
   { id: "friends", label: "Топ", Icon: IconTrophy },
   { id: "mine", label: "Профиль", Icon: IconUser },
@@ -149,7 +140,7 @@ export function BottomNav({ tab, onTab }: Props) {
               key={item.id}
               type="button"
               className={`bottom-nav__btn${active ? " bottom-nav__btn--active" : ""}${
-                item.id === "game" ? " bottom-nav__btn--forge" : ""
+                item.id === "game" ? " bottom-nav__btn--home" : ""
               }`}
               aria-current={active ? "page" : undefined}
               onClick={() => {

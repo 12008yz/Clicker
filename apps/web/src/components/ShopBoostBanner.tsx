@@ -25,12 +25,14 @@ export function ShopBoostBanner({
       <div className="shop-banner__scrim" aria-hidden />
       <div className="shop-banner__body">
         <p className="shop-banner__eyebrow">
-          {loading ? "…" : "TapForge · Stars"}
+          {loading ? "…" : "TapForge · Касса"}
         </p>
         <h2 id="shop-banner-title" className="shop-banner__title">
-          Разожги кузницу
+          Золото и усиления
         </h2>
-        <p className="shop-banner__lead">Бусты за Stars · только в Telegram</p>
+        <p className="shop-banner__lead">
+          Пополнение кошелька за Telegram Stars
+        </p>
         {!loading && (
           <div className="shop-banner__chips">
             <span className="shop-banner__chip">

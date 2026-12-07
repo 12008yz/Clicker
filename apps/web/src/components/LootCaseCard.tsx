@@ -11,7 +11,7 @@ const CASE_ART: Record<LootCaseVariant, string> = {
 
 export type LootCaseDisabledReason =
   | "welcome_cooldown"
-  | "insufficient_diamonds";
+  | "insufficient_coins";
 
 type Props = {
   variant: LootCaseVariant;
@@ -41,7 +41,7 @@ export function LootCaseCard({
   const [selectedDrop, setSelectedDrop] = useState<number | null>(null);
   const btnLabel = busy
     ? "Открываем…"
-    : disabled && disabledReason === "insufficient_diamonds"
+    : disabled && disabledReason === "insufficient_coins"
       ? "Не хватает"
       : disabled && disabledReason === "welcome_cooldown"
         ? "Завтра"

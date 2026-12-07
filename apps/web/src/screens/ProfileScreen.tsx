@@ -77,7 +77,7 @@ export function ProfileScreen({ token, me, onMe }: Props) {
   const displayName = useMemo(
     () =>
       me.user.firstName?.trim() ||
-      (me.user.username ? `@${me.user.username}` : "Кузнец"),
+      (me.user.username ? `@${me.user.username}` : "Игрок"),
     [me.user.firstName, me.user.username],
   );
 
@@ -92,7 +92,6 @@ export function ProfileScreen({ token, me, onMe }: Props) {
       : 0;
 
   const coinsFmt = Number(me.profile.coins).toLocaleString("ru-RU");
-  const diamondsFmt = Number(me.profile.diamonds ?? "0").toLocaleString("ru-RU");
 
   const chestHint = chest.claimed
     ? "Открыт на этой неделе"
@@ -189,13 +188,9 @@ export function ProfileScreen({ token, me, onMe }: Props) {
         </div>
 
         <div className="profile-page__stats">
-          <div className="profile-page__stat">
+          <div className="profile-page__stat profile-page__stat--wide">
             <span className="profile-page__stat-value">{coinsFmt}</span>
-            <span className="profile-page__stat-label">монет</span>
-          </div>
-          <div className="profile-page__stat">
-            <span className="profile-page__stat-value">{diamondsFmt}</span>
-            <span className="profile-page__stat-label">бриллиантов</span>
+            <span className="profile-page__stat-label">золото</span>
           </div>
           <div className="profile-page__stat">
             <span className="profile-page__stat-value">
@@ -446,7 +441,7 @@ export function ProfileScreen({ token, me, onMe }: Props) {
         onClose={() => setSheet(null)}
       >
         <p className="small">
-          TapForge — игровой кликер в Telegram. Монеты и бриллианты не выводятся и не
+          TapForge — казино в Telegram. Золото не выводится и не
           являются деньгами.
         </p>
         <p className="muted small">

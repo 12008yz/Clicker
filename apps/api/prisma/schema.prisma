@@ -93,10 +93,12 @@ model ChestState {
 model BoostCatalog {
   sku          String  @id
   starsPrice   Int     @map("stars_price")
-  durationSec  Int     @map("duration_sec")
+  durationSec  Int     @default(0) @map("duration_sec")
   title        String
   description  String
   active       Boolean @default(true)
+  /** Если задано — покупка за Stars начисляет золото (coins), не буст. */
+  coinsGrant   BigInt? @map("coins_grant")
 
   @@map("boost_catalog")
 }

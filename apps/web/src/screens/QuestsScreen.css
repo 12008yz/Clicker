@@ -42,6 +42,10 @@
   font-size: 0.8rem;
 }
 
+.quest-card__footer .quest-card__progress {
+  margin: 0;
+}
+
 .quest-card__done {
   margin: 0;
   color: var(--accent);

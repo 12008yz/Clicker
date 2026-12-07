@@ -28,10 +28,10 @@
   display: none;
 }
 
-/* Кузница: всё влезает в экран, без вертикального скролла */
-.app-main--forge {
-  overflow: hidden;
-  overscroll-behavior: none;
+/* Главная: казино-лобби со скроллом */
+.app-main--home {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 
 .app-tab-pane {

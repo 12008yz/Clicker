@@ -69,6 +69,8 @@ export type ShopItem = {
   description: string;
   starsPrice: number;
   durationSec: number;
+  /** Золото при покупке за Stars (пакет пополнения). */
+  coinsGrant?: string;
 };
 
 export type ShopInvoiceResponse = {
@@ -92,3 +94,4 @@ export * from "./legal.js";
 export * from "./exchange.js";
 export * from "./loot.js";
 export * from "./player.js";
+export * from "./gold-packs.js";

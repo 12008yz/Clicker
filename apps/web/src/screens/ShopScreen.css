@@ -19,6 +19,19 @@
   color: var(--text-muted);
 }
 
+.shop-gold__lead {
+  margin: -4px 0 10px;
+}
+
+.shop-gold__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .shop-active__list,
 .shop-catalog__list {
   list-style: none;

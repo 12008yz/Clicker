@@ -18,11 +18,11 @@ export function SplashScreen({ progress = 72 }: Props) {
         />
       </div>
       <h1 className="splash__title">{APP_NAME}</h1>
-      <p className="splash__tag">Кузница · чипы · техника</p>
+      <p className="splash__tag">Казино · главная · призы</p>
       <div className="splash__bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
         <div className="splash__fill" style={{ width: `${pct}%` }} />
       </div>
-      <p className="splash__hint">Загрузка кузницы… {pct}%</p>
+      <p className="splash__hint">Загрузка зала… {pct}%</p>
     </div>
   );
 }

@@ -79,7 +79,7 @@ export function LeaderboardScreen({ token, onOpenMyProfile }: Props) {
               ? ` · ${data.me.rank} место`
               : data.me.score > 0
                 ? " · ниже топ-50 (недельный счёт есть)"
-                : " · в топе нет активности за эту неделю — тапай в кузнице"}
+                : " · в топе нет активности за эту неделю — играй на главной"}
           </p>
         )}
       </header>

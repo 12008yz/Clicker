@@ -1,7 +1,12 @@
 import { gameDateKey } from "./game-day.js";
 
-export const LOOT_WHEEL_COST_DIAMONDS = 3;
-export const LOOT_CASE_STANDARD_COST_DIAMONDS = 8;
+export const LOOT_WHEEL_COST_COINS = 20_000;
+export const LOOT_CASE_STANDARD_COST_COINS = 50_000;
+
+/** @deprecated используй LOOT_WHEEL_COST_COINS */
+export const LOOT_WHEEL_COST_DIAMONDS = LOOT_WHEEL_COST_COINS;
+/** @deprecated используй LOOT_CASE_STANDARD_COST_COINS */
+export const LOOT_CASE_STANDARD_COST_DIAMONDS = LOOT_CASE_STANDARD_COST_COINS;
 export const LOOT_CASE_STANDARD_ID = "standard";
 export const LOOT_CASE_WELCOME_ID = "welcome";
 
@@ -308,15 +313,15 @@ export function isWelcomeCaseAvailableToday(
 
 export type LootStatusResponse = {
   welcomeCaseAvailable: boolean;
-  wheelCostDiamonds: number;
-  standardCaseCostDiamonds: number;
+  wheelCostCoins: number;
+  standardCaseCostCoins: number;
   wheelSegmentIds: string[];
 };
 
 export type LootSpinResponse = {
   segmentId: string;
   reward: LootReward;
-  diamondsSpent: number;
+  coinsSpent: number;
   welcomeCaseAvailable: boolean;
   profile: {
     coins: string;
@@ -333,7 +338,7 @@ export type LootSpinResponse = {
 export type LootOpenCaseResponse = {
   caseId: string;
   reward: LootReward;
-  diamondsSpent: number;
+  coinsSpent: number;
   welcomeCaseAvailable: boolean;
   profile: LootSpinResponse["profile"];
 };

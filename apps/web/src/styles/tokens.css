@@ -1,55 +1,68 @@
-/* TapForge — Club Night (Wingram-inspired, TapForge identity) */
+/* TapForge — modern premium casino (2020s: dark glass + single accent) */
 
 :root {
   --bg-0: #070b14;
   --bg-1: #0d1424;
   --bg-2: #121c30;
-  --bg-card: rgba(12, 24, 48, 0.72);
-  --bg-card-strong: rgba(18, 36, 72, 0.88);
-  --stroke: rgba(0, 170, 255, 0.14);
-  --stroke-strong: rgba(0, 170, 255, 0.28);
+  --bg-card: rgba(20, 20, 24, 0.65);
+  --bg-card-strong: rgba(28, 28, 32, 0.88);
+  --stroke: rgba(255, 255, 255, 0.06);
+  --stroke-strong: rgba(255, 255, 255, 0.12);
 
+  /* Primary CTA — как у топовых betting/casino apps */
+  --accent: #22c55e;
+  --accent-hover: #16a34a;
+  --accent-bright: #4ade80;
+  --accent-soft: rgba(34, 197, 94, 0.14);
+  --accent-glow: rgba(34, 197, 94, 0.35);
+
+  /* Золото только для сумм / монет, без «блестящих» кнопок */
+  --money: #facc15;
+  --money-dim: #a16207;
+  --money-soft: rgba(250, 204, 21, 0.12);
+
+  /* Telegram Stars — отдельный акцент иконки */
+  --stars: #fde047;
+
+  /* Синяя линия UI (фон Club Night) */
   --brand-cyan: #3bc9ff;
   --brand-blue: #0088ee;
   --brand-glow: rgba(59, 201, 255, 0.45);
+  --casino-gold: var(--money);
+  --casino-gold-light: #fde68a;
+  --casino-gold-pale: #fef9c3;
+  --casino-gold-dim: var(--money-dim);
+  --casino-gold-glow: rgba(250, 204, 21, 0.25);
+  --secondary: #3f3f46;
+  --secondary-glow: rgba(255, 255, 255, 0.06);
+  --forge-amber: var(--money);
 
-  --accent: #3bc9ff;
-  --accent-dim: #22a8e8;
-  --accent-glow: rgba(59, 201, 255, 0.4);
-  --secondary: #7b61ff;
-  --secondary-glow: rgba(123, 97, 255, 0.35);
-
-  --forge-amber: #ffb347;
-  --forge-amber-glow: rgba(255, 179, 71, 0.35);
-
-  --text: var(--tg-theme-text-color, #eef6ff);
-  --text-muted: var(--tg-theme-hint-color, #7a92b8);
+  --text: var(--tg-theme-text-color, #fafafa);
+  --text-muted: var(--tg-theme-hint-color, #a1a1aa);
+  --text-dim: #71717a;
   --bg-app: var(--tg-theme-bg-color, var(--bg-0));
   --bg-secondary: var(--tg-theme-secondary-bg-color, var(--bg-1));
 
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
   --radius-pill: 999px;
   --tap-size: min(72vw, 280px);
 
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Unbounded", var(--font);
-  --shadow-card: 0 12px 32px rgba(0, 20, 60, 0.45);
+  --shadow-card: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --blur-glass: 20px;
 
   --game-panel-bg: linear-gradient(
-    180deg,
-    rgba(0, 140, 255, 0.12) 0%,
-    rgba(12, 20, 36, 0.94) 35%,
-    rgba(8, 12, 22, 0.98) 100%
+    145deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.02) 40%,
+    rgba(9, 9, 11, 0.55) 100%
   );
-  --game-panel-border: rgba(0, 170, 255, 0.22);
-  --game-panel-inner: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --game-bar-h: 10px;
-  --game-chip-bg: linear-gradient(
-    165deg,
-    rgba(0, 120, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.04) 100%
-  );
+  --game-panel-border: rgba(255, 255, 255, 0.08);
+  --game-panel-inner: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --game-bar-h: 6px;
+  --game-chip-bg: rgba(255, 255, 255, 0.04);
 }

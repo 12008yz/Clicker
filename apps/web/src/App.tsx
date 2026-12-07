@@ -9,13 +9,15 @@ import { useComboDisplay } from "./hooks/useComboDisplay";
 import { useTapBurst } from "./hooks/useTapBurst";
 import { postSync } from "./api";
 import { GameScreen } from "./screens/GameScreen";
-import { ShopScreen } from "./screens/ShopScreen";
+import { CashierModal } from "./components/CashierModal";
+import { SlotsScreen } from "./screens/SlotsScreen";
 import { RewardsScreen } from "./screens/RewardsScreen";
 import { QuestsModal } from "./components/QuestsModal";
 import { fetchQuestsToday } from "./api";
 import { LeaderboardScreen } from "./screens/LeaderboardScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
 import { TabPane } from "./components/TabPane";
+import { WalletHeader } from "./components/WalletHeader";
 import "./App.css";
 
 const AUTH_ERROR_RU: Record<string, string> = {
@@ -28,6 +30,10 @@ const AUTH_ERROR_RU: Record<string, string> = {
   telegram_init_data_missing: "Нет данных Telegram. Открой Mini App из бота.",
   request_timeout:
     "Сервер не отвечает. Закрой Mini App, подожди 10 сек и снова «Играть» в боте.",
+  mock_disabled:
+    "Локальный вход выключен. В .env включи DEV_ALLOW_MOCK_AUTH=1 и перезапусти API.",
+  api_method_not_allowed:
+    "API недоступен (405). Запусти pnpm dev и открывай http://localhost:5173",
 };
 
 function authErrorMessage(code: string | null): string {
@@ -42,8 +48,9 @@ function legalFromHash(): LegalDocId | null {
 }
 
 export function App() {
-  const { token, me, setMe, error, loading, refreshMe } = useAuth();
+  const { token, me, setMe, error, loading, refreshMe, loginMockDev } = useAuth();
   const [tab, setTab] = useState<Tab>("game");
+  const [cashierOpen, setCashierOpen] = useState(false);
   const tabSwitchLock = useRef(false);
   const [questsOpen, setQuestsOpen] = useState(false);
   const [questsBadge, setQuestsBadge] = useState(false);
@@ -165,6 +172,22 @@ export function App() {
     return (
       <div className="app-shell">
         <p className="error center">{authErrorMessage(error)}</p>
+        {import.meta.env.DEV && (
+          <div className="center" style={{ marginTop: 16, padding: "0 16px" }}>
+            <p className="muted small" style={{ marginBottom: 12 }}>
+              Локально: Docker (postgres/redis) +{" "}
+              <code style={{ fontSize: "0.85em" }}>pnpm dev</code>, затем{" "}
+              <a href="http://localhost:5173/">http://localhost:5173/</a>
+            </p>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => void loginMockDev().catch(() => {})}
+            >
+              Dev-вход без Telegram
+            </button>
+          </div>
+        )}
       </div>
     );
   }
@@ -215,14 +238,28 @@ export function App() {
         />
       )}
 
+      <WalletHeader
+        coinsDisplay={displayCoins}
+        onTopUp={() => setCashierOpen(true)}
+      />
+
+      {cashierOpen && (
+        <CashierModal
+          token={token}
+          me={me}
+          onClose={() => setCashierOpen(false)}
+          onPurchased={() => void refreshMe(token)}
+        />
+      )}
+
       <main
-        className={`app-main${tab === "game" ? " app-main--forge" : ""}`}
+        className={`app-main${tab === "game" ? " app-main--home" : ""}`}
       >
         <TabPane visible={tab === "game"}>
           <GameScreen
             me={me}
+            active={tab === "game"}
             onTap={onTap}
-            onBoost={() => onTab("shop")}
             onQuests={() => setQuestsOpen(true)}
             questsBadge={questsBadge}
             canTap={canTap}
@@ -230,7 +267,6 @@ export function App() {
             pendingTaps={queueLen}
             punch={punch}
             tapFloats={tapFloats}
-            displayCoins={displayCoins}
             comboDisplayMult={comboDisplay.displayMult}
             comboVisible={comboDisplay.visible}
           />
@@ -255,21 +291,17 @@ export function App() {
             active={tab === "rewards"}
             pendingTaps={queueLen}
             beforeSpend={flushClickQueue}
-            onProfile={({ coins, diamonds }) =>
+            onProfile={({ coins }) =>
               setMe((prev) =>
                 prev
-                  ? { ...prev, profile: { ...prev.profile, coins, diamonds } }
+                  ? { ...prev, profile: { ...prev.profile, coins } }
                   : prev,
               )
             }
           />
         </TabPane>
-        <TabPane visible={tab === "shop"}>
-          <ShopScreen
-            token={token}
-            me={me}
-            onPurchased={() => void refreshMe(token)}
-          />
+        <TabPane visible={tab === "slots"}>
+          <SlotsScreen />
         </TabPane>
       </main>
 

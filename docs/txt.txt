@@ -1,1 +1,7 @@
 Проверь всё за собой. Что бы не было ошибок или несостыковок.
+
+Проверь всё ещё раз. Что бы точно всё ок
+
+Yqe5VJO2HXtQOf8j
+
+cd /opt/tapforge && git pull && ./scripts/server-deploy.sh

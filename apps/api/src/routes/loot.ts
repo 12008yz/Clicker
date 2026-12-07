@@ -21,13 +21,13 @@ export async function lootRoutes(app: FastifyInstance) {
 
     const result = await spinWheel(userId);
     if ("error" in result) {
-      const code = result.error === "insufficient_diamonds" ? 409 : 400;
+      const code = result.error === "insufficient_coins" ? 409 : 400;
       return reply.code(code).send({ error: result.error });
     }
     return reply.send({
       segmentId: result.segmentId,
       reward: result.reward,
-      diamondsSpent: result.diamondsSpent,
+      coinsSpent: result.coinsSpent,
       welcomeCaseAvailable: result.welcomeCaseAvailable,
       profile: result.profile,
     });
@@ -45,7 +45,7 @@ export async function lootRoutes(app: FastifyInstance) {
     const result = await openCase(userId, parsed.data.caseId);
     if ("error" in result) {
       const code =
-        result.error === "insufficient_diamonds"
+        result.error === "insufficient_coins"
           ? 409
           : result.error === "welcome_already_claimed"
             ? 409

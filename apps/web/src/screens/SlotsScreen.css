@@ -1,0 +1,62 @@
+.slots-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 12px;
+}
+
+.slots-screen__head {
+  flex-shrink: 0;
+}
+
+.slots-screen__eyebrow {
+  margin: 0;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand-cyan);
+}
+
+.slots-screen__title {
+  margin: 4px 0 0;
+  font-size: clamp(1.45rem, 6vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.slots-screen__hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  border-color: rgba(125, 211, 252, 0.35);
+  box-shadow:
+    0 0 12px rgba(56, 189, 248, 0.12),
+    inset 0 0 0 1px rgba(125, 211, 252, 0.08);
+}
+
+.slots-screen__icon {
+  font-size: 4rem;
+  line-height: 1;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
+}
+
+.slots-screen__lead {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.slots-screen__badge {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--stroke);
+}
