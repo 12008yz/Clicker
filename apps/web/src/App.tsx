@@ -282,6 +282,7 @@ export function App() {
             tapFloats={tapFloats}
             comboDisplayMult={comboDisplay.displayMult}
             comboVisible={comboDisplay.visible}
+            onNavigateTab={onTab}
           />
         </TabPane>
         <TabPane visible={tab === "mine"}>

@@ -1,3 +1,4 @@
+import { CoinIcon } from "./CoinIcon";
 import "./WalletHeader.css";
 
 type Props = {
@@ -19,17 +20,14 @@ export function WalletHeader({ coinsDisplay, onTopUp }: Props) {
   return (
     <header className="wallet-header" aria-label="Баланс">
       <div className="wallet-header__balance">
-        <span className="wallet-header__coin" aria-hidden />
+        <CoinIcon size="xl" className="wallet-header__coin" />
         <div className="wallet-header__amounts">
           <span className="wallet-header__value">{formatted}</span>
           <span className="wallet-header__label">золото</span>
         </div>
       </div>
       <button type="button" className="wallet-header__topup" onClick={onTopUp}>
-        <span className="wallet-header__topup-star" aria-hidden>
-          ★
-        </span>
-        <span className="wallet-header__topup-label">Пополнить</span>
+        Пополнить
       </button>
     </header>
   );

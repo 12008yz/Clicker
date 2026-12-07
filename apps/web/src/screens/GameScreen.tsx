@@ -13,15 +13,51 @@ import { ComboBadge } from "../components/ComboBadge";
 import { RewardsCarousel } from "../components/RewardsCarousel";
 import { formatCoins, formatTapProfit } from "../lib/format";
 import type { TapFloat } from "../hooks/useTapBurst";
+import type { Tab } from "../components/BottomNav";
 import { rankLabel } from "../lib/rankLabel";
 import "./GameScreen.css";
 
-const LOBBY_GAMES = [
-  { id: "slots", icon: "🎰", title: "Слоты", note: "Скоро" },
-  { id: "roulette", icon: "🎡", title: "Рулетка", note: "Скоро" },
-  { id: "wheel", icon: "💎", title: "Колесо", note: "В лавке" },
-  { id: "cards", icon: "🃏", title: "Карты", note: "Скоро" },
-] as const;
+const LOBBY_GAMES: readonly {
+  id: string;
+  icon: string;
+  title: string;
+  note: string;
+  tab: Tab;
+  ariaLabel: string;
+}[] = [
+  {
+    id: "slots",
+    icon: "🎰",
+    title: "Слоты",
+    note: "Скоро",
+    tab: "slots",
+    ariaLabel: "Слоты — скоро",
+  },
+  {
+    id: "roulette",
+    icon: "🎡",
+    title: "Рулетка",
+    note: "Скоро",
+    tab: "slots",
+    ariaLabel: "Рулетка — скоро",
+  },
+  {
+    id: "wheel",
+    icon: "💎",
+    title: "Колесо",
+    note: "В лавке",
+    tab: "rewards",
+    ariaLabel: "Колесо — открыть лавку",
+  },
+  {
+    id: "cards",
+    icon: "🃏",
+    title: "Карты",
+    note: "Скоро",
+    tab: "slots",
+    ariaLabel: "Карты — скоро",
+  },
+];
 
 type Props = {
   me: MeResponse;
@@ -37,6 +73,7 @@ type Props = {
   punch: boolean;
   comboDisplayMult: number;
   comboVisible: boolean;
+  onNavigateTab: (tab: Tab) => void;
 };
 
 export function GameScreen({
@@ -53,6 +90,7 @@ export function GameScreen({
   punch,
   comboDisplayMult,
   comboVisible,
+  onNavigateTab,
 }: Props) {
   const [slide, setSlide] = useState(0);
   const boostsRef = useRef<HTMLDivElement>(null);
@@ -128,21 +166,43 @@ export function GameScreen({
 
       <section className="casino-lobby" aria-label="Игры">
         <div className="casino-lobby__head">
-          <h2 className="casino-lobby__title">Зал игр</h2>
-          <span className="casino-lobby__hint muted small">скоро больше столов</span>
+          <button
+            type="button"
+            className="casino-lobby__title-btn"
+            onClick={() => onNavigateTab("slots")}
+          >
+            Зал игр
+          </button>
+          <button
+            type="button"
+            className="casino-lobby__hint-btn muted small"
+            onClick={() => onNavigateTab("slots")}
+          >
+            скоро больше столов
+          </button>
         </div>
-        <p className="casino-lobby__stand muted small">
+        <button
+          type="button"
+          className="casino-lobby__stand muted small"
+          onClick={() => onNavigateTab("rewards")}
+        >
           Колесо и сундуки — во вкладке «Лавка». Здесь появятся слоты и столы.
-        </p>
+        </button>
         <div className="casino-lobby__grid">
           {LOBBY_GAMES.map((g) => (
-            <div key={g.id} className="casino-lobby__tile">
+            <button
+              key={g.id}
+              type="button"
+              className="casino-lobby__tile"
+              aria-label={g.ariaLabel}
+              onClick={() => onNavigateTab(g.tab)}
+            >
               <span className="casino-lobby__tile-icon" aria-hidden>
                 {g.icon}
               </span>
               <span className="casino-lobby__tile-title">{g.title}</span>
               <span className="casino-lobby__tile-note">{g.note}</span>
-            </div>
+            </button>
           ))}
         </div>
       </section>
