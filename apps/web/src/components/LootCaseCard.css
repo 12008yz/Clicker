@@ -80,7 +80,10 @@
 }
 
 .loot-case-card__price {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.15rem;
   margin-top: 4px;
   font-size: 0.78rem;
   font-weight: 700;
@@ -223,6 +226,8 @@
 }
 
 .loot-case-card__drop-popover-emoji {
+  display: inline-flex;
+  align-items: center;
   font-size: 0.95rem;
   line-height: 1;
 }

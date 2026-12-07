@@ -8,6 +8,7 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   pointer-events: none;
+  visibility: hidden;
   transform: translateX(110%);
   opacity: 0;
   transition:
@@ -18,6 +19,7 @@
 }
 
 .combo-badge--on {
+  visibility: visible;
   transform: translateX(0);
   opacity: 1;
 }

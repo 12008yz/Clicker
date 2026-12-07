@@ -250,11 +250,6 @@ export function App() {
         />
       )}
 
-      <WalletHeader
-        coinsDisplay={displayCoins}
-        onTopUp={() => setCashierOpen(true)}
-      />
-
       {cashierOpen && (
         <CashierModal
           token={token}
@@ -267,6 +262,10 @@ export function App() {
       <main
         className={`app-main${tab === "game" ? " app-main--home" : ""}`}
       >
+        <WalletHeader
+          coinsDisplay={displayCoins}
+          onTopUp={() => setCashierOpen(true)}
+        />
         <TabPane visible={tab === "game"}>
           <GameScreen
             me={me}

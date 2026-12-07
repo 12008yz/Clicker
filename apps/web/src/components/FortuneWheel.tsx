@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LOOT_WHEEL_SEGMENTS } from "@tapforge/shared";
+import { LootRewardGlyph } from "./LootRewardGlyph";
 import "./FortuneWheel.css";
 
 const SEGMENTS = LOOT_WHEEL_SEGMENTS;
@@ -134,7 +135,7 @@ export function FortuneWheel({
             }}
           >
             <span className="fortune-wheel__label-glyph" aria-hidden>
-              {seg.emoji}
+              <LootRewardGlyph reward={seg} size="sm" />
             </span>
           </span>
         ))}

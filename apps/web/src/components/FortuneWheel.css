@@ -48,7 +48,14 @@
 }
 
 .fortune-wheel__label-glyph {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fortune-wheel__label-glyph .coin-icon {
+  width: 22px;
+  height: 22px;
 }
 
 .fortune-wheel__label--on .fortune-wheel__label-glyph {

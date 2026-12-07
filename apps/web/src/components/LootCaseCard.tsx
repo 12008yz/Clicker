@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { LootReward } from "@tapforge/shared";
+import { LootRewardGlyph } from "./LootRewardGlyph";
 import "./LootCaseCard.css";
 
 export type LootCaseVariant = "welcome" | "standard";
@@ -17,7 +18,7 @@ type Props = {
   variant: LootCaseVariant;
   title: string;
   badge: string;
-  priceLabel: string;
+  priceLabel: ReactNode;
   drops: LootReward[];
   disabled?: boolean;
   disabledReason?: LootCaseDisabledReason;
@@ -78,7 +79,7 @@ export function LootCaseCard({
             const active = selectedDrop === i;
             return (
               <li key={`${d.title}-${i}`} className="loot-case-card__drops-item">
-                {active && <DropHint emoji={d.emoji} title={d.title} />}
+                {active && <DropHint drop={d} />}
                 <button
                   type="button"
                   className={`loot-case-card__drop-btn${active ? " loot-case-card__drop-btn--active" : ""}`}
@@ -88,7 +89,7 @@ export function LootCaseCard({
                     setSelectedDrop((cur) => (cur === i ? null : i))
                   }
                 >
-                  <span aria-hidden>{d.emoji}</span>
+                  <LootRewardGlyph reward={d} size="sm" />
                 </button>
               </li>
             );
@@ -108,13 +109,13 @@ export function LootCaseCard({
   );
 }
 
-function DropHint({ emoji, title }: { emoji: string; title: string }) {
+function DropHint({ drop }: { drop: LootReward }) {
   return (
     <div className="loot-case-card__drop-popover" role="status">
       <span className="loot-case-card__drop-popover-emoji" aria-hidden>
-        {emoji}
+        <LootRewardGlyph reward={drop} size="md" />
       </span>
-      <span className="loot-case-card__drop-popover-text">{title}</span>
+      <span className="loot-case-card__drop-popover-text">{drop.title}</span>
       <span className="loot-case-card__drop-popover-tail" aria-hidden />
     </div>
   );

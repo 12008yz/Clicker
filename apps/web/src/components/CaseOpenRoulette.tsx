@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { LootReward } from "@tapforge/shared";
+import { LootRewardGlyph } from "./LootRewardGlyph";
 import "./CaseOpenRoulette.css";
 
 const SLOT_W = 76;
@@ -174,7 +175,7 @@ function CaseRouletteSlot({
       style={{ width: SLOT_W, flex: `0 0 ${SLOT_W}px` }}
     >
       <span className="case-roulette__emoji" aria-hidden>
-        {item.emoji}
+        <LootRewardGlyph reward={item} size="md" />
       </span>
       <span className="case-roulette__title">{item.title}</span>
     </div>

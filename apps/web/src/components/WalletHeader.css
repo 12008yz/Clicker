@@ -1,4 +1,7 @@
 .wallet-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   flex-shrink: 0;
   display: flex;
   align-items: stretch;
@@ -14,7 +17,7 @@
 }
 
 .app-main--home .wallet-header {
-  background: var(--game-panel-bg-raised);
+  background: var(--bg-1);
   border: 1px solid var(--home-card-outline);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;

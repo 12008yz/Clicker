@@ -21,6 +21,8 @@ import { CaseOpenRoulette } from "./CaseOpenRoulette";
 import { FortuneWheel, type WheelSpinRequest } from "./FortuneWheel";
 import { LootPrizeReveal } from "./LootPrizeReveal";
 import { LootCaseCard } from "./LootCaseCard";
+import { GoldPriceInline } from "./GoldPriceInline";
+import { LootRewardGlyph } from "./LootRewardGlyph";
 import { formatApiError } from "../lib/apiErrors";
 import "./LootPlayPanel.css";
 
@@ -304,16 +306,18 @@ export function LootPlayPanel({
                 ? "Ждём сервер…"
                 : !canAffordWheel
                   ? "Не хватает золота"
-                  : `Крутить · ${formatGold(wheelCost)} 🪙`}
+                  : (
+                      <>
+                        Крутить ·{" "}
+                        <GoldPriceInline text={formatGold(wheelCost)} />
+                      </>
+                    )}
         </button>
       </section>
 
       <section className="loot-play club-card" id="loot-cases">
         <p className="rewards-step">Кейсы</p>
         <h3 className="loot-play__title">Сундуки лавки</h3>
-        <p className="muted small loot-play__lead">
-          Стартовый — раз в сутки. Клубный — {formatGold(standardCost)} золота.
-        </p>
         <div className="loot-cases-grid">
           <LootCaseCard
             variant="welcome"
@@ -332,9 +336,11 @@ export function LootPlayPanel({
             title="Клубный кейс"
             badge="premium"
             priceLabel={
-              standardCost > 0
-                ? `${formatGold(standardCost)} 🪙`
-                : "Бесплатно"
+              standardCost > 0 ? (
+                <GoldPriceInline text={formatGold(standardCost)} />
+              ) : (
+                "Бесплатно"
+              )
             }
             drops={standardDrops}
             disabled={!canAffordStandard || pendingTaps > 0}
@@ -376,7 +382,7 @@ function LootRewardBanner({ reward }: { reward: LootReward }) {
   return (
     <p className="loot-reward-banner" role="status">
       <span className="loot-reward-banner__emoji" aria-hidden>
-        {reward.emoji}
+        <LootRewardGlyph reward={reward} size="md" />
       </span>
       <span>
         <strong>{reward.title}</strong>
