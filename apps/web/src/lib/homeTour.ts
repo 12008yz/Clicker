@@ -9,7 +9,7 @@ export type HomeTourSpotlightStep = {
   title: string;
   body: string;
   placement?: "top" | "bottom";
-  /** Доп. прокрутка `.app-main` вниз (px), чтобы цель не прилипала к низу */
+  /** Доп. сдвиг `.app-main` по вертикали (px): + вниз, − вверх */
   mainScrollNudge?: number;
   scrollBlock?: ScrollLogicalPosition;
   /** Жёлтая рамка вокруг «дырки» (по умолчанию вкл.) */
@@ -58,6 +58,7 @@ export const HOME_TOUR_STEPS: HomeTourStep[] = [
     title: "Зал игр",
     body: "Отсюда — в слоты и подсказки, где кейсы и рулетка.",
     placement: "bottom",
+    scrollBlock: "start",
   },
   {
     kind: "spotlight",

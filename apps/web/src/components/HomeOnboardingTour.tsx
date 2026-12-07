@@ -148,7 +148,7 @@ export function HomeOnboardingTour({ userId, onDone }: Props) {
 
       const applySpot = () => {
         const main = document.querySelector<HTMLElement>(".app-main");
-        if (scrollNudge > 0 && main) {
+        if (scrollNudge !== 0 && main) {
           const max = main.scrollHeight - main.clientHeight;
           main.scrollTop = Math.min(max, Math.max(0, main.scrollTop + scrollNudge));
         }
@@ -162,7 +162,7 @@ export function HomeOnboardingTour({ userId, onDone }: Props) {
         r.width > 0 &&
         r.height > 0;
       const needsScroll =
-        scrollNudge > 0 ||
+        scrollNudge !== 0 ||
         scrollBlock !== "nearest" ||
         !inView;
 
@@ -174,7 +174,7 @@ export function HomeOnboardingTour({ userId, onDone }: Props) {
       el.scrollIntoView({ block: scrollBlock, behavior: "smooth" });
       window.setTimeout(() => {
         applySpot();
-        if (scrollNudge > 0) {
+        if (scrollNudge !== 0) {
           window.setTimeout(() => setSpotFromEl(el, spotOutset), 100);
         }
       }, 320);
