@@ -7,7 +7,7 @@ import { SummaryModal } from "./components/SummaryModal";
 import { useAuth } from "./hooks/useAuth";
 import { useComboDisplay } from "./hooks/useComboDisplay";
 import { useTapBurst } from "./hooks/useTapBurst";
-import { postSync } from "./api";
+import { fetchMe, postSync } from "./api";
 import { GameScreen } from "./screens/GameScreen";
 import { CashierModal } from "./components/CashierModal";
 import { SlotsScreen } from "./screens/SlotsScreen";
@@ -63,12 +63,33 @@ export function App() {
     autoclick: string;
   } | null>(null);
 
+  const {
+    onTap,
+    punch,
+    tapFloats,
+    displayCoins,
+    canTap,
+    canTapNow,
+    tired,
+    queueLen,
+    tapSeq,
+    flushClickQueue,
+    reconcileMeFromServer,
+  } = useTapBurst({
+    token,
+    me,
+    setMe,
+    comboTierRef,
+    gameActive: tab === "game",
+  });
+
   const runSync = useCallback(
     async (allowSummaryModal: boolean) => {
       if (!token) return;
       try {
         const data = await postSync(token);
-        await refreshMe(token);
+        const fresh = await fetchMe(token);
+        reconcileMeFromServer(fresh);
         if (allowSummaryModal && data.showSummary) {
           setSummary({
             offline: data.offlineEarned,
@@ -79,17 +100,8 @@ export function App() {
         /* ignore heartbeat errors */
       }
     },
-    [token, refreshMe],
+    [token, reconcileMeFromServer],
   );
-
-  const { onTap, punch, tapFloats, displayCoins, canTap, tired, queueLen, tapSeq, flushClickQueue } =
-    useTapBurst({
-      token,
-      me,
-      setMe,
-      comboTierRef,
-      gameActive: tab === "game",
-    });
 
   const queueLenRef = useRef(queueLen);
   queueLenRef.current = queueLen;
@@ -107,7 +119,7 @@ export function App() {
     const afterPaint = window.setTimeout(() => {
       if (queueLenRef.current > 0) return;
       void runSync(true);
-    }, 50);
+    }, 400);
     const id = setInterval(() => {
       if (queueLenRef.current > 0) return;
       void runSync(false);
@@ -263,6 +275,7 @@ export function App() {
             onQuests={() => setQuestsOpen(true)}
             questsBadge={questsBadge}
             canTap={canTap}
+            canTapNow={canTapNow}
             tired={tired}
             pendingTaps={queueLen}
             punch={punch}

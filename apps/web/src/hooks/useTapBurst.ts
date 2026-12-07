@@ -5,7 +5,7 @@ import {
   estimateProfitPerTap,
   type MeResponse,
 } from "@tapforge/shared";
-import { postClick } from "../api";
+import { fetchMe, postClick } from "../api";
 
 export type TapFloat = { id: number; amount: string };
 
@@ -41,9 +41,57 @@ export function useTapBurst({
   const failStreakRef = useRef(0);
   const meRef = useRef(me);
   meRef.current = me;
+  const lastTapAtRef = useRef(0);
+  const lastClickApplyAtRef = useRef(0);
 
   const FLUSH_FAIL_GIVE_UP = 8;
   const FLUSH_RETRY_MAX_MS = 8_000;
+  const ME_STALE_GUARD_MS = 3_000;
+
+  /** Не даём устаревшему GET /me откатить энергию/монеты после кликов. */
+  const reconcileMeFromServer = useCallback(
+    (fresh: MeResponse) => {
+      setMe((prev) => {
+        if (!prev) return fresh;
+        if (queuedRef.current > 0) {
+          return {
+            ...fresh,
+            profile: {
+              ...fresh.profile,
+              energy: prev.profile.energy,
+              coins: prev.profile.coins,
+              xp: prev.profile.xp,
+              level: prev.profile.level,
+            },
+            combo: prev.combo,
+            chest: prev.chest,
+          };
+        }
+        const recent =
+          Date.now() - lastClickApplyAtRef.current < ME_STALE_GUARD_MS ||
+          Date.now() - lastTapAtRef.current < ME_STALE_GUARD_MS;
+        if (
+          recent &&
+          (fresh.profile.energy > prev.profile.energy ||
+            BigInt(fresh.profile.coins) < BigInt(prev.profile.coins))
+        ) {
+          return {
+            ...fresh,
+            profile: {
+              ...fresh.profile,
+              energy: prev.profile.energy,
+              coins: prev.profile.coins,
+              xp: prev.profile.xp,
+              level: prev.profile.level,
+            },
+            combo: prev.combo,
+          };
+        }
+        return fresh;
+      });
+    },
+    [setMe],
+  );
 
   const syncQueueState = useCallback(() => {
     setQueueLen(queuedRef.current);
@@ -54,11 +102,12 @@ export function useTapBurst({
     setTapFloats((prev) => [...prev.slice(-5), { id, amount }]);
     setTimeout(() => {
       setTapFloats((prev) => prev.filter((f) => f.id !== id));
-    }, 700);
+    }, 920);
   }, []);
 
   const applyClickResponse = useCallback(
     (res: Awaited<ReturnType<typeof postClick>>) => {
+      lastClickApplyAtRef.current = Date.now();
       setMe((prev) =>
         prev
           ? {
@@ -109,10 +158,11 @@ export function useTapBurst({
         try {
           const res = await postClick(token, batch);
           failStreakRef.current = 0;
-          queuedRef.current -= batch;
+          const accepted = batch - res.rejected;
+          const deque = accepted > 0 ? accepted : batch;
+          queuedRef.current = Math.max(0, queuedRef.current - deque);
           syncQueueState();
           applyClickResponse(res);
-          const accepted = batch - res.rejected;
           if (accepted <= 0) break;
         } catch {
           failStreakRef.current += 1;
@@ -121,6 +171,13 @@ export function useTapBurst({
             syncQueueState();
             setOptimisticCoins(0n);
             failStreakRef.current = 0;
+            if (token) {
+              void fetchMe(token)
+                .then(reconcileMeFromServer)
+                .catch(() => {
+                  /* ignore */
+                });
+            }
           }
           break;
         }
@@ -143,7 +200,7 @@ export function useTapBurst({
         }, delay);
       }
     }
-  }, [applyClickResponse, syncQueueState, token]);
+  }, [applyClickResponse, reconcileMeFromServer, syncQueueState, token]);
 
   /** Дождаться отправки очереди кликов (перед обменом / кейсами — иначе сервер держит lock). */
   const flushClickQueue = useCallback(async (): Promise<boolean> => {
@@ -170,6 +227,7 @@ export function useTapBurst({
     const reserved = queuedRef.current;
     if (current.profile.energy - reserved < 1) return;
 
+    lastTapAtRef.current = Date.now();
     queuedRef.current += 1;
     syncQueueState();
     setTapSeq((n) => n + 1);
@@ -206,15 +264,23 @@ export function useTapBurst({
     ? (BigInt(me.profile.coins) + optimisticCoins).toString()
     : "0";
 
+  const canTapNow = useCallback(() => {
+    const current = meRef.current;
+    if (!current) return false;
+    return current.profile.energy - queuedRef.current >= 1;
+  }, []);
+
   return {
     onTap,
     punch,
     tapFloats,
     displayCoins,
     canTap,
+    canTapNow,
     queueLen,
     tired: !!me && me.profile.energy < 1 && queueLen === 0,
     tapSeq,
     flushClickQueue,
+    reconcileMeFromServer,
   };
 }

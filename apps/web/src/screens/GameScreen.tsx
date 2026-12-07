@@ -30,6 +30,7 @@ type Props = {
   onQuests: () => void;
   questsBadge?: boolean;
   canTap: boolean;
+  canTapNow: () => boolean;
   tired: boolean;
   pendingTaps: number;
   tapFloats: TapFloat[];
@@ -45,6 +46,7 @@ export function GameScreen({
   onQuests,
   questsBadge,
   canTap,
+  canTapNow,
   tired,
   pendingTaps,
   tapFloats,
@@ -78,14 +80,15 @@ export function GameScreen({
       : "Нажми — быстрая ставка";
 
   const handleChipPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
-    if (!canTap) return;
+    if (!canTapNow()) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.pointerType === "touch" && !e.isPrimary) return;
     e.preventDefault();
     onTap();
   };
 
   const handleChipKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    if (!canTap) return;
+    if (!canTapNow()) return;
     if (e.key !== "Enter" && e.key !== " ") return;
     e.preventDefault();
     onTap();
@@ -94,21 +97,60 @@ export function GameScreen({
   return (
     <div className="game-screen game-screen--casino">
       <header className="casino-home__head">
-        <div>
-          <p className="casino-home__eyebrow">Live</p>
-          <h1 className="casino-home__title">Главная</h1>
-        </div>
-        <div className="casino-home__badges-inline">
-          {me.doubleDayActive && (
-            <span className="casino-pill casino-pill--gold">×2 день</span>
-          )}
-          {me.profile.streakDays > 0 && (
-            <span className="casino-pill">🔥 {me.profile.streakDays}</span>
-          )}
+        <h1 className="casino-home__title">Главная</h1>
+        <div className="casino-home__head-aside">
+          <div className="casino-home__live-row">
+            <span className="casino-home__live-badge">
+              <span className="casino-home__live-dot" aria-hidden />
+              Live
+            </span>
+            <div className="casino-home__badges-inline">
+              {me.doubleDayActive && (
+                <span className="casino-pill casino-pill--gold">×2 день</span>
+              )}
+              {me.profile.streakDays > 0 && (
+                <span className="casino-pill">🔥 {me.profile.streakDays}</span>
+              )}
+            </div>
+          </div>
         </div>
       </header>
 
-      <div className="casino-wallet game-panel">
+      <div className="casino-home__banner">
+        <RewardsCarousel
+          slides={REWARD_SHOWCASE_SLIDES}
+          active={active}
+          index={slide}
+          onIndex={setSlide}
+        />
+      </div>
+
+      <section className="casino-lobby" aria-label="Игры">
+        <div className="casino-lobby__head">
+          <h2 className="casino-lobby__title">Зал игр</h2>
+          <span className="casino-lobby__hint muted small">скоро больше столов</span>
+        </div>
+        <p className="casino-lobby__stand muted small">
+          Колесо и сундуки — во вкладке «Лавка». Здесь появятся слоты и столы.
+        </p>
+        <div className="casino-lobby__grid">
+          {LOBBY_GAMES.map((g) => (
+            <div key={g.id} className="casino-lobby__tile">
+              <span className="casino-lobby__tile-icon" aria-hidden>
+                {g.icon}
+              </span>
+              <span className="casino-lobby__tile-title">{g.title}</span>
+              <span className="casino-lobby__tile-note">{g.note}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div ref={boostsRef} id="active-boosts">
+        <ActiveBoostStrip me={me} />
+      </div>
+
+      <div className="casino-wallet game-panel casino-wallet--near-play">
         <div className="casino-wallet__meta">
           <span className="casino-wallet__rank">{rankLabel(rank.tier)}</span>
           <span className="casino-wallet__sep">·</span>
@@ -153,40 +195,6 @@ export function GameScreen({
         </ul>
       </div>
 
-      <div className="casino-home__banner">
-        <RewardsCarousel
-          slides={REWARD_SHOWCASE_SLIDES}
-          active={active}
-          index={slide}
-          onIndex={setSlide}
-        />
-      </div>
-
-      <section className="casino-lobby" aria-label="Игры">
-        <div className="casino-lobby__head">
-          <h2 className="casino-lobby__title">Зал игр</h2>
-          <span className="casino-lobby__hint muted small">скоро больше столов</span>
-        </div>
-        <p className="casino-lobby__stand muted small">
-          Колесо и сундуки — во вкладке «Лавка». Здесь появятся слоты и столы.
-        </p>
-        <div className="casino-lobby__grid">
-          {LOBBY_GAMES.map((g) => (
-            <div key={g.id} className="casino-lobby__tile">
-              <span className="casino-lobby__tile-icon" aria-hidden>
-                {g.icon}
-              </span>
-              <span className="casino-lobby__tile-title">{g.title}</span>
-              <span className="casino-lobby__tile-note">{g.note}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <div ref={boostsRef} id="active-boosts">
-        <ActiveBoostStrip me={me} />
-      </div>
-
       <section className="casino-play game-panel" aria-label="Быстрая игра">
         <div className="casino-play__head">
           <p className="casino-play__label">Быстрая ставка</p>
@@ -198,7 +206,7 @@ export function GameScreen({
           {tapFloats.map((f, i) => (
             <p
               key={f.id}
-              className="float-earn float-earn--gold"
+              className="float-earn float-earn--tap"
               style={{
                 marginLeft: `${(i % 3) * 12 - 12}px`,
                 animationDelay: `${i * 0.04}s`,

@@ -52,15 +52,25 @@
 
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Unbounded", var(--font);
-  --shadow-card: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.22);
   --blur-glass: 20px;
 
   --game-panel-bg: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.06) 0%,
-    rgba(255, 255, 255, 0.02) 40%,
-    rgba(9, 9, 11, 0.55) 100%
+    rgba(59, 201, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.045) 50%,
+    rgba(255, 255, 255, 0.02) 100%
   );
+  /* Главная: чуть темнее под карточкой, без blur (иначе «двойная чёрнота» между плитками) */
+  --game-panel-bg-raised: linear-gradient(
+    165deg,
+    rgba(16, 24, 42, 0.58) 0%,
+    rgba(10, 14, 26, 0.48) 100%
+  );
+  --game-panel-shadow-soft: 0 6px 20px rgba(0, 0, 0, 0.2);
+  --home-card-outline: rgba(125, 211, 252, 0.48);
+  /* Inset — свечение по контуру без внешнего ореола (его резало overflow у скролла) */
+  --home-card-outline-glow: inset 0 0 22px rgba(56, 189, 248, 0.12);
   --game-panel-border: rgba(255, 255, 255, 0.08);
   --game-panel-inner: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --game-bar-h: 6px;

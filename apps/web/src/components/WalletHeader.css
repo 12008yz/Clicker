@@ -13,6 +13,18 @@
   box-shadow: var(--shadow-card), var(--game-panel-inner);
 }
 
+.app-main--home .wallet-header {
+  background: var(--game-panel-bg-raised);
+  border: 1px solid var(--home-card-outline);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--home-card-outline-glow);
+}
+
+.app-main--home .wallet-header__balance {
+  background: rgba(0, 0, 0, 0.18);
+}
+
 .wallet-header__balance {
   flex: 1;
   min-width: 0;
