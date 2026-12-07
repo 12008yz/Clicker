@@ -44,6 +44,34 @@
   color: var(--accent);
 }
 
+.admin-broadcast__preview-img {
+  display: block;
+  width: 100%;
+  max-height: 140px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin: 10px 0 8px;
+  border: 1px solid var(--stroke);
+}
+
+.admin-broadcast__photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-broadcast__file-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--stroke);
+  background: rgba(0, 0, 0, 0.2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .admin-broadcast__mini-btn {
   display: inline-block;
   margin-bottom: 8px;

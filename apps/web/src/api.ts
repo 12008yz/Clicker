@@ -82,7 +82,7 @@ export type AuthResult = {
 
 async function api<T>(
   path: string,
-  opts: RequestInit & { token?: string } = {},
+  opts: RequestInit & { token?: string; timeoutMs?: number } = {},
 ): Promise<T> {
   const headers: Record<string, string> = {
     ...(opts.headers as Record<string, string>),
@@ -97,16 +97,18 @@ async function api<T>(
     headers["Content-Type"] = "application/json";
   }
 
+  const timeoutMs = opts.timeoutMs ?? 12_000;
   const timeoutCtrl = new AbortController();
-  const timeoutId = setTimeout(() => timeoutCtrl.abort(), 12_000);
+  const timeoutId = setTimeout(() => timeoutCtrl.abort(), timeoutMs);
+  const { timeoutMs: _t, token: _token, ...fetchOpts } = opts;
 
   let res: Response;
   try {
     res = await fetch(requestUrl(path), {
-      ...opts,
+      ...fetchOpts,
       headers,
       body,
-      signal: opts.signal ?? timeoutCtrl.signal,
+      signal: fetchOpts.signal ?? timeoutCtrl.signal,
     });
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") {
@@ -417,6 +419,7 @@ export type AdminMessagingStats = {
   activeUsers: number;
   webAppUrl: string;
   botConfigured: boolean;
+  broadcastCardUrl: string | null;
 };
 
 export type AdminMessageButton = {
@@ -433,6 +436,7 @@ export type AdminMessagingSendResult = {
   sent: number;
   failed: number;
   failures: { telegramId: string; error: string }[];
+  queued?: boolean;
 };
 
 export async function fetchAdminMessagingStats(
@@ -469,11 +473,25 @@ export async function sendAdminBroadcast(
     telegramId?: string;
     dryRun: boolean;
     disableWebPagePreview?: boolean;
+    photoUrl?: string;
   },
 ): Promise<AdminMessagingSendResult> {
   return api<AdminMessagingSendResult>("/me/admin/messaging/send", {
     method: "POST",
     token,
+    timeoutMs: 90_000,
     body: JSON.stringify(body),
+  });
+}
+
+export async function uploadAdminBroadcastImage(
+  token: string,
+  dataUrl: string,
+): Promise<{ url: string; filename: string }> {
+  return api("/me/admin/messaging/upload", {
+    method: "POST",
+    token,
+    timeoutMs: 60_000,
+    body: JSON.stringify({ dataUrl }),
   });
 }

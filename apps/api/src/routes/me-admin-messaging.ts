@@ -1,6 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import { requireUser } from "../middleware/auth.js";
-import { messageSendBodySchema } from "../schemas/admin-message.js";
+import {
+  broadcastUploadBodySchema,
+  messageSendBodySchema,
+} from "../schemas/admin-message.js";
+import { saveBroadcastUpload } from "../services/admin-broadcast-media.js";
 import {
   getMessagingStats,
   lookupUser,
@@ -62,5 +66,21 @@ export async function meAdminMessagingRoutes(app: FastifyInstance) {
       return reply.code(code).send(result);
     }
     return result;
+  });
+
+  app.post("/me/admin/messaging/upload", async (request, reply) => {
+    if (!(await guardAppAdmin(request, reply))) return;
+    const parsed = broadcastUploadBodySchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.code(400).send({ error: "invalid_body" });
+    }
+    try {
+      return await saveBroadcastUpload(parsed.data.dataUrl);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "upload_failed";
+      const code =
+        msg === "image_too_large" ? 413 : msg === "invalid_image_data" ? 400 : 400;
+      return reply.code(code).send({ error: msg });
+    }
   });
 }

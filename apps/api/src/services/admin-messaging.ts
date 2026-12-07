@@ -1,6 +1,7 @@
 import { Bot, InlineKeyboard } from "grammy";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
+import { resolveBroadcastCardUrl } from "./admin-broadcast-media.js";
 
 export type AdminMessageButton = {
   text: string;
@@ -17,6 +18,7 @@ export type AdminMessageSendInput = {
   telegramId?: string;
   dryRun: boolean;
   disableWebPagePreview?: boolean;
+  photoUrl?: string;
 };
 
 export type AdminMessageSendResult = {
@@ -25,7 +27,16 @@ export type AdminMessageSendResult = {
   sent: number;
   failed: number;
   failures: { telegramId: string; error: string }[];
+  /** Массовая отправка ушла в фон — HTTP не ждёт все sendMessage. */
+  queued?: boolean;
 };
+
+type DeliverPayload = Pick<
+  AdminMessageSendInput,
+  "text" | "parseMode" | "buttonRows" | "disableWebPagePreview" | "photoUrl"
+>;
+
+const CAPTION_MAX = 1024;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -98,6 +109,7 @@ export async function getMessagingStats(): Promise<{
   activeUsers: number;
   webAppUrl: string;
   botConfigured: boolean;
+  broadcastCardUrl: string | null;
 }> {
   const [totalUsers, activeUsers] = await Promise.all([
     prisma.user.count(),
@@ -108,6 +120,7 @@ export async function getMessagingStats(): Promise<{
     activeUsers,
     webAppUrl: env.WEBAPP_URL,
     botConfigured: Boolean(env.BOT_TOKEN),
+    broadcastCardUrl: resolveBroadcastCardUrl(),
   };
 }
 
@@ -180,21 +193,70 @@ export async function sendAdminBroadcast(
     };
   }
 
+  const payload: DeliverPayload = {
+    text: input.text,
+    parseMode: input.parseMode,
+    buttonRows: input.buttonRows,
+    disableWebPagePreview: input.disableWebPagePreview,
+    photoUrl: input.photoUrl,
+  };
+
+  if (recipients.length > 1) {
+    const ids = [...recipients];
+    void deliverBroadcast(payload, ids).catch((e) => {
+      console.error("[admin-messaging] background broadcast failed", e);
+    });
+    return {
+      dryRun: false,
+      audience,
+      sent: 0,
+      failed: 0,
+      failures: [],
+      queued: true,
+    };
+  }
+
+  const result = await deliverBroadcast(payload, recipients);
+  return {
+    dryRun: false,
+    audience,
+    ...result,
+  };
+}
+
+async function deliverBroadcast(
+  payload: DeliverPayload,
+  recipients: bigint[],
+): Promise<Pick<AdminMessageSendResult, "sent" | "failed" | "failures">> {
   const bot = botOrThrow();
-  const keyboard = buildInlineKeyboard(input.buttonRows);
+  const keyboard = buildInlineKeyboard(payload.buttonRows);
   const failures: { telegramId: string; error: string }[] = [];
   let sent = 0;
+
+  const parseMode = payload.parseMode === "HTML" ? "HTML" : undefined;
 
   for (const telegramId of recipients) {
     const chatId = telegramId.toString();
     try {
-      await bot.api.sendMessage(chatId, input.text, {
-        parse_mode: input.parseMode === "HTML" ? "HTML" : undefined,
-        reply_markup: keyboard,
-        link_preview_options: input.disableWebPagePreview
-          ? { is_disabled: true }
-          : undefined,
-      });
+      if (payload.photoUrl) {
+        let caption = payload.text;
+        if (caption.length > CAPTION_MAX) {
+          caption = `${caption.slice(0, CAPTION_MAX - 1)}…`;
+        }
+        await bot.api.sendPhoto(chatId, payload.photoUrl, {
+          caption,
+          parse_mode: parseMode,
+          reply_markup: keyboard,
+        });
+      } else {
+        await bot.api.sendMessage(chatId, payload.text, {
+          parse_mode: parseMode,
+          reply_markup: keyboard,
+          link_preview_options: payload.disableWebPagePreview
+            ? { is_disabled: true }
+            : undefined,
+        });
+      }
       sent += 1;
     } catch (e) {
       const msg = e instanceof Error ? e.message : "send_failed";
@@ -204,8 +266,6 @@ export async function sendAdminBroadcast(
   }
 
   return {
-    dryRun: false,
-    audience,
     sent,
     failed: failures.length,
     failures: failures.slice(0, 50),

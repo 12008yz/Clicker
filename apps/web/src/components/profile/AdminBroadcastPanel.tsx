@@ -3,6 +3,7 @@ import {
   fetchAdminMessagingLookup,
   fetchAdminMessagingStats,
   sendAdminBroadcast,
+  uploadAdminBroadcastImage,
   type AdminMessageButtonRow,
   type AdminMessagingStats,
 } from "../../api";
@@ -25,6 +26,10 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
   const [userId, setUserId] = useState("");
   const [telegramId, setTelegramId] = useState("");
   const [dryRun, setDryRun] = useState(true);
+  const [withPhoto, setWithPhoto] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [photoUploadBusy, setPhotoUploadBusy] = useState(false);
+  const [customPhotoUrl, setCustomPhotoUrl] = useState("");
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [noPreview, setNoPreview] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -38,8 +43,12 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
         const s = await fetchAdminMessagingStats(token);
         setStats(s);
         setWebAppUrl(s.webAppUrl);
+        if (s.broadcastCardUrl) {
+          setWithPhoto(true);
+          setPhotoUrl(s.broadcastCardUrl);
+        }
         setText(
-          "<b>TapForge</b>\n\nЗамени этот текст на своё объявление для игроков.",
+          "<b>TapForge обновился</b>\n\nНовый дизайн — заходи в игру: слоты, колесо, кейсы.",
         );
         setLoadError(null);
       } catch (e) {
@@ -108,9 +117,48 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
     }
   };
 
+  const effectivePhotoUrl =
+    withPhoto && photoUrl
+      ? photoUrl
+      : withPhoto && customPhotoUrl.trim().startsWith("https://")
+        ? customPhotoUrl.trim()
+        : undefined;
+
+  const onPickPhoto = (file: File | undefined) => {
+    if (!file || !file.type.startsWith("image/")) return;
+    if (file.size > 4 * 1024 * 1024) {
+      setLog("Картинка больше 4 МБ — сожми или выбери другую");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      void (async () => {
+        const dataUrl = reader.result;
+        if (typeof dataUrl !== "string") return;
+        setPhotoUploadBusy(true);
+        setLog(null);
+        try {
+          const up = await uploadAdminBroadcastImage(token, dataUrl);
+          setPhotoUrl(up.url);
+          setWithPhoto(true);
+        } catch (e) {
+          setLog(e instanceof Error ? e.message : "Не загрузилось");
+        } finally {
+          setPhotoUploadBusy(false);
+        }
+      })();
+    };
+    reader.readAsDataURL(file);
+  };
+
   const onSend = async () => {
     const trimmed = text.trim();
     if (!trimmed) return;
+
+    if (withPhoto && effectivePhotoUrl && trimmed.length > 1024) {
+      setLog("С картинкой текст до 1024 символов — сократи текст");
+      return;
+    }
 
     if (audience === "one" && !userId && !telegramId) {
       setLog("Сначала найди игрока по @нику или id");
@@ -130,10 +178,15 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
         telegramId: t.telegramId,
         dryRun,
         disableWebPagePreview: noPreview,
+        photoUrl: effectivePhotoUrl,
       });
       if (res.dryRun) {
         setLog(
           `Готово к проверке: получателей ${res.audience}. Сними «Только посчитать» и нажми снова — уйдёт в бот.`,
+        );
+      } else if (res.queued) {
+        setLog(
+          `Рассылка запущена на ${res.audience} чел. Сообщения уходят в фоне за 1–3 мин — можно закрыть экран.`,
         );
       } else {
         setLog(
@@ -168,8 +221,8 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
     <div className="admin-broadcast">
       <div className="admin-broadcast__content">
         <p className="admin-broadcast__lead">
-          Сообщение придёт в <strong>личку от бота</strong>. Сначала «Посчитать»,
-          потом сними галочку внизу и отправь по-настоящему.
+          В личку от бота: <strong>картинка + текст</strong> (текст под фото) и
+          кнопка «Играть». Сначала «Посчитать», потом отправка без галочки.
         </p>
 
         {stats ? (
@@ -202,7 +255,57 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
         </section>
 
         <section className="admin-broadcast__step">
-          <h3 className="admin-broadcast__step-title">2. Кнопка под текстом</h3>
+          <h3 className="admin-broadcast__step-title">2. Картинка</h3>
+          <label className="admin-broadcast__check">
+            <input
+              type="checkbox"
+              checked={withPhoto}
+              onChange={(e) => setWithPhoto(e.target.checked)}
+            />
+            Прикрепить картинку (текст станет подписью под фото)
+          </label>
+          {withPhoto ? (
+            <>
+              {effectivePhotoUrl ? (
+                <img
+                  className="admin-broadcast__preview-img"
+                  src={effectivePhotoUrl}
+                  alt=""
+                />
+              ) : null}
+              <div className="admin-broadcast__photo-actions">
+                {stats?.broadcastCardUrl ? (
+                  <button
+                    type="button"
+                    className="admin-broadcast__mini-btn"
+                    onClick={() => setPhotoUrl(stats.broadcastCardUrl)}
+                  >
+                    Карточка TapForge
+                  </button>
+                ) : null}
+                <label className="admin-broadcast__file-btn">
+                  {photoUploadBusy ? "Загрузка…" : "Своё фото"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                    disabled={photoUploadBusy}
+                    onChange={(e) => onPickPhoto(e.target.files?.[0])}
+                  />
+                </label>
+              </div>
+              <p className="muted small admin-broadcast__hint">
+                JPG/PNG до 4 МБ. С картинкой — до 1024 символов в тексте.
+                {text.length > 900 && withPhoto
+                  ? ` Сейчас: ${text.length}`
+                  : ""}
+              </p>
+            </>
+          ) : null}
+        </section>
+
+        <section className="admin-broadcast__step">
+          <h3 className="admin-broadcast__step-title">3. Кнопка под сообщением</h3>
           <label className="admin-broadcast__check">
             <input
               type="checkbox"
@@ -222,7 +325,7 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
         </section>
 
         <section className="admin-broadcast__step">
-          <h3 className="admin-broadcast__step-title">3. Кому</h3>
+          <h3 className="admin-broadcast__step-title">4. Кому</h3>
           <div className="admin-broadcast__segments" role="group" aria-label="Кому отправить">
             <button
               type="button"
@@ -280,14 +383,28 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
           {showAdvanced ? "Скрыть доп. настройки" : "Доп. настройки"}
         </button>
         {showAdvanced ? (
-          <label className="admin-broadcast__check admin-broadcast__step">
+          <div className="admin-broadcast__step">
+            {!withPhoto ? (
+              <label className="admin-broadcast__check">
+                <input
+                  type="checkbox"
+                  checked={noPreview}
+                  onChange={(e) => setNoPreview(e.target.checked)}
+                />
+                Не показывать превью ссылок (только без картинки)
+              </label>
+            ) : null}
+            <label className="admin-broadcast__label" htmlFor="admin-photo-url">
+              Ссылка на картинку (HTTPS)
+            </label>
             <input
-              type="checkbox"
-              checked={noPreview}
-              onChange={(e) => setNoPreview(e.target.checked)}
+              id="admin-photo-url"
+              className="admin-broadcast__input"
+              value={customPhotoUrl}
+              onChange={(e) => setCustomPhotoUrl(e.target.value)}
+              placeholder="https://..."
             />
-            Не показывать превью ссылок в тексте
-          </label>
+          </div>
         ) : null}
 
         <p className="muted small admin-broadcast__spacer-hint">
