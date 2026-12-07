@@ -398,7 +398,7 @@ export function App() {
 
       <main
         ref={mainScrollRef}
-        className={`app-main${tab === "game" ? " app-main--home" : ""}`}
+        className={`app-main${tab === "game" ? " app-main--home" : ""}${slotInGame ? " app-main--slot-game" : ""}`}
       >
         <WalletHeader
           coinsDisplay={displayCoins}

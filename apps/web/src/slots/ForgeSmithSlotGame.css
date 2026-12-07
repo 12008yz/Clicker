@@ -1,7 +1,13 @@
 .forge-slot {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
   animation: forge-slot-in 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -19,7 +25,18 @@
 .forge-slot__actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-top: 4px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--bg-1) 28%,
+    var(--bg-1) 100%
+  );
 }
 
 .forge-slot__spin {

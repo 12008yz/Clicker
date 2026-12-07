@@ -23,11 +23,37 @@ type TelegramWebApp = {
 
 const ZERO_INSET: SafeAreaInset = { top: 0, bottom: 0, left: 0, right: 0 };
 
+function isDesktopTelegramPlatform(platform: string | undefined): boolean {
+  const p = (platform ?? "").toLowerCase();
+  return (
+    p === "tdesktop" ||
+    p === "macos" ||
+    p === "unigram" ||
+    p === "web" ||
+    p === "weba"
+  );
+}
+
 function fallbackTelegramHeaderPx(platform: string | undefined): number {
   const p = (platform ?? "").toLowerCase();
   if (p === "ios" || p === "android") return 56;
-  if (p === "tdesktop" || p === "macos" || p === "unigram") return 0;
+  if (isDesktopTelegramPlatform(p)) return 0;
+  /* неизвестный клиент — как раньше, чуть ниже шапку Telegram */
   return 48;
+}
+
+function legacyHeaderExtraPx(
+  platform: string | undefined,
+  contentTop: number,
+  resolvedTop: number,
+): number {
+  if (contentTop > 0) return 0;
+  if (isDesktopTelegramPlatform(platform)) return 0;
+  const p = (platform ?? "").toLowerCase();
+  if (p === "ios" || p === "android") {
+    return resolvedTop <= 0 ? 12 : 0;
+  }
+  return 0;
 }
 
 function syncAppSafeAreaVars(tg: TelegramWebApp): void {
@@ -43,11 +69,13 @@ function syncAppSafeAreaVars(tg: TelegramWebApp): void {
   const bottom = Math.max(content.bottom, device.bottom);
   const left = Math.max(content.left, device.left);
   const right = Math.max(content.right, device.right);
+  const headerExtra = legacyHeaderExtraPx(tg.platform, content.top, top);
 
   root.style.setProperty("--app-safe-top", `${top}px`);
   root.style.setProperty("--app-safe-bottom", `${bottom}px`);
   root.style.setProperty("--app-safe-left", `${left}px`);
   root.style.setProperty("--app-safe-right", `${right}px`);
+  root.style.setProperty("--app-header-extra", `${headerExtra}px`);
 }
 
 /** Отступы под шапку Telegram и вырезы экрана (в т.ч. после refresh Mini App). */

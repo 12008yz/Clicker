@@ -2,9 +2,8 @@
   --app-nav-h: 76px;
   width: 100%;
   max-width: 480px;
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100dvh;
+  height: var(--tg-viewport-stable-height, var(--tg-viewport-height, 100dvh));
+  max-height: var(--tg-viewport-stable-height, var(--tg-viewport-height, 100dvh));
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -51,6 +50,11 @@
 .app-main--home {
   overflow-y: auto;
   overscroll-behavior-y: contain;
+}
+
+/* Слот «Кузнец»: укладываем автомат и кнопку в видимую высоту Telegram */
+.app-main--slot-game {
+  overflow-y: hidden;
 }
 
 .app-tab-pane {

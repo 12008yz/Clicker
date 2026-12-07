@@ -12,8 +12,11 @@
 }
 
 .slots-screen--in-game {
-  gap: 10px;
-  padding-bottom: calc(12px + var(--app-safe-bottom));
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: calc(8px + var(--app-safe-bottom));
   animation: slots-game-enter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 

@@ -88,8 +88,8 @@
     --tg-content-safe-area-inset-right,
     var(--tg-safe-area-inset-right, env(safe-area-inset-right, 0px))
   );
-  /* Доп. зазор под плашку Telegram (Закрыть / меню) — баланс ниже шапки клиента. */
-  --app-header-extra: 45px;
+  /* legacy: может выставляться из initTelegramChrome, если нет content safe area на мобиле */
+  --app-header-extra: 0px;
   /* Сдвиг нижнего меню к краю экрана (− от padding-bottom). */
   --app-nav-extra: 20px;
   --app-shell-pad-top: calc(var(--app-safe-top) + 8px + var(--app-header-extra));
