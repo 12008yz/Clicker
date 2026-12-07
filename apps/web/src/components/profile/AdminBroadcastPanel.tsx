@@ -14,6 +14,31 @@ type Props = {
   myTelegramId: string;
 };
 
+function explainSendError(msg: string): string {
+  const m = msg.toLowerCase();
+  if (m.includes("chat not found") || m.includes("user not found")) {
+    return "Открой личку с ботом и нажми /start (одного Mini App мало).";
+  }
+  if (m.includes("bot was blocked")) {
+    return "Этот аккаунт заблокировал бота.";
+  }
+  if (
+    m.includes("failed to get http") ||
+    m.includes("wrong file") ||
+    m.includes("photo_http_") ||
+    m.includes("photo_not_image")
+  ) {
+    return "Картинка недоступна. На сервере: deploy web + BROADCAST_CARD_FILE=/var/www/tapforge/broadcast-card.jpg или сними галку «Прикрепить картинку».";
+  }
+  if (m.includes("can't parse entities") || m.includes("parse")) {
+    return "Ошибка разметки HTML — закрой теги <b>, <i> или упрости текст.";
+  }
+  if (m.includes("button") && m.includes("invalid")) {
+    return "Кнопка Mini App: в .env нужен WEBAPP_URL с https://…/tapforge/";
+  }
+  return msg;
+}
+
 export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
   const [stats, setStats] = useState<AdminMessagingStats | null>(null);
   const [text, setText] = useState("");
@@ -189,10 +214,18 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
           `Рассылка запущена на ${res.audience} чел. Сообщения уходят в фоне за 1–3 мин — можно закрыть экран.`,
         );
       } else {
-        setLog(
+        let line =
           `Отправлено: ${res.sent} из ${res.audience}` +
-            (res.failed > 0 ? `, не дошло: ${res.failed}` : ""),
-        );
+          (res.failed > 0 ? `, не дошло: ${res.failed}` : "");
+        const firstFail = res.failures?.[0];
+        if (firstFail?.error) {
+          const hint = explainSendError(firstFail.error);
+          line += `\n\n${hint}`;
+          if (hint !== firstFail.error) {
+            line += `\n(${firstFail.error})`;
+          }
+        }
+        setLog(line);
       }
     } catch (e) {
       setLog(e instanceof Error ? e.message : "Не удалось отправить");

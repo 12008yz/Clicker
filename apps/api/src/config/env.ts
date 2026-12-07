@@ -58,6 +58,8 @@ const envSchema = z.object({
   /** Telegram user id через запятую — вкладка «Рассылка» в Mini App. */
   ADMIN_TELEGRAM_IDS: z.preprocess(emptyToUndef, z.string().optional()),
   BROADCAST_CARD_URL: z.preprocess(emptyToUndef, z.string().url().optional()),
+  /** Локальный файл карточки на VPS (надёжнее URL для sendPhoto). */
+  BROADCAST_CARD_FILE: z.preprocess(emptyToUndef, z.string().optional()),
   BROADCAST_UPLOAD_DIR: z.preprocess(emptyToUndef, z.string().optional()),
   SUPPORT_CONTACT: z.preprocess(emptyToUndef, z.string().optional()),
   /** HTTPS-картинка для shareMessage и постов в канал (например WEBAPP_URL/share-banner.jpg). */

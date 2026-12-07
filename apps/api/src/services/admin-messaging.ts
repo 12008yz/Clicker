@@ -1,7 +1,10 @@
-import { Bot, InlineKeyboard } from "grammy";
+import { Bot, GrammyError, InlineKeyboard, type InputFile } from "grammy";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
-import { resolveBroadcastCardUrl } from "./admin-broadcast-media.js";
+import {
+  photoInputForTelegram,
+  resolveBroadcastCardUrl,
+} from "./admin-broadcast-media.js";
 
 export type AdminMessageButton = {
   text: string;
@@ -37,6 +40,14 @@ type DeliverPayload = Pick<
 >;
 
 const CAPTION_MAX = 1024;
+
+function telegramSendError(e: unknown): string {
+  if (e instanceof GrammyError) {
+    return e.description ?? e.message;
+  }
+  if (e instanceof Error) return e.message;
+  return "send_failed";
+}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -235,15 +246,33 @@ async function deliverBroadcast(
 
   const parseMode = payload.parseMode === "HTML" ? "HTML" : undefined;
 
+  let photoFile: InputFile | undefined;
+  if (payload.photoUrl) {
+    try {
+      photoFile = await photoInputForTelegram(payload.photoUrl);
+    } catch (e) {
+      const err =
+        e instanceof Error ? e.message : "photo_prepare_failed";
+      return {
+        sent: 0,
+        failed: recipients.length,
+        failures: recipients.map((tid) => ({
+          telegramId: tid.toString(),
+          error: err,
+        })),
+      };
+    }
+  }
+
   for (const telegramId of recipients) {
     const chatId = telegramId.toString();
     try {
-      if (payload.photoUrl) {
+      if (photoFile) {
         let caption = payload.text;
         if (caption.length > CAPTION_MAX) {
           caption = `${caption.slice(0, CAPTION_MAX - 1)}…`;
         }
-        await bot.api.sendPhoto(chatId, payload.photoUrl, {
+        await bot.api.sendPhoto(chatId, photoFile, {
           caption,
           parse_mode: parseMode,
           reply_markup: keyboard,
@@ -259,8 +288,7 @@ async function deliverBroadcast(
       }
       sent += 1;
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "send_failed";
-      failures.push({ telegramId: chatId, error: msg });
+      failures.push({ telegramId: chatId, error: telegramSendError(e) });
     }
     await sleep(45);
   }

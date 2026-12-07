@@ -1,5 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
+import { access } from "node:fs/promises";
+import { constants as fsConstants } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { InputFile } from "grammy";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { env } from "../config/env.js";
@@ -59,6 +62,43 @@ export async function saveBroadcastUpload(
   await writeFile(join(dir, filename), buf);
 
   return { url: publicMediaUrl(filename), filename };
+}
+
+/** Файл для sendPhoto — с диска или скачанный, чтобы Telegram не тянул URL сам. */
+export async function photoInputForTelegram(photoUrl: string): Promise<InputFile> {
+  const apiBase = env.PUBLIC_API_URL.replace(/\/$/, "");
+  const mediaPrefix = `${apiBase}/broadcast-media/`;
+  if (photoUrl.startsWith(mediaPrefix)) {
+    const filename = photoUrl.slice(mediaPrefix.length);
+    const local = await readBroadcastMedia(filename);
+    if (local) return new InputFile(local.buf, filename);
+    throw new Error("upload_not_found");
+  }
+
+  const cardUrl = resolveBroadcastCardUrl();
+  const cardFile = env.BROADCAST_CARD_FILE?.trim();
+  if (cardFile && cardUrl && photoUrl === cardUrl) {
+    try {
+      await access(cardFile, fsConstants.R_OK);
+      return new InputFile(cardFile);
+    } catch {
+      /* fallback fetch */
+    }
+  }
+
+  const res = await fetch(photoUrl, {
+    redirect: "follow",
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!res.ok) {
+    throw new Error(`photo_http_${res.status}`);
+  }
+  const contentType = res.headers.get("content-type") ?? "";
+  if (!contentType.startsWith("image/")) {
+    throw new Error(`photo_not_image:${contentType || "unknown"}`);
+  }
+  const buf = Buffer.from(await res.arrayBuffer());
+  return new InputFile(buf, "broadcast.jpg");
 }
 
 export async function readBroadcastMedia(
