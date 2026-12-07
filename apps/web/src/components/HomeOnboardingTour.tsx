@@ -310,7 +310,7 @@ function TourCard({
         <ul className="home-tour__bullets">
           <li>Тапай и качай уровень</li>
           <li>Забирай ежедневный сундук в лавке</li>
-          <li>Крути слоты в отдельном зале</li>
+          <li>Следи за топом недели — призы топ‑3</li>
         </ul>
         <div className="home-tour__actions">
           <button type="button" className="btn-primary" onClick={onNext}>

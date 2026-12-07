@@ -1,3 +1,4 @@
+import { SLOTS_TAB_ENABLED } from "../lib/features";
 import "./BottomNav.css";
 
 export type Tab = "game" | "slots" | "rewards" | "friends" | "mine";
@@ -120,13 +121,17 @@ const TOUR_ATTR: Partial<Record<Tab, string>> = {
   slots: "nav-slots",
 };
 
-const items: Item[] = [
+const NAV_ITEMS: Item[] = [
   { id: "game", label: "Главная", Icon: IconHome },
   { id: "slots", label: "Слоты", Icon: IconSlots },
   { id: "rewards", label: "Лавка", Icon: IconGift },
   { id: "friends", label: "Топ", Icon: IconTrophy },
   { id: "mine", label: "Профиль", Icon: IconUser },
 ];
+
+const items = NAV_ITEMS.filter(
+  (item) => SLOTS_TAB_ENABLED || item.id !== "slots",
+);
 
 type Props = {
   tab: Tab;
@@ -136,7 +141,12 @@ type Props = {
 export function BottomNav({ tab, onTab }: Props) {
   return (
     <nav className="bottom-nav" aria-label="Основное меню">
-      <div className="bottom-nav__dock">
+      <div
+        className="bottom-nav__dock"
+        style={{
+          gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`,
+        }}
+      >
         {items.map((item) => {
           const active = tab === item.id;
           const Icon = item.Icon;

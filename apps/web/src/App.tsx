@@ -20,6 +20,7 @@ import { ProfileScreen } from "./screens/ProfileScreen";
 import { TabPane } from "./components/TabPane";
 import { WalletHeader } from "./components/WalletHeader";
 import { HomeOnboardingTour } from "./components/HomeOnboardingTour";
+import { SLOTS_TAB_ENABLED } from "./lib/features";
 import { isHomeTourCompleted } from "./lib/homeTour";
 import { bootstrapAppSession } from "./lib/appBoot";
 import "./App.css";
@@ -257,6 +258,7 @@ export function App() {
 
   const onTab = useCallback(
     (next: Tab) => {
+      if (!SLOTS_TAB_ENABLED && next === "slots") return;
       if (next === tab) return;
       if (tabSwitchLock.current) return;
       tabSwitchLock.current = true;
@@ -272,6 +274,10 @@ export function App() {
     const id = window.requestAnimationFrame(() => scrollMainToTop(true));
     return () => window.cancelAnimationFrame(id);
   }, [tab, scrollMainToTop]);
+
+  useEffect(() => {
+    if (!SLOTS_TAB_ENABLED && tab === "slots") setTab("game");
+  }, [tab]);
 
   useEffect(() => {
     const onHash = () => {

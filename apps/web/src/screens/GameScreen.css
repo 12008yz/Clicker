@@ -317,6 +317,7 @@
   gap: 8px;
 }
 
+.casino-lobby__title,
 .casino-lobby__title-btn {
   margin: 0;
   padding: 0;
@@ -328,12 +329,21 @@
   color: var(--text);
   letter-spacing: -0.02em;
   text-align: left;
+}
+
+.casino-lobby__title-btn {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
 .casino-lobby__title-btn:active {
   opacity: 0.85;
+}
+
+.casino-lobby__hint {
+  margin: 0;
+  padding: 2px 0;
+  text-align: right;
 }
 
 .casino-lobby__hint-btn {

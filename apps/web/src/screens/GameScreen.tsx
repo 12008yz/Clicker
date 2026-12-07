@@ -1,7 +1,6 @@
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import {
   REWARD_SHOWCASE_SLIDES,
-  SLOT_SPIN_COST_COINS,
   coinsToNextLevel,
   estimateProfitPerHour,
   estimateProfitPerTap,
@@ -32,9 +31,10 @@ const LOBBY_GAMES: readonly {
     id: "slots",
     icon: "🎰",
     title: "Слоты",
-    note: `от ${SLOT_SPIN_COST_COINS}`,
+    note: "Скоро",
     tab: "slots",
-    ariaLabel: "Слоты — кузнец",
+    ariaLabel: "Слоты — скоро",
+    closed: true,
   },
   {
     id: "roulette",
@@ -199,20 +199,8 @@ export function GameScreen({
 
       <section className="casino-lobby" aria-label="Игры" data-tour="lobby">
         <div className="casino-lobby__head">
-          <button
-            type="button"
-            className="casino-lobby__title-btn"
-            onClick={() => onNavigateTab("slots")}
-          >
-            Зал игр
-          </button>
-          <button
-            type="button"
-            className="casino-lobby__hint-btn muted small"
-            onClick={() => onNavigateTab("slots")}
-          >
-            кузнец · слот
-          </button>
+          <p className="casino-lobby__title">Зал игр</p>
+          <p className="casino-lobby__hint muted small">рулетка · скоро ещё</p>
         </div>
         <div className="casino-lobby__grid">
           {LOBBY_GAMES.map((g) =>

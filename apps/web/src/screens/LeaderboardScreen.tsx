@@ -7,6 +7,7 @@ import type {
 import { fetchClanLeaderboard, fetchLeaderboardWeek } from "../api";
 import { PlayerProfileSheet } from "../components/profile/PlayerProfileSheet";
 import { UserPhotoAvatar } from "../components/UserPhotoAvatar";
+import { LeaderboardMeCard } from "../components/LeaderboardMeCard";
 import { WeeklyPodium } from "../components/WeeklyPodium";
 import "./LeaderboardScreen.css";
 
@@ -90,41 +91,20 @@ export function LeaderboardScreen({
 
   const f = data.formula;
   const rest = data.entries.filter((e) => e.rank > 3);
-
   return (
     <div className="leaderboard-screen">
       <header className="leaderboard-screen__head">
         <h2 className="screen-title">Топ недели</h2>
-        <p className="muted small">
-          {data.weekStart} — {data.weekEnd}
-        </p>
-        {data.me && (
-          <p className="leaderboard-screen__me">
-            Ты: <strong>{data.me.score.toLocaleString("ru-RU")}</strong>
-            {data.me.rank != null
-              ? ` · ${data.me.rank} место`
-              : data.me.score > 0
-                ? " · ниже топ-50 (недельный счёт есть)"
-                : data.me.excludedReason === "banned"
-                  ? " · аккаунт ограничен"
-                  : " · в топе нет активности за эту неделю — тапай на главной"}
-            {data.me.prizeEligible === false &&
-              data.me.excludedReason === "fraud" &&
-              data.me.score > 0 && (
-                <span className="leaderboard-screen__me-note">
-                  {" "}
-                  · приз недели недоступен (античит)
-                </span>
-              )}
-          </p>
-        )}
+        {data.me ? <LeaderboardMeCard me={data.me} /> : null}
       </header>
 
       <div className="leaderboard-prize">
-        <p className="leaderboard-prize__lead">Топ‑3 забирают приз</p>
-        <p className="leaderboard-prize__body">
-          В конце недели — <strong>случайная награда</strong> из витрины: подарок,
-          Stars или бонус в лавке. Чем выше ступень — тем жирнее пул.
+        <span className="leaderboard-prize__icon" aria-hidden>
+          🎁
+        </span>
+        <p className="leaderboard-prize__text">
+          <strong className="leaderboard-prize__accent">Топ‑3</strong> в конце недели —
+          подарок из витрины: Stars, бонус в лавке или подарок Telegram.
         </p>
       </div>
 
