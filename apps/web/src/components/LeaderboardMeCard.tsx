@@ -9,8 +9,9 @@ type Props = {
 
 export function LeaderboardMeCard({ me }: Props) {
   const score = me.score.toLocaleString("ru-RU");
-  const noPrize =
+  const prizeBlocked =
     me.prizeEligible === false && me.excludedReason === "fraud" && me.score > 0;
+  const inPrizeZone = me.rank != null && me.rank <= 3;
 
   let rankValue: string;
   let rankCaption: string;
@@ -33,14 +34,31 @@ export function LeaderboardMeCard({ me }: Props) {
       <div className="leaderboard-me-card__sheen" aria-hidden />
       <div className="leaderboard-me-card__head">
         <span className="leaderboard-me-card__eyebrow">Твоя неделя</span>
-        {noPrize ? (
-          <span className="leaderboard-me-card__pill">без приза</span>
-        ) : me.rank != null && me.rank <= 3 ? (
-          <span className="leaderboard-me-card__pill leaderboard-me-card__pill--hot">
-            в зоне приза
-          </span>
-        ) : null}
+        <div className="leaderboard-me-card__badges">
+          {inPrizeZone ? (
+            <span className="leaderboard-me-card__pill leaderboard-me-card__pill--hot">
+              в зоне приза
+            </span>
+          ) : null}
+          {prizeBlocked ? (
+            <span
+              className={`leaderboard-me-card__pill${
+                inPrizeZone
+                  ? " leaderboard-me-card__pill--warn"
+                  : ""
+              }`}
+            >
+              {inPrizeZone ? "приз заблокирован" : "без приза"}
+            </span>
+          ) : null}
+        </div>
       </div>
+      {inPrizeZone && prizeBlocked ? (
+        <p className="leaderboard-me-card__note muted small">
+          Место в топе есть, но розыгрыш недоступен из‑за античита. Очки в рейтинге
+          остаются.
+        </p>
+      ) : null}
       <div className="leaderboard-me-card__metrics">
         <div className="leaderboard-me-card__metric">
           <span className="leaderboard-me-card__value leaderboard-me-card__value--rank">

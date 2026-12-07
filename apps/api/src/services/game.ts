@@ -114,6 +114,8 @@ export async function processClick(
     const multStack = boostMult * dayMult;
     let processedClicks = 0;
 
+    const trackAntibotIntervals = allowed === 1;
+
     for (let i = 0; i < allowed; i++) {
       const step = advanceComboState({
         streak,
@@ -121,6 +123,7 @@ export async function processClick(
         recentIntervalsMs: intervals,
         nowMs: now.getTime(),
         clickAccepted: true,
+        recordIntervalForAntibot: trackAntibotIntervals && i === 0,
       });
       streak = step.streak;
       intervals = step.recentIntervalsMs;
@@ -152,6 +155,20 @@ export async function processClick(
             comboAnomalyHits: hits,
             ...(hits >= COMBO_FRAUD_HIT_THRESHOLD
               ? { fraudSuspect: true }
+              : {}),
+          },
+        });
+      }
+    } else if (allowed > 0) {
+      const user = await tx.user.findUnique({ where: { id: userId } });
+      if (user && user.comboAnomalyHits > 0) {
+        const hits = user.comboAnomalyHits - 1;
+        await tx.user.update({
+          where: { id: userId },
+          data: {
+            comboAnomalyHits: hits,
+            ...(user.fraudSuspect && hits < COMBO_FRAUD_HIT_THRESHOLD
+              ? { fraudSuspect: false }
               : {}),
           },
         });

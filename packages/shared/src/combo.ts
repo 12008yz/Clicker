@@ -12,14 +12,14 @@ export const COMBO_PEAK_STREAK = 920;
 
 export const COMBO_MAX_MULT = 10.0;
 
-/** Сколько одинаково «ровных» интервалов подряд до anomaly hit. */
-export const COMBO_MACHINE_MIN_SAMPLES = 6;
+/** Сколько интервалов в истории перед проверкой «машинной» сетки. */
+export const COMBO_MACHINE_MIN_SAMPLES = 8;
 
-/** CV = stdev/mean; ниже порога — слишком ровная сетка. */
-export const COMBO_MACHINE_MAX_CV = 0.08;
+/** CV = stdev/mean; ниже — слишком ровная сетка (только явный автоклик). */
+export const COMBO_MACHINE_MAX_CV = 0.02;
 
-/** Порог anomaly hits на пользователя → fraud_suspect (на API). */
-export const COMBO_FRAUD_HIT_THRESHOLD = 8;
+/** Anomaly hits до fraud_suspect; сбрасываются при чистой игре (см. API). */
+export const COMBO_FRAUD_HIT_THRESHOLD = 24;
 
 /** Ступени: длинный разгон до ×10 на ~920 ударах подряд. */
 export const COMBO_TIERS = [
@@ -153,6 +153,11 @@ export type ComboClickInput = {
   nowMs: number;
   /** Хотя бы один клик прошёл (allowed > 0). */
   clickAccepted: boolean;
+  /**
+   * false — не пишем интервал в античит (пачки тапов в одном POST).
+   * Иначе ровный темп «тап → ответ» при ручной игре даёт ложные срабатывания.
+   */
+  recordIntervalForAntibot?: boolean;
 };
 
 export type ComboClickResult = {
@@ -199,11 +204,16 @@ export function advanceComboState(input: ComboClickInput): ComboClickResult {
         gap >= COMBO_MIN_REQUEST_GAP_MS &&
         gap <= COMBO_MAX_REQUEST_GAP_MS
       ) {
-        recent = [...recent, gap].slice(-COMBO_MACHINE_MIN_SAMPLES);
-        if (isMachineLikeIntervalGrid(recent)) {
-          machineAnomaly = true;
-          streak = 0;
-          recent = [];
+        const trackAntibot = input.recordIntervalForAntibot !== false;
+        if (trackAntibot) {
+          recent = [...recent, gap].slice(-COMBO_MACHINE_MIN_SAMPLES);
+          if (isMachineLikeIntervalGrid(recent)) {
+            machineAnomaly = true;
+            streak = 0;
+            recent = [];
+          } else {
+            streak += 1;
+          }
         } else {
           streak += 1;
         }
