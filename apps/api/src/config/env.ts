@@ -21,10 +21,24 @@ loadRootEnv();
 
 const emptyToUndef = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 
+/** Trim + снять кавычки вокруг значения из .env */
+const envSecret = (v: unknown) => {
+  if (typeof v !== "string") return undefined;
+  let t = v.trim();
+  if (
+    t.length >= 2 &&
+    ((t.startsWith('"') && t.endsWith('"')) ||
+      (t.startsWith("'") && t.endsWith("'")))
+  ) {
+    t = t.slice(1, -1).trim();
+  }
+  return t === "" ? undefined : t;
+};
+
 const envSchema = z.object({
-  BOT_TOKEN: z.preprocess(emptyToUndef, z.string().min(1).optional()),
+  BOT_TOKEN: z.preprocess(envSecret, z.string().min(1).optional()),
   /** HTTP(S) или socks5://… — исходящие запросы к api.telegram.org (VPS без прямого доступа). */
-  TELEGRAM_PROXY: z.preprocess(emptyToUndef, z.string().min(1).optional()),
+  TELEGRAM_PROXY: z.preprocess(envSecret, z.string().min(1).optional()),
   BOT_USERNAME: z.preprocess(emptyToUndef, z.string().min(1).optional()),
   BOT_SECRET_TOKEN: z.preprocess(emptyToUndef, z.string().min(1).optional()),
   WEBAPP_URL: z.string().url().default("http://localhost:5173"),

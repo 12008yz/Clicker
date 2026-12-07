@@ -1,4 +1,5 @@
 import { APP_NAME, type ShareInvitePreparedResponse } from "@tapforge/shared";
+import { createBot, formatTelegramApiError } from "../bot/telegram.js";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { getReferralLink } from "./referral.js";
@@ -7,33 +8,6 @@ type PreparedInlineMessage = {
   id: string;
   expiration_date?: number;
 };
-
-async function telegramBotCall<T>(
-  method: string,
-  body: Record<string, unknown>,
-): Promise<T> {
-  const token = env.BOT_TOKEN;
-  if (!token) {
-    throw new ShareInviteConfigError("bot_unavailable", "BOT_TOKEN не настроен.");
-  }
-  const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const json = (await res.json()) as {
-    ok: boolean;
-    result?: T;
-    description?: string;
-  };
-  if (!json.ok || json.result === undefined) {
-    throw new ShareInviteConfigError(
-      "telegram_prepared_failed",
-      json.description ?? "Ошибка Telegram Bot API.",
-    );
-  }
-  return json.result;
-}
 
 const SHARE_HINT =
   "Отправь карточку в чат — друг откроет игру по твоей ссылке. Бонус за активность друга — в разделе «Пригласить».";
@@ -105,17 +79,30 @@ export async function createInvitePreparedMessage(
     },
   };
 
-  const prepared = await telegramBotCall<PreparedInlineMessage>(
-    "savePreparedInlineMessage",
-    {
-      user_id: Number(user.telegramId),
+  const bot = createBot();
+  if (!bot) {
+    throw new ShareInviteConfigError("bot_unavailable", "BOT_TOKEN не настроен.");
+  }
+
+  let prepared: PreparedInlineMessage;
+  try {
+    // Через createBot — учитывается TELEGRAM_PROXY (важно для VPS в РФ).
+    prepared = await bot.api.savePreparedInlineMessage(
+      Number(user.telegramId),
       result,
-      allow_user_chats: true,
-      allow_bot_chats: false,
-      allow_group_chats: true,
-      allow_channel_chats: false,
-    },
-  );
+      {
+        allow_user_chats: true,
+        allow_bot_chats: false,
+        allow_group_chats: true,
+        allow_channel_chats: false,
+      },
+    );
+  } catch (e) {
+    throw new ShareInviteConfigError(
+      "telegram_prepared_failed",
+      formatTelegramApiError(e),
+    );
+  }
 
   return {
     preparedMessageId: prepared.id,

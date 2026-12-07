@@ -9,6 +9,13 @@ import {
 
 export { createBot } from "./telegram-client.js";
 
+/** Скрыть BOT_TOKEN из сообщений об ошибках (HttpError часто кладёт полный URL). */
+export function redactTelegramSecrets(text: string): string {
+  return text
+    .replace(/\/bot\d+:[A-Za-z0-9_-]+\//gi, "/bot***/")
+    .replace(/\b\d{6,12}:[A-Za-z0-9_-]{20,}\b/g, "***:***");
+}
+
 function nestedErrorText(e: unknown): string {
   if (!(e instanceof Error)) {
     return e != null ? String(e) : "";
@@ -25,15 +32,18 @@ function nestedErrorText(e: unknown): string {
 }
 
 export function formatTelegramApiError(e: unknown): string {
+  let raw: string;
   if (e instanceof GrammyError) {
-    return e.description ?? e.message;
-  }
-  if (e instanceof HttpError) {
+    raw = e.description ?? e.message;
+  } else if (e instanceof HttpError) {
     const inner = nestedErrorText(e.error ?? e);
-    return inner ? `${e.message} — ${inner}` : e.message;
+    raw = inner ? `${e.message} — ${inner}` : e.message;
+  } else if (e instanceof Error) {
+    raw = nestedErrorText(e) || e.message;
+  } else {
+    raw = "telegram_api_failed";
   }
-  if (e instanceof Error) return nestedErrorText(e) || e.message;
-  return "telegram_api_failed";
+  return redactTelegramSecrets(raw);
 }
 
 export async function probeTelegramBotApi(): Promise<{

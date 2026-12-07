@@ -14,22 +14,26 @@ type Props = {
   myTelegramId: string;
 };
 
+function redactSecrets(msg: string): string {
+  return msg
+    .replace(/\/bot\d+:[A-Za-z0-9_-]+\//gi, "/bot***/")
+    .replace(/\b\d{6,12}:[A-Za-z0-9_-]{20,}\b/g, "***:***");
+}
+
 function explainSendError(msg: string): string {
-  const m = msg.toLowerCase();
+  const safe = redactSecrets(msg);
+  const m = safe.toLowerCase();
   if (m.includes("chat not found") || m.includes("user not found")) {
     return "Открой личку с ботом и нажми /start (одного Mini App мало).";
   }
   if (m.includes("bot was blocked")) {
     return "Этот аккаунт заблокировал бота.";
   }
-  if (m.includes("network request")) {
-    if (m.includes("sendmessage")) {
-      return "Сервер не достучался до Telegram (исходящий sendMessage). На VPS часто блокируют api.telegram.org — пропиши TELEGRAM_PROXY в .env API (HTTP/SOCKS5) и перезапусти. Либо неверный BOT_TOKEN. В личке с ботом нужен /start.";
-    }
-    if (m.includes("sendphoto")) {
-      return "Не удалось отправить картинку в Telegram (сеть или URL). Обнови API (git pull + deploy) или сними галку «Прикрепить картинку» и шли только текст.";
-    }
-    return "Сбой запроса к Telegram — проверь BOT_TOKEN и доступ сервера к api.telegram.org.";
+  if (m.includes("401") || m.includes("unauthorized")) {
+    return "BOT_TOKEN неверный или отозван. В BotFather сделай Revoke и обнови токен на сервере.";
+  }
+  if (m.includes("network request") || m.includes("telegram_probe_timeout")) {
+    return "С VPS нет исходящего доступа к api.telegram.org (часто из‑за блокировок в РФ). Нужен TELEGRAM_PROXY в /opt/tapforge/.env и restart API. Пока — шли скриптом с ПК.";
   }
   if (
     m.includes("failed to get http") ||
@@ -37,7 +41,7 @@ function explainSendError(msg: string): string {
     m.includes("photo_http_") ||
     m.includes("photo_not_image")
   ) {
-    return "Картинка недоступна. На сервере: deploy web + BROADCAST_CARD_FILE=/var/www/tapforge/broadcast-card.jpg или сними галку «Прикрепить картинку».";
+    return "Картинка недоступна — сними галку «Прикрепить картинку» или загрузи другое фото.";
   }
   if (m.includes("can't parse entities") || m.includes("parse")) {
     return "Ошибка разметки HTML — закрой теги <b>, <i> или упрости текст.";
@@ -45,7 +49,7 @@ function explainSendError(msg: string): string {
   if (m.includes("button") && m.includes("invalid")) {
     return "Кнопка Mini App: в .env нужен WEBAPP_URL с https://…/tapforge/";
   }
-  return msg;
+  return safe;
 }
 
 export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
@@ -262,8 +266,10 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
     <div className="admin-broadcast">
       <div className="admin-broadcast__content">
         <p className="admin-broadcast__lead">
-          В личку от бота: <strong>картинка + текст</strong> (текст под фото) и
-          кнопка «Играть». Сначала «Посчитать», потом отправка без галочки.
+          Рассылка в личку от бота: текст (картинка и кнопка — по желанию).
+          Сначала «Посчитать», потом сними галочку и отправь. На VPS в РФ нужен
+          исходящий <code>TELEGRAM_PROXY</code>, иначе отправка с сервера не
+          дойдёт.
         </p>
 
         {stats ? (
@@ -290,8 +296,8 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
             {stats.botApiError
               ? ` ${
                   stats.botApiError === "telegram_probe_timeout"
-                    ? "Таймаут до api.telegram.org — нужен TELEGRAM_PROXY или доступ с VPS"
-                    : stats.botApiError
+                    ? "Таймаут до api.telegram.org — нужен TELEGRAM_PROXY"
+                    : redactSecrets(stats.botApiError)
                 }`
               : ""}
           </p>
