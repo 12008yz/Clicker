@@ -11,8 +11,8 @@ export const AUTOCLICK_INTERVAL_MS = 1000;
 export const AUTOCLICK_PER_TICK = 1;
 /** Cap на один sync = офлайн-окно 8ч (анти-взрыв, не режет 2ч автоклик). */
 export const AUTOCLICK_MAX_TICKS_PER_SYNC = 8 * 60 * 60;
-export const RATE_LIMIT_PER_SEC = 15;
-export const RATE_LIMIT_PER_MIN = 400;
+export const RATE_LIMIT_PER_SEC = 20;
+export const RATE_LIMIT_PER_MIN = 500;
 
 export const ENERGY_MAX_DEFAULT = 1000;
 export const ENERGY_REGEN_MS = 3000;

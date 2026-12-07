@@ -8,7 +8,6 @@ import {
   OFFLINE_PCT_DEFAULT,
   applyXpGain,
   comboMultForStreak,
-  comboStateEffective,
   comboStateFromStreak,
   comboTierForStreak,
   streakFireTier,
@@ -99,10 +98,7 @@ export async function processClick(
         profile: toGameProfile(rested),
         earned: "0",
         rejected: count,
-        combo: comboStateEffective(
-          profile.comboStreak,
-          profile.lastClickRequestAt?.getTime() ?? null,
-        ),
+        combo: comboStateFromStreak(profile.comboStreak),
         activityClicks: 0,
       };
     }
