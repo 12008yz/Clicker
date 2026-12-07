@@ -6,6 +6,7 @@ import type {
 } from "@tapforge/shared";
 import { fetchClanLeaderboard, fetchLeaderboardWeek } from "../api";
 import { PlayerProfileSheet } from "../components/profile/PlayerProfileSheet";
+import { UserPhotoAvatar } from "../components/UserPhotoAvatar";
 import { WeeklyPodium } from "../components/WeeklyPodium";
 import "./LeaderboardScreen.css";
 
@@ -17,11 +18,6 @@ type Props = {
   tapQueueClear?: number;
   onOpenMyProfile?: () => void;
 };
-
-function avatarLetter(name: string): string {
-  const t = name.replace(/^@/, "").trim();
-  return (t[0] ?? "?").toUpperCase();
-}
 
 export function LeaderboardScreen({
   token,
@@ -220,7 +216,11 @@ function LeaderboardRow({
         aria-label={`Профиль: ${e.displayName}`}
       >
         <span className="leaderboard-row__rank">{e.rank}</span>
-        <span className="leaderboard-row__avatar">{avatarLetter(e.displayName)}</span>
+        <UserPhotoAvatar
+          className="leaderboard-row__avatar"
+          name={e.displayName}
+          photoUrl={e.photoUrl}
+        />
         <span className="leaderboard-row__name">{e.displayName}</span>
         <span className="leaderboard-row__score">
           {e.score.toLocaleString("ru-RU")}

@@ -1,4 +1,5 @@
 import type { LeaderboardWeekEntry } from "@tapforge/shared";
+import { UserPhotoAvatar } from "./UserPhotoAvatar";
 import "./WeeklyPodium.css";
 
 type Props = {
@@ -13,11 +14,6 @@ type Slot = {
   entry: LeaderboardWeekEntry | null;
 };
 
-function avatarLetter(name: string): string {
-  const t = name.replace(/^@/, "").trim();
-  return (t[0] ?? "?").toUpperCase();
-}
-
 function PodiumSlot({
   slot,
   onPlayerClick,
@@ -31,9 +27,17 @@ function PodiumSlot({
       <span className="weekly-podium__cup" aria-hidden>
         {slot.cup}
       </span>
-      <div className="weekly-podium__avatar" aria-hidden>
-        {e ? avatarLetter(e.displayName) : "—"}
-      </div>
+      {e ? (
+        <UserPhotoAvatar
+          className="weekly-podium__avatar"
+          name={e.displayName}
+          photoUrl={e.photoUrl}
+        />
+      ) : (
+        <div className="weekly-podium__avatar" aria-hidden>
+          —
+        </div>
+      )}
       <span className="weekly-podium__name">
         {e ? e.displayName : "Свободно"}
       </span>

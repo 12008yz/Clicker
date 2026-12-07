@@ -47,7 +47,7 @@ export function useTapBurst({
   const lastClickApplyAtRef = useRef(0);
 
   const FLUSH_FAIL_GIVE_UP = 12;
-  const PENDING_TAP_CAP = 40;
+  const PENDING_TAP_CAP = 64;
   const FLUSH_RETRY_MAX_MS = 8_000;
   const ME_STALE_GUARD_MS = 3_000;
 
@@ -57,18 +57,8 @@ export function useTapBurst({
       setMe((prev) => {
         if (!prev) return fresh;
         if (queuedRef.current > 0) {
-          return {
-            ...fresh,
-            profile: {
-              ...fresh.profile,
-              energy: prev.profile.energy,
-              coins: prev.profile.coins,
-              xp: prev.profile.xp,
-              level: prev.profile.level,
-            },
-            combo: prev.combo,
-            chest: prev.chest,
-          };
+          // Очередь и postClick — источник правды; старый /me только откатывает UI.
+          return prev;
         }
         const recent =
           Date.now() - lastClickApplyAtRef.current < ME_STALE_GUARD_MS ||
@@ -130,21 +120,11 @@ export function useTapBurst({
           : prev,
       );
       const remaining = queuedRef.current;
-      if (remaining <= 0) {
-        setOptimisticCoins(0n);
-      } else {
-        const current = meRef.current;
-        const per = current
-          ? Math.max(
-              1,
-              Math.floor(
-                estimateProfitPerTap(current.profile.level) *
-                  comboMomentumMult(res.combo.streak + 1),
-              ),
-            )
-          : 1;
-        setOptimisticCoins(BigInt(remaining * per));
-      }
+      const earned = BigInt(res.earned);
+      setOptimisticCoins((prev) => {
+        if (remaining <= 0) return 0n;
+        return prev > earned ? prev - earned : 0n;
+      });
       if (acceptedClicks > 0 && res.combo.tier > comboTierRef.current) {
         window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("medium");
       }
@@ -166,14 +146,16 @@ export function useTapBurst({
         try {
           const res = await postClick(token, batch);
           const accepted = batch - res.rejected;
+          applyClickResponse(res, accepted);
           if (accepted <= 0) {
             zeroAcceptStreakRef.current += 1;
             failStreakRef.current += 1;
-            if (zeroAcceptStreakRef.current >= 4) {
+            queuedRef.current = Math.max(0, queuedRef.current - batch);
+            syncQueueState();
+            setOptimisticCoins((prev) => (queuedRef.current <= 0 ? 0n : prev));
+            if (zeroAcceptStreakRef.current >= 3) {
               zeroAcceptStreakRef.current = 0;
-              queuedRef.current = 0;
-              syncQueueState();
-              setOptimisticCoins(0n);
+              failStreakRef.current = 0;
               if (token) {
                 void fetchMe(token)
                   .then(reconcileMeFromServer)
@@ -188,7 +170,9 @@ export function useTapBurst({
           zeroAcceptStreakRef.current = 0;
           queuedRef.current = Math.max(0, queuedRef.current - accepted);
           syncQueueState();
-          applyClickResponse(res, accepted);
+          if (queuedRef.current <= 0) {
+            setOptimisticCoins(0n);
+          }
         } catch {
           failStreakRef.current += 1;
           if (failStreakRef.current >= FLUSH_FAIL_GIVE_UP) {
@@ -215,7 +199,7 @@ export function useTapBurst({
         (gameActiveRef.current || drainRef.current);
       if (mayRetry) {
         if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
-        const base = gameActiveRef.current ? 280 : 1200;
+        const base = gameActiveRef.current ? 120 : 1200;
         const delay = Math.min(
           FLUSH_RETRY_MAX_MS,
           base * 2 ** Math.min(failStreakRef.current, 4),

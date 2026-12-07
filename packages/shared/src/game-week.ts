@@ -39,6 +39,7 @@ export type LeaderboardWeekEntry = {
   displayName: string;
   score: number;
   badge: "gold" | "silver" | "bronze" | null;
+  photoUrl?: string | null;
 };
 
 export type LeaderboardWeekResponse = {

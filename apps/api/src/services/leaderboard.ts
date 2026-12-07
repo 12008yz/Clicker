@@ -26,6 +26,7 @@ export type WeeklyRawRow = {
   fraudSuspect: boolean;
   firstName: string | null;
   username: string | null;
+  photoUrl: string | null;
 };
 
 /** Имя для топа и публичного профиля — один источник. */
@@ -123,6 +124,7 @@ export async function aggregateWeekScores(
             id: true,
             firstName: true,
             username: true,
+            photoUrl: true,
             bannedAt: true,
             fraudSuspect: true,
           },
@@ -174,6 +176,7 @@ export async function aggregateWeekScores(
         fraudSuspect: u.fraudSuspect,
         firstName: u.firstName,
         username: u.username,
+        photoUrl: u.photoUrl,
       };
     })
     .filter((r): r is WeeklyRawRow => r != null);
@@ -256,6 +259,7 @@ export async function getLeaderboardWeek(
         displayName: displayName(item.row),
         score: item.score,
         badge: rankBadge(item.rank),
+        photoUrl: item.row.photoUrl,
       });
     }
   }
