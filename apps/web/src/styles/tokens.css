@@ -89,7 +89,7 @@
     var(--tg-safe-area-inset-right, env(safe-area-inset-right, 0px))
   );
   /* Доп. зазор под плашку Telegram (Закрыть / меню) — баланс ниже шапки клиента. */
-  --app-header-extra: 20px;
+  --app-header-extra: 45px;
   --app-shell-pad-top: calc(var(--app-safe-top) + 8px + var(--app-header-extra));
   --app-shell-pad-x: 12px;
   --app-shell-pad-left: calc(var(--app-shell-pad-x) + var(--app-safe-left));
