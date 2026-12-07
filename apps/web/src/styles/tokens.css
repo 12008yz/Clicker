@@ -90,6 +90,7 @@
   );
   /* Доп. зазор под плашку Telegram (Закрыть / меню) — баланс ниже шапки клиента. */
   --app-header-extra: 45px;
+  /* Сдвиг нижнего меню к краю экрана (− от padding-bottom). */
   --app-nav-extra: 20px;
   --app-shell-pad-top: calc(var(--app-safe-top) + 8px + var(--app-header-extra));
   --app-shell-pad-x: 12px;
