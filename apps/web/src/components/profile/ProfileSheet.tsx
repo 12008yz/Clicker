@@ -6,9 +6,17 @@ type Props = {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** Выше лист — для длинных форм (рассылка). */
+  size?: "default" | "tall";
 };
 
-export function ProfileSheet({ open, title, onClose, children }: Props) {
+export function ProfileSheet({
+  open,
+  title,
+  onClose,
+  children,
+  size = "default",
+}: Props) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -21,7 +29,17 @@ export function ProfileSheet({ open, title, onClose, children }: Props) {
   if (!open) return null;
 
   return (
-    <div className="profile-sheet" role="dialog" aria-modal aria-labelledby="profile-sheet-title">
+    <div
+      className={[
+        "profile-sheet",
+        size === "tall" ? "profile-sheet--tall" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      role="dialog"
+      aria-modal
+      aria-labelledby="profile-sheet-title"
+    >
       <button
         type="button"
         className="profile-sheet__backdrop"

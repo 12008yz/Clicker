@@ -250,8 +250,8 @@ export function ProfileScreen({ token, me, onMe }: Props) {
             <ProfileMenuSection title="Админ">
               <ProfileMenuRow
                 icon={<MegaphoneIcon />}
-                label="Рассылка в боте"
-                hint="Сообщения и кнопки"
+                label="Сообщение игрокам"
+                hint="В личку от бота"
                 onClick={() => setSheet("broadcast")}
               />
               <p className="profile-page__admin-id muted small">
@@ -460,10 +460,11 @@ export function ProfileScreen({ token, me, onMe }: Props) {
 
       <ProfileSheet
         open={sheet === "broadcast"}
-        title="Рассылка в боте"
+        title="Сообщение игрокам"
+        size="tall"
         onClose={() => setSheet(null)}
       >
-        <AdminBroadcastPanel token={token} />
+        <AdminBroadcastPanel token={token} myTelegramId={me.user.telegramId} />
       </ProfileSheet>
 
       <ProfileSheet
