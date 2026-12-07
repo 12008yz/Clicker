@@ -37,12 +37,32 @@ API_PORT="${API_PORT:-3001}"
 echo "API health:"
 curl -s "http://127.0.0.1:${API_PORT}/health"
 
+NGINX_SITE="/etc/nginx/sites-enabled/loveapp"
+
 if [[ "${1:-}" == "--nginx" ]]; then
-  cp "$ROOT/deploy/loveapp-novayaglava.full.conf" /etc/nginx/sites-enabled/loveapp
-  nginx -t && systemctl reload nginx
-  echo "nginx reloaded (loveapp + tapforge)"
-  if [[ -f "$ROOT/scripts/verify-tapforge-proxy.sh" ]]; then
-    bash "$ROOT/scripts/verify-tapforge-proxy.sh" "http://127.0.0.1:${API_PORT}" || true
+  cp "$ROOT/deploy/loveapp-novayaglava.full.conf" "$NGINX_SITE"
+  echo "Обновлён $NGINX_SITE"
+elif [[ -f "$NGINX_SITE" ]] && ! grep -q "nginx-tapforge-api-locations.conf" "$NGINX_SITE" 2>/dev/null; then
+  echo "WARN: в $NGINX_SITE нет include TapForge API — профили (/players) отдадут HTML."
+  echo "      Запусти: ./scripts/server-deploy.sh --nginx"
+fi
+
+# После git pull обновлён include deploy/nginx-tapforge-api-locations.conf — нужен reload.
+if command -v nginx >/dev/null 2>&1; then
+  if nginx -t 2>/dev/null; then
+    systemctl reload nginx
+    echo "nginx reloaded (подхватил TapForge API locations, в т.ч. /players/)"
+  else
+    echo "WARN: nginx -t не прошёл — проверь конфиг или запусти: ./scripts/server-deploy.sh --nginx"
+  fi
+fi
+
+if [[ -f "$ROOT/scripts/verify-tapforge-proxy.sh" ]]; then
+  bash "$ROOT/scripts/verify-tapforge-proxy.sh" "http://127.0.0.1:${API_PORT}" || true
+  PUBLIC_BASE="${VITE_API_URL:-}"
+  if [[ -n "$PUBLIC_BASE" && "$PUBLIC_BASE" =~ ^https?:// ]]; then
+    echo "Проверка через публичный URL (${PUBLIC_BASE}):"
+    bash "$ROOT/scripts/verify-tapforge-proxy.sh" "${PUBLIC_BASE%/}" || true
   fi
 fi
 
