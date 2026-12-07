@@ -2,7 +2,12 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { LOOT_CASE_STANDARD_ID, LOOT_CASE_WELCOME_ID } from "@tapforge/shared";
 import { requireUser } from "../middleware/auth.js";
-import { getLootStatus, openCase, spinWheel } from "../services/loot.js";
+import {
+  getLootStatus,
+  listLootWins,
+  openCase,
+  spinWheel,
+} from "../services/loot.js";
 
 const caseBody = z.object({
   caseId: z.enum([LOOT_CASE_WELCOME_ID, LOOT_CASE_STANDARD_ID]),
@@ -13,6 +18,12 @@ export async function lootRoutes(app: FastifyInstance) {
     const userId = await requireUser(request, reply);
     if (!userId) return;
     return reply.send(await getLootStatus(userId));
+  });
+
+  app.get("/loot/wins", async (request, reply) => {
+    const userId = await requireUser(request, reply);
+    if (!userId) return;
+    return reply.send(await listLootWins(userId));
   });
 
   app.post("/loot/spin-wheel", async (request, reply) => {

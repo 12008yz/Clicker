@@ -42,7 +42,7 @@ export function RewardsScreen({
       <header className="rewards-screen__head">
         <h2 className="rewards-screen__club-title">Лавка призов</h2>
         <p className="screen-sub">
-          Колесо и сундуки за золото. Пополнить баланс — кнопка «Пополнить» в шапке.
+          Колесо и сундуки за золото. Подарки и NFT — «Вывод» в шапке; золото — «Пополнить».
         </p>
       </header>
 

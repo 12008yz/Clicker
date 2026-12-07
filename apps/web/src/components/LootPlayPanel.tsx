@@ -435,7 +435,12 @@ function LootRewardBanner({ reward }: { reward: LootReward }) {
       </span>
       <span>
         <strong>{reward.title}</strong>
-        <span className="muted small"> — можно оформить вывод в карточке приза</span>
+        {reward.kind === "voucher" && (
+          <span className="muted small">
+            {" "}
+            — вывод в «Вывод» или в карточке приза
+          </span>
+        )}
       </span>
     </p>
   );

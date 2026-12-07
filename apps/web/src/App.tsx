@@ -10,6 +10,7 @@ import { useTapBurst } from "./hooks/useTapBurst";
 import { fetchMe, postSync } from "./api";
 import { GameScreen } from "./screens/GameScreen";
 import { CashierModal } from "./components/CashierModal";
+import { WithdrawModal } from "./components/WithdrawModal";
 import { SlotsScreen } from "./screens/SlotsScreen";
 import { RewardsScreen } from "./screens/RewardsScreen";
 import { QuestsModal } from "./components/QuestsModal";
@@ -55,7 +56,9 @@ export function App() {
   const [tab, setTab] = useState<Tab>("game");
   const [slotInGame, setSlotInGame] = useState(false);
   const [cashierOpen, setCashierOpen] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
   const tabSwitchLock = useRef(false);
+  const mainScrollRef = useRef<HTMLElement>(null);
   const [questsOpen, setQuestsOpen] = useState(false);
   const [questsBadge, setQuestsBadge] = useState(false);
   const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(() =>
@@ -238,15 +241,37 @@ export function App() {
     };
   }, [token, bootState, me?.profile.coins]);
 
-  const onTab = useCallback((next: Tab) => {
-    if (next === tab) return;
-    if (tabSwitchLock.current) return;
-    tabSwitchLock.current = true;
-    setTab(next);
-    window.setTimeout(() => {
-      tabSwitchLock.current = false;
-    }, 140);
-  }, [tab]);
+  const scrollMainToTop = useCallback((smooth = true) => {
+    const el = mainScrollRef.current;
+    if (!el) return;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    el.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: smooth && !reduceMotion ? "smooth" : "auto",
+    });
+  }, []);
+
+  const onTab = useCallback(
+    (next: Tab) => {
+      if (next === tab) return;
+      if (tabSwitchLock.current) return;
+      tabSwitchLock.current = true;
+      setTab(next);
+      window.setTimeout(() => {
+        tabSwitchLock.current = false;
+      }, 140);
+    },
+    [tab],
+  );
+
+  useEffect(() => {
+    if (tab !== "friends") return;
+    const id = window.requestAnimationFrame(() => scrollMainToTop(true));
+    return () => window.cancelAnimationFrame(id);
+  }, [tab, scrollMainToTop]);
 
   useEffect(() => {
     const onHash = () => {
@@ -307,7 +332,8 @@ export function App() {
         !summary &&
         !slotInGame &&
         !questsOpen &&
-        !cashierOpen && (
+        !cashierOpen &&
+        !withdrawOpen && (
           <HomeOnboardingTour
             userId={me.user.id}
             onDone={() => setHomeTourOpen(false)}
@@ -350,7 +376,7 @@ export function App() {
         />
       )}
 
-      {cashierOpen && (
+      {cashierOpen && token && me && (
         <CashierModal
           token={token}
           me={me}
@@ -359,12 +385,27 @@ export function App() {
         />
       )}
 
+      {withdrawOpen && token && (
+        <WithdrawModal
+          token={token}
+          onClose={() => setWithdrawOpen(false)}
+        />
+      )}
+
       <main
+        ref={mainScrollRef}
         className={`app-main${tab === "game" ? " app-main--home" : ""}`}
       >
         <WalletHeader
           coinsDisplay={displayCoins}
-          onTopUp={() => setCashierOpen(true)}
+          onTopUp={() => {
+            setWithdrawOpen(false);
+            setCashierOpen(true);
+          }}
+          onWithdraw={() => {
+            setCashierOpen(false);
+            setWithdrawOpen(true);
+          }}
         />
         <TabPane visible={tab === "game"}>
           <GameScreen

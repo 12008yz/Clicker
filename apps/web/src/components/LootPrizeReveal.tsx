@@ -76,6 +76,11 @@ export function LootPrizeReveal({ reward, onClose }: Props) {
             ? `+${formatCoinGrant(coinGrant)} золота`
             : reward.title}
         </h2>
+        {coinGrant && (
+          <p className="loot-prize-card__hint muted small">
+            Зачислено на игровой баланс. Золото не выводится.
+          </p>
+        )}
         {withdraw.showWithdraw && withdraw.hint && (
           <p className="loot-prize-card__hint muted small">{withdraw.hint}</p>
         )}

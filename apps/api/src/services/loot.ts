@@ -14,6 +14,7 @@ import type {
   LootOpenCaseResponse,
   LootSpinResponse,
   LootStatusResponse,
+  LootWinsResponse,
 } from "@tapforge/shared";
 import { prisma } from "../lib/prisma.js";
 import { toGameProfile } from "./profile-map.js";
@@ -34,6 +35,38 @@ function rewardToPayload(reward: LootReward): {
     return { coinsDelta: 0n, voucherId: reward.voucherId };
   }
   return { coinsDelta: 0n, voucherId: null };
+}
+
+export async function listLootWins(userId: string): Promise<LootWinsResponse> {
+  const rows = await prisma.lootWin.findMany({
+    where: {
+      userId,
+      rewardKind: "voucher",
+    },
+    orderBy: { createdAt: "desc" },
+    take: 80,
+    select: {
+      id: true,
+      source: true,
+      rewardKind: true,
+      rewardTitle: true,
+      voucherId: true,
+      coinsAwarded: true,
+      createdAt: true,
+    },
+  });
+
+  return {
+    wins: rows.map((r) => ({
+      id: r.id,
+      source: r.source,
+      rewardKind: r.rewardKind as "coins" | "voucher",
+      rewardTitle: r.rewardTitle,
+      voucherId: r.voucherId as LootWinsResponse["wins"][0]["voucherId"],
+      coinsAwarded: r.coinsAwarded != null ? r.coinsAwarded.toString() : null,
+      createdAt: r.createdAt.toISOString(),
+    })),
+  };
 }
 
 export async function getLootStatus(userId: string): Promise<LootStatusResponse> {

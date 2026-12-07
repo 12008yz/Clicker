@@ -22,7 +22,50 @@ import {
   rollCase,
   rollWheel,
   wheelSegmentIndex,
+  isLootRewardWithdrawable,
+  lootWithdrawUi,
 } from "./loot.js";
+
+describe("loot withdraw rules", () => {
+  it("only vouchers are withdrawable", () => {
+    assert.equal(
+      isLootRewardWithdrawable({
+        kind: "coins",
+        title: "100 монет",
+        emoji: "🪙",
+        coins: "100",
+      }),
+      false,
+    );
+    assert.equal(
+      isLootRewardWithdrawable({
+        kind: "voucher",
+        title: "Подарок",
+        emoji: "🎁",
+        voucherId: "gift_voucher",
+      }),
+      true,
+    );
+    assert.equal(
+      isLootRewardWithdrawable({
+        kind: "voucher",
+        title: "NFT (скоро)",
+        emoji: "🎭",
+      }),
+      true,
+    );
+  });
+
+  it("lootWithdrawUi hides withdraw for coins", () => {
+    const ui = lootWithdrawUi({
+      kind: "coins",
+      title: "55 монет",
+      emoji: "🪙",
+      coins: "55",
+    });
+    assert.equal(ui.showWithdraw, false);
+  });
+});
 
 describe("pickWeighted", () => {
   it("returns only item when one entry", () => {

@@ -45,6 +45,11 @@ export function isLootVoucherRedeemable(reward: LootReward): boolean {
   );
 }
 
+/** Вывод только не-монетных призов: подарки, Stars, GRAM, NFT и т.п. */
+export function isLootRewardWithdrawable(reward: LootReward): boolean {
+  return reward.kind === "voucher";
+}
+
 export function lootVoucherWithdrawLabel(voucherId: LootVoucherId): string {
   switch (voucherId) {
     case "stars_voucher":
@@ -69,7 +74,15 @@ export type LootWithdrawUi = {
 
 /** UI вывода приза из колеса / кейса (логика выплаты — позже на API). */
 export function lootWithdrawUi(reward: LootReward): LootWithdrawUi {
-  if (reward.kind === "voucher" && reward.voucherId) {
+  if (!isLootRewardWithdrawable(reward)) {
+    return {
+      showWithdraw: false,
+      label: "Вывести",
+      hint: "",
+      stubMessage: "",
+    };
+  }
+  if (reward.voucherId) {
     const label = lootVoucherWithdrawLabel(reward.voucherId);
     return {
       showWithdraw: true,
@@ -78,37 +91,14 @@ export function lootWithdrawUi(reward: LootReward): LootWithdrawUi {
       stubMessage: `${label}: заявка принята (заглушка). Скоро подключим автоматическую выдачу.`,
     };
   }
-  if (reward.kind === "voucher") {
-    return {
-      showWithdraw: true,
-      label: "Вывести приз",
-      hint: "Редкий дроп — зафиксируйте заявку на вывод.",
-      stubMessage:
-        "«" +
-        reward.title +
-        "»: заявка в очереди (заглушка). Напишем в боте, когда вывод откроется.",
-    };
-  }
-  if (reward.kind === "coins") {
-    const amt =
-      reward.coins != null && reward.coins !== ""
-        ? Number(reward.coins).toLocaleString("ru-RU")
-        : null;
-    const titleBit = amt ? `+${amt} золота` : reward.title;
-    return {
-      showWithdraw: true,
-      label: "Вывести на баланс",
-      hint: amt
-        ? `${titleBit} уже зачислено в игровой кошелёк.`
-        : "Приз уже на игровом балансе.",
-      stubMessage: `${titleBit} — на балансе. Вывод в реальные деньги недоступен: это внутриигровая валюта.`,
-    };
-  }
   return {
-    showWithdraw: false,
-    label: "Вывести",
-    hint: "",
-    stubMessage: "",
+    showWithdraw: true,
+    label: "Вывести приз",
+    hint: "Редкий дроп (NFT и др.) — зафиксируйте заявку на вывод.",
+    stubMessage:
+      "«" +
+      reward.title +
+      "»: заявка в очереди (заглушка). Напишем в боте, когда вывод откроется.",
   };
 }
 
@@ -546,3 +536,50 @@ export type LootOpenCaseResponse = {
   welcomeCaseAvailable: boolean;
   profile: LootSpinResponse["profile"];
 };
+
+export type LootWinRecord = {
+  id: string;
+  source: string;
+  rewardKind: LootRewardKind;
+  rewardTitle: string;
+  voucherId: LootVoucherId | null;
+  coinsAwarded: string | null;
+  createdAt: string;
+};
+
+export type LootWinsResponse = {
+  wins: LootWinRecord[];
+};
+
+const LOOT_SOURCE_LABELS: Record<string, string> = {
+  wheel: "Колесо",
+  case_welcome: "Стартовый сундук",
+  case_standard: "Клубный кейс",
+  slot_spin: "Слот",
+};
+
+export function lootWinSourceLabel(source: string): string {
+  return LOOT_SOURCE_LABELS[source] ?? "Приз";
+}
+
+/** Превью для списка вывода (emoji в БД не хранится). */
+export function lootWinToReward(row: LootWinRecord): LootReward {
+  if (row.rewardKind === "coins") {
+    const coins =
+      row.coinsAwarded && BigInt(row.coinsAwarded) > 0n
+        ? row.coinsAwarded
+        : undefined;
+    return {
+      kind: "coins",
+      title: row.rewardTitle,
+      emoji: "🪙",
+      coins,
+    };
+  }
+  return {
+    kind: "voucher",
+    title: row.rewardTitle,
+    emoji: row.voucherId === "stars_voucher" ? "⭐" : row.voucherId === "gram_voucher" ? "💎" : "🎁",
+    voucherId: row.voucherId ?? undefined,
+  };
+}

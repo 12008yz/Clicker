@@ -361,6 +361,12 @@ export async function fetchLootStatus(
   return api("/loot/status", { token });
 }
 
+export async function fetchLootWins(
+  token: string,
+): Promise<import("@tapforge/shared").LootWinsResponse> {
+  return api("/loot/wins", { token });
+}
+
 export async function spinLootWheel(
   token: string,
 ): Promise<import("@tapforge/shared").LootSpinResponse> {

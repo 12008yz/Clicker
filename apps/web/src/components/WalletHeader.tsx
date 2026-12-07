@@ -4,6 +4,7 @@ import "./WalletHeader.css";
 type Props = {
   coinsDisplay: string;
   onTopUp: () => void;
+  onWithdraw: () => void;
 };
 
 function formatBalance(coins: string): string {
@@ -14,7 +15,7 @@ function formatBalance(coins: string): string {
   }
 }
 
-export function WalletHeader({ coinsDisplay, onTopUp }: Props) {
+export function WalletHeader({ coinsDisplay, onTopUp, onWithdraw }: Props) {
   const formatted = formatBalance(coinsDisplay);
 
   return (
@@ -26,9 +27,22 @@ export function WalletHeader({ coinsDisplay, onTopUp }: Props) {
           <span className="wallet-header__label">золото</span>
         </div>
       </div>
-      <button type="button" className="wallet-header__topup" onClick={onTopUp}>
-        Пополнить
-      </button>
+      <div className="wallet-header__actions">
+        <button
+          type="button"
+          className="wallet-header__action wallet-header__action--topup"
+          onClick={onTopUp}
+        >
+          Пополнить
+        </button>
+        <button
+          type="button"
+          className="wallet-header__action wallet-header__action--withdraw"
+          onClick={onWithdraw}
+        >
+          Вывод
+        </button>
+      </div>
     </header>
   );
 }
