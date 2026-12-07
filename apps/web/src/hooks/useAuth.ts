@@ -97,9 +97,12 @@ export function useAuth() {
             setToken(t);
             setMe(auth.me);
             setMode("telegram");
-            setLoading(false);
           }
-          void refreshMe(t).catch(() => {});
+          try {
+            await refreshMe(t);
+          } catch {
+            /* остаёмся на auth.me */
+          }
           return;
         }
 

@@ -5,24 +5,31 @@ type Props = {
   progress?: number;
 };
 
-export function SplashScreen({ progress = 72 }: Props) {
-  const pct = Math.max(0, Math.min(100, progress));
+export function SplashScreen({ progress }: Props) {
+  const indeterminate = progress == null;
+  const pct = indeterminate
+    ? undefined
+    : Math.max(0, Math.min(100, progress));
+
   return (
     <div className="splash">
-      <div className="splash__glow" aria-hidden />
-      <div className="splash__art" aria-hidden>
-        <img
-          className="splash__hero"
-          src={`${import.meta.env.BASE_URL}forge-hero.jpg`}
-          alt=""
-        />
+      <div className="splash__brand">
+        <h1 className="splash__title">{APP_NAME}</h1>
+        <div
+          className="splash__loader"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={indeterminate ? undefined : pct}
+          aria-label={indeterminate ? "Загрузка" : `Загрузка ${pct}%`}
+          aria-busy={indeterminate ? true : undefined}
+        >
+          <div
+            className={`splash__fill${indeterminate ? " splash__fill--indeterminate" : ""}`}
+            style={pct != null ? { width: `${pct}%` } : undefined}
+          />
+        </div>
       </div>
-      <h1 className="splash__title">{APP_NAME}</h1>
-      <p className="splash__tag">Казино · главная · призы</p>
-      <div className="splash__bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-        <div className="splash__fill" style={{ width: `${pct}%` }} />
-      </div>
-      <p className="splash__hint">Загрузка зала… {pct}%</p>
     </div>
   );
 }

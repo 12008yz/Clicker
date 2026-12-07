@@ -20,6 +20,7 @@ import { TabPane } from "./components/TabPane";
 import { WalletHeader } from "./components/WalletHeader";
 import { HomeOnboardingTour } from "./components/HomeOnboardingTour";
 import { isHomeTourCompleted } from "./lib/homeTour";
+import { bootstrapAppSession } from "./lib/appBoot";
 import "./App.css";
 
 const AUTH_ERROR_RU: Record<string, string> = {
@@ -66,6 +67,10 @@ export function App() {
     autoclick: string;
   } | null>(null);
   const [homeTourOpen, setHomeTourOpen] = useState(false);
+  const [bootState, setBootState] = useState<"idle" | "running" | "ready">("idle");
+  const [shellEntered, setShellEntered] = useState(false);
+  const skippedInitialSyncRef = useRef(false);
+  const skipNextQuestsFetchRef = useRef(false);
 
   const {
     onTap,
@@ -118,10 +123,63 @@ export function App() {
   }, [tab, flushClickQueue]);
 
   useEffect(() => {
-    if (!token || loading) return;
+    if (loading) {
+      setBootState("idle");
+      setShellEntered(false);
+      skipNextQuestsFetchRef.current = false;
+      return;
+    }
+    if (error || !token || !me) {
+      setBootState("ready");
+      setShellEntered(true);
+      return;
+    }
+
+    let cancelled = false;
+    setBootState("running");
+    setShellEntered(false);
+
+    const finishBoot = () => {
+      if (cancelled) return;
+      setBootState("ready");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => setShellEntered(true));
+      });
+    };
+
+    void bootstrapAppSession(token)
+      .then((boot) => {
+        if (cancelled) return;
+        if (boot.me) reconcileMeFromServer(boot.me);
+        if (boot.summary) {
+          const total =
+            BigInt(boot.summary.offline) + BigInt(boot.summary.autoclick);
+          if (total > 0n) setSummary(boot.summary);
+        }
+        setQuestsBadge(boot.questsClaimable);
+        skipNextQuestsFetchRef.current = true;
+        skippedInitialSyncRef.current = true;
+        finishBoot();
+      })
+      .catch(() => {
+        skippedInitialSyncRef.current = false;
+        finishBoot();
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loading, error, token, me?.user.id, reconcileMeFromServer]);
+
+  useEffect(() => {
+    if (!token || loading || bootState !== "ready") return;
     if (queueLen > 0) return;
     const afterPaint = window.setTimeout(() => {
       if (queueLenRef.current > 0) return;
+      if (skippedInitialSyncRef.current) {
+        skippedInitialSyncRef.current = false;
+        return;
+      }
       void runSync(true);
     }, 400);
     const id = setInterval(() => {
@@ -132,7 +190,7 @@ export function App() {
       clearTimeout(afterPaint);
       clearInterval(id);
     };
-  }, [token, loading, runSync, queueLen]);
+  }, [token, loading, bootState, runSync, queueLen]);
 
   useEffect(() => {
     if (me) comboTierRef.current = me.combo.tier;
@@ -148,7 +206,11 @@ export function App() {
   }, [homeTourOpen, tab]);
 
   useEffect(() => {
-    if (!token) return;
+    if (!token || bootState !== "ready") return;
+    if (skipNextQuestsFetchRef.current) {
+      skipNextQuestsFetchRef.current = false;
+      return;
+    }
     let cancelled = false;
     void fetchQuestsToday(token)
       .then((data) => {
@@ -164,7 +226,7 @@ export function App() {
     return () => {
       cancelled = true;
     };
-  }, [token, me?.profile.coins]);
+  }, [token, bootState, me?.profile.coins]);
 
   const onTab = useCallback((next: Tab) => {
     if (next === tab) return;
@@ -189,13 +251,16 @@ export function App() {
 
   const comboDisplay = useComboDisplay(me?.combo ?? { streak: 0, tier: 0, mult: 1 }, tapSeq);
 
-  if (loading) {
+  const awaitingBoot =
+    !loading && !error && Boolean(token && me) && bootState !== "ready";
+
+  if (loading || awaitingBoot) {
     return <SplashScreen />;
   }
 
   if (error || !token || !me) {
     return (
-      <div className="app-shell">
+      <div className="app-shell app-shell--in">
         <p className="error center">{authErrorMessage(error)}</p>
         {import.meta.env.DEV && (
           <div className="center" style={{ marginTop: 16, padding: "0 16px" }}>
@@ -218,7 +283,7 @@ export function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${shellEntered ? " app-shell--in" : ""}`}>
       {summary && (
         <SummaryModal
           offline={summary.offline}
