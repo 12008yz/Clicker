@@ -103,9 +103,9 @@ export const REWARD_SHOWCASE_SLIDES: RewardShowcaseSlide[] = [
   {
     id: "season",
     title: "Сезон",
-    subtitle: "Кузница → задания → сезон. Призы за уровни — по таблице сезона.",
+    subtitle: "Главная → задания → сезонный пропуск. Скоро в приложении.",
     emoji: "🏆",
-    tag: "уже играешь",
+    tag: "скоро",
     bannerImage: "banner-gram.jpg",
     playMode: "info",
   },

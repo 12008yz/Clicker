@@ -87,7 +87,6 @@ export function QuestsModal({
           <DailyQuestsPanel
             token={token}
             active
-            embedded
             onCoinsChange={onCoinsChange}
             onStreakMaybe={onRefreshMe}
           />

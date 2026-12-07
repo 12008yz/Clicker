@@ -3,11 +3,14 @@ import type { QuestsTodayResponse } from "@tapforge/shared";
 import { claimQuest, fetchQuestsToday } from "../api";
 import "../screens/QuestsScreen.css";
 
+const ERR_RU: Record<string, string> = {
+  quests_load_failed: "Не удалось загрузить задания",
+  claim_failed: "Не удалось забрать награду",
+};
+
 type Props = {
   token: string;
   active: boolean;
-  /** В модалке: без дублирующего заголовка, компактная вёрстка */
-  embedded?: boolean;
   onCoinsChange: (coins: string) => void;
   onStreakMaybe?: () => void;
   onClaimableChange?: (hasClaimable: boolean) => void;
@@ -19,7 +22,6 @@ export function DailyQuestsPanel({
   onCoinsChange,
   onStreakMaybe,
   onClaimableChange,
-  embedded = false,
 }: Props) {
   const [data, setData] = useState<QuestsTodayResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -91,35 +93,23 @@ export function DailyQuestsPanel({
   }
 
   if (error && !data) {
-    return <p className="error center">{error}</p>;
+    return <p className="error center">{ERR_RU[error] ?? error}</p>;
   }
 
   if (!data) return null;
 
   return (
     <>
-      {embedded ? (
-        <p className="quests-modal__meta muted">
-          {data.gameDate}
-          {data.dailyLogin ? " · вход на главной" : ""}
-          {" · очки: "}
-          <strong>{data.questPointsToday}</strong>
-        </p>
-      ) : (
-        <header className="quests-screen__head">
-          <h2 className="screen-title">Ежедневные задания</h2>
-          <p className="screen-sub">
-            День {data.gameDate}
-            {data.dailyLogin ? " · на главной" : ""}
-            {" · "}
-            очки сегодня: <strong>{data.questPointsToday}</strong>
-          </p>
-        </header>
-      )}
+      <p className="quests-modal__meta muted">
+        {data.gameDate}
+        {data.dailyLogin ? " · вход на главной" : ""}
+        {" · очки: "}
+        <strong>{data.questPointsToday}</strong>
+      </p>
 
       {error && (
         <p className="error center" style={{ fontSize: "0.8rem" }}>
-          {error}
+          {ERR_RU[error] ?? error}
         </p>
       )}
 
@@ -153,7 +143,7 @@ export function DailyQuestsPanel({
               type="button"
               className={[
                 canClaim ? "btn-primary" : "btn-ghost",
-                embedded ? "quest-card__btn" : "",
+                "quest-card__btn",
                 busy ? "quest-card__btn--busy" : "",
               ]
                 .filter(Boolean)
@@ -171,21 +161,13 @@ export function DailyQuestsPanel({
                 <h3>{q.title}</h3>
                 <span className="quest-card__reward">+{q.rewardCoins}</span>
               </div>
-              {!embedded && <p className="muted small">{q.description}</p>}
               <div className="progress-track quest-card__bar">
                 <div className="progress-fill" style={{ width: `${pct}%` }} />
               </div>
-              {embedded ? (
-                <div className="quest-card__footer">
-                  {progressLine}
-                  {action}
-                </div>
-              ) : (
-                <>
-                  {progressLine}
-                  {action}
-                </>
-              )}
+              <div className="quest-card__footer">
+                {progressLine}
+                {action}
+              </div>
             </li>
           );
         })}

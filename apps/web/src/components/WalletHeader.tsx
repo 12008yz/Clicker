@@ -5,8 +5,16 @@ type Props = {
   onTopUp: () => void;
 };
 
+function formatBalance(coins: string): string {
+  try {
+    return BigInt(coins).toLocaleString("ru-RU");
+  } catch {
+    return coins;
+  }
+}
+
 export function WalletHeader({ coinsDisplay, onTopUp }: Props) {
-  const formatted = Number(coinsDisplay).toLocaleString("ru-RU");
+  const formatted = formatBalance(coinsDisplay);
 
   return (
     <header className="wallet-header" aria-label="Баланс">

@@ -20,8 +20,8 @@ export type QuestTemplate = {
 export const DAILY_QUEST_TEMPLATES: QuestTemplate[] = [
   {
     id: "tap_100",
-    title: "Жар в кузнице",
-    description: "Нанеси 100 ударов по наковальне",
+    title: "Горячая серия",
+    description: "Сделай 100 быстрых ставок на главной",
     kind: "clicks",
     target: 100,
     rewardCoins: 90,
@@ -30,7 +30,7 @@ export const DAILY_QUEST_TEMPLATES: QuestTemplate[] = [
   {
     id: "earn_250",
     title: "Добыча за смену",
-    description: "Собери 250 монет ударами",
+    description: "Собери 250 монет быстрыми ставками",
     kind: "coins_earned",
     target: 250,
     rewardCoins: 120,
