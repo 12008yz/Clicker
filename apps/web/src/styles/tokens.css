@@ -88,7 +88,7 @@
     --tg-content-safe-area-inset-right,
     var(--tg-safe-area-inset-right, env(safe-area-inset-right, 0px))
   );
-  /* Телефон: +45px только если нет contentSafeAreaInset и не fullscreen; десктоп: 0 */
+  /* Телефон: +45px под «Закрыть» (fullscreen) или fallback; fullsize с inset — 0 */
   --app-header-extra: 0px;
   /* Сдвиг нижнего меню к краю экрана (− от padding-bottom). */
   --app-nav-extra: 20px;

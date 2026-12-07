@@ -8,7 +8,7 @@ import {
   persistSession,
   syncTelegramIdFromMe,
 } from "../authSession";
-import { getTelegramWebApp, readTelegramInitData } from "../telegram";
+import { readTelegramInitData } from "../telegram";
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return Promise.race([
@@ -78,10 +78,6 @@ export function useAuth() {
   }, []);
 
   useEffect(() => {
-    const tg = getTelegramWebApp();
-    tg?.ready();
-    tg?.expand();
-
     let cancelled = false;
 
     (async () => {

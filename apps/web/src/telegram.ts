@@ -58,12 +58,17 @@ function headerChromeExtraPx(platform: string | undefined): number {
   return MOBILE_TELEGRAM_CHROME_EXTRA_PX;
 }
 
-/** Доп. отступ под «Закрыть / …» только если клиент не отдал contentSafeAreaInset. */
+/**
+ * Доп. отступ под плашку «Закрыть / …» на телефоне.
+ * Fullscreen: кнопки поверх WebView, safe area часто 0 — всегда +45px.
+ * Fullsize: если есть contentSafeAreaInset — не дублируем.
+ */
 function resolveHeaderChromeExtraPx(
   tg: TelegramWebApp,
   contentTop: number,
 ): number {
-  if (tg.isFullscreen) return 0;
+  if (!isMobileTelegramPlatform(tg.platform)) return 0;
+  if (tg.isFullscreen) return MOBILE_TELEGRAM_CHROME_EXTRA_PX;
   if (contentTop > 0) return 0;
   return headerChromeExtraPx(tg.platform);
 }
@@ -104,8 +109,24 @@ function tryRequestTelegramFullscreen(tg: TelegramWebApp): void {
   }
 }
 
+/** Один bootstrap для бота, ссылки, inline-кнопки — без разных веток. */
+export function bootstrapTelegramMiniApp(): void {
+  const tg = getTelegramWebApp();
+  if (!tg) return;
+
+  try {
+    tg.ready();
+    tg.expand();
+    tryRequestTelegramFullscreen(tg);
+  } catch {
+    /* ignore outside supported clients */
+  }
+
+  initTelegramChrome();
+}
+
 /** Отступы под шапку Telegram и вырезы экрана (в т.ч. после refresh Mini App). */
-export function initTelegramChrome(): void {
+function initTelegramChrome(): void {
   const tg = getTelegramWebApp();
   if (!tg) return;
 

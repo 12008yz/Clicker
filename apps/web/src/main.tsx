@@ -1,13 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import { initTelegramChrome } from "./telegram";
+import { bootstrapTelegramMiniApp } from "./telegram";
 
 try {
-  const tg = window.Telegram?.WebApp;
-  tg?.ready();
-  tg?.expand();
-  initTelegramChrome();
+  bootstrapTelegramMiniApp();
 } catch {
   /* ignore outside Telegram */
 }

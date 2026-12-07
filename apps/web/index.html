@@ -21,6 +21,11 @@
         if (w) {
           w.ready();
           w.expand();
+          if (typeof w.requestFullscreen === "function") {
+            try {
+              w.requestFullscreen();
+            } catch (e) {}
+          }
         }
       } catch (e) {}
     </script>
