@@ -5,7 +5,7 @@
   flex-shrink: 0;
   position: relative;
   z-index: 40;
-  padding: 6px 0 calc(8px + var(--app-safe-bottom));
+  padding: 6px 0 calc(8px + var(--app-safe-bottom) + var(--app-nav-extra));
 }
 
 .bottom-nav__dock {
