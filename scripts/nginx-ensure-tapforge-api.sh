@@ -18,7 +18,15 @@ if grep -q "$MARKER" "$NGINX_SITE"; then
 fi
 
 echo "Добавляю TapForge API include в $NGINX_SITE …"
-cp -a "$NGINX_SITE" "${NGINX_SITE}.bak.$(date +%Y%m%d%H%M%S)"
+BACKUP_DIR="${TAPFORGE_NGINX_BACKUP_DIR:-/opt/tapforge/deploy/nginx-backups}"
+mkdir -p "$BACKUP_DIR"
+cp -a "$NGINX_SITE" "$BACKUP_DIR/$(basename "$NGINX_SITE").bak.$(date +%Y%m%d%H%M%S)"
+# Не класть .bak в sites-enabled — nginx подхватывает все файлы и падает на duplicate upstream.
+for stale in /etc/nginx/sites-enabled/*.bak.*; do
+  [[ -e "$stale" ]] || continue
+  echo "Убираю лишний конфиг из sites-enabled: $stale"
+  rm -f "$stale"
+done
 
 python3 - "$NGINX_SITE" "$INCLUDE_LINE" <<'PY'
 import sys
