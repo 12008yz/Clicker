@@ -166,6 +166,10 @@ async function api<T>(
     }
     throw new Error(detail);
   }
+  const contentType = res.headers.get("content-type") ?? "";
+  if (contentType.includes("text/html")) {
+    throw new Error("api_bad_response");
+  }
   return res.json() as Promise<T>;
 }
 

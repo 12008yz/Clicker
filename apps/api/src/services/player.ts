@@ -24,7 +24,11 @@ export async function getPublicPlayerProfile(
       clanMember: { include: { clan: true } },
     },
   });
-  if (!user || user.bannedAt || !user.profile) return null;
+  if (!user) return null;
+
+  const profile = user.profile;
+  const level = profile?.level ?? 1;
+  const streakDays = profile?.streakDays ?? 0;
 
   const weights = await loadGameConfigWeights();
   const { weekStart, weekEnd } = weekBoundsForNow(new Date(), env.GAME_TIMEZONE);
@@ -46,9 +50,9 @@ export async function getPublicPlayerProfile(
     displayName: displayName(user),
     photoUrl: user.photoUrl,
     isSelf: viewerUserId === targetUserId,
-    level: user.profile.level,
-    streakDays: user.profile.streakDays,
-    streakFireTier: streakFireTier(user.profile.streakDays),
+    level,
+    streakDays,
+    streakFireTier: streakFireTier(streakDays),
     equippedCosmetics: equipped.map((e) => ({
       id: e.cosmetic.id,
       title: e.cosmetic.title,

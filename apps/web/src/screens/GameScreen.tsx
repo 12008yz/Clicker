@@ -14,6 +14,7 @@ import { ComboBadge } from "../components/ComboBadge";
 import { RewardsCarousel } from "../components/RewardsCarousel";
 import { formatCoins, formatTapProfit } from "../lib/format";
 import type { TapFloat } from "../hooks/useTapBurst";
+import { comboTapChipCssVars } from "../hooks/useComboDisplay";
 import type { Tab } from "../components/BottomNav";
 import { rankLabel } from "../lib/rankLabel";
 import "./GameScreen.css";
@@ -141,6 +142,8 @@ export function GameScreen({
     me.profile.energyMax > 0
       ? (displayEnergy / me.profile.energyMax) * 100
       : 0;
+
+  const comboChipStyle = !tired ? comboTapChipCssVars(comboDisplayMult) : undefined;
 
   const tapHint = tired
     ? "Нет энергии — отдохни"
@@ -299,7 +302,15 @@ export function GameScreen({
           <p className="casino-play__label">Быстрый тап</p>
           <span className="casino-play__hint muted small">{tapHint}</span>
         </div>
-        <div className="casino-play__stage">
+        <div
+          className={[
+            "casino-play__stage",
+            comboChipStyle ? "casino-play__stage--combo" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          style={comboChipStyle}
+        >
           <div className="casino-play__glow" aria-hidden />
           <div className="casino-play__pulse" aria-hidden />
           {tapFloats.map((f, i) => (

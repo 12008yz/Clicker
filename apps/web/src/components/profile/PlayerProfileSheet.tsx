@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { PublicPlayerProfile } from "@tapforge/shared";
 import { rankForLevel } from "@tapforge/shared";
 import { fetchPublicPlayer } from "../../api";
+import { publicProfileErrorMessage } from "../../lib/apiErrors";
 import { rankLabel } from "../../lib/rankLabel";
 import { ProfileAvatar } from "./ProfileAvatar";
 import { ProfileSheet } from "./ProfileSheet";
@@ -39,10 +40,10 @@ export function PlayerProfileSheet({
       .then((data) => {
         if (!cancelled) setProfile(data);
       })
-      .catch(() => {
+      .catch((err) => {
         if (!cancelled) {
           setProfile(null);
-          setError("Не удалось загрузить профиль");
+          setError(publicProfileErrorMessage(err));
         }
       })
       .finally(() => {

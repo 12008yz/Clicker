@@ -114,21 +114,52 @@ export function useComboDisplay(combo: ComboState, tapSeq: number) {
   return { displayMult, visible };
 }
 
-export function comboBadgeColor(mult: number): string {
+const COMBO_COLOR_STOPS = [
+  { r: 110, g: 231, b: 183 },
+  { r: 251, g: 191, b: 36 },
+  { r: 251, g: 146, b: 60 },
+  { r: 244, g: 114, b: 182 },
+] as const;
+
+function mixRgb(
+  a: { r: number; g: number; b: number },
+  b: { r: number; g: number; b: number },
+  f: number,
+): { r: number; g: number; b: number } {
+  return {
+    r: Math.round(a.r + (b.r - a.r) * f),
+    g: Math.round(a.g + (b.g - a.g) * f),
+    b: Math.round(a.b + (b.b - a.b) * f),
+  };
+}
+
+export function comboColorRgb(mult: number): { r: number; g: number; b: number } {
   const t = Math.max(0, Math.min(1, (mult - 1) / (COMBO_MAX_MULT - 1)));
-  const stops = [
-    { r: 110, g: 231, b: 183 },
-    { r: 251, g: 191, b: 36 },
-    { r: 251, g: 146, b: 60 },
-    { r: 244, g: 114, b: 182 },
-  ];
-  const seg = t * (stops.length - 1);
-  const i = Math.min(stops.length - 2, Math.floor(seg));
+  const seg = t * (COMBO_COLOR_STOPS.length - 1);
+  const i = Math.min(COMBO_COLOR_STOPS.length - 2, Math.floor(seg));
   const f = seg - i;
-  const a = stops[i]!;
-  const b = stops[i + 1]!;
-  const r = Math.round(a.r + (b.r - a.r) * f);
-  const g = Math.round(a.g + (b.g - a.g) * f);
-  const bl = Math.round(a.b + (b.b - a.b) * f);
-  return `rgb(${r}, ${g}, ${bl})`;
+  const a = COMBO_COLOR_STOPS[i]!;
+  const b = COMBO_COLOR_STOPS[i + 1]!;
+  return mixRgb(a, b, f);
+}
+
+export function comboBadgeColor(mult: number): string {
+  const { r, g, b } = comboColorRgb(mult);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+/** CSS-переменные для кнопки тапа и свечения сцены (в такт бейджу combo). */
+export function comboTapChipCssVars(
+  displayMult: number,
+): Record<string, string> | undefined {
+  if (displayMult <= 1.001) return undefined;
+  const c = comboColorRgb(displayMult);
+  const light = mixRgb(c, { r: 255, g: 255, b: 255 }, 0.38);
+  const dark = mixRgb(c, { r: 0, g: 0, b: 0 }, 0.42);
+  return {
+    "--chip-combo-light": `rgb(${light.r}, ${light.g}, ${light.b})`,
+    "--chip-combo-mid": `rgb(${c.r}, ${c.g}, ${c.b})`,
+    "--chip-combo-dark": `rgb(${dark.r}, ${dark.g}, ${dark.b})`,
+    "--chip-combo-rgb": `${c.r}, ${c.g}, ${c.b}`,
+  };
 }

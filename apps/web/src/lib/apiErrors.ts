@@ -13,5 +13,27 @@ export function formatApiError(key: string): string {
       "(deploy/nginx-tapforge-api-locations.conf), пересобери фронт."
     );
   }
+  if (key === "api_bad_response") {
+    return (
+      "Сервер отдал HTML вместо JSON (часто nginx без маршрута /players). " +
+      "На VPS: git pull и ./scripts/server-deploy.sh --nginx"
+    );
+  }
+  if (key === "not_found") return "Игрок не найден.";
+  if (key === "invalid_id") return "Некорректный id игрока.";
+  if (key === "unauthorized" || key === "invalid_token" || key === "session_stale") {
+    return "Сессия устарела — закрой и снова открой Mini App из бота.";
+  }
   return key;
+}
+
+export function publicProfileErrorMessage(err: unknown): string {
+  const key = err instanceof Error ? err.message : "error";
+  const mapped = formatApiError(key);
+  if (mapped !== key) return mapped;
+  if (key.endsWith("_404")) return "Игрок не найден.";
+  if (key.endsWith("_401")) {
+    return "Сессия устарела — закрой и снова открой Mini App из бота.";
+  }
+  return "Не удалось загрузить профиль. Попробуй ещё раз.";
 }

@@ -23,15 +23,24 @@ type TelegramWebApp = {
 
 const ZERO_INSET: SafeAreaInset = { top: 0, bottom: 0, left: 0, right: 0 };
 
+/** Плашка Telegram (Закрыть / меню) — только телефон; на десктопе окно уже с заголовком. */
+const MOBILE_TELEGRAM_CHROME_EXTRA_PX = 45;
+
 function isDesktopTelegramPlatform(platform: string | undefined): boolean {
   const p = (platform ?? "").toLowerCase();
   return (
     p === "tdesktop" ||
     p === "macos" ||
     p === "unigram" ||
-    p === "web" ||
-    p === "weba"
+    p === "web"
   );
+}
+
+function isMobileTelegramPlatform(platform: string | undefined): boolean {
+  const p = (platform ?? "").toLowerCase();
+  if (p === "ios" || p === "android" || p === "weba") return true;
+  if (isDesktopTelegramPlatform(p)) return false;
+  return isTelegramMiniApp();
 }
 
 function fallbackTelegramHeaderPx(platform: string | undefined): number {
@@ -42,18 +51,9 @@ function fallbackTelegramHeaderPx(platform: string | undefined): number {
   return 48;
 }
 
-function legacyHeaderExtraPx(
-  platform: string | undefined,
-  contentTop: number,
-  resolvedTop: number,
-): number {
-  if (contentTop > 0) return 0;
-  if (isDesktopTelegramPlatform(platform)) return 0;
-  const p = (platform ?? "").toLowerCase();
-  if (p === "ios" || p === "android") {
-    return resolvedTop <= 0 ? 12 : 0;
-  }
-  return 0;
+function headerChromeExtraPx(platform: string | undefined): number {
+  if (!isMobileTelegramPlatform(platform)) return 0;
+  return MOBILE_TELEGRAM_CHROME_EXTRA_PX;
 }
 
 function syncAppSafeAreaVars(tg: TelegramWebApp): void {
@@ -69,7 +69,7 @@ function syncAppSafeAreaVars(tg: TelegramWebApp): void {
   const bottom = Math.max(content.bottom, device.bottom);
   const left = Math.max(content.left, device.left);
   const right = Math.max(content.right, device.right);
-  const headerExtra = legacyHeaderExtraPx(tg.platform, content.top, top);
+  const headerExtra = headerChromeExtraPx(tg.platform);
 
   root.style.setProperty("--app-safe-top", `${top}px`);
   root.style.setProperty("--app-safe-bottom", `${bottom}px`);
