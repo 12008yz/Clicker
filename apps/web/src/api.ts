@@ -419,6 +419,11 @@ export type AdminMessagingStats = {
   activeUsers: number;
   webAppUrl: string;
   botConfigured: boolean;
+  /** Нет поля — старый API до deploy probe. */
+  botApiReachable?: boolean;
+  botApiError?: string | null;
+  telegramProxyConfigured?: boolean;
+  botUsername?: string | null;
   broadcastCardUrl: string | null;
 };
 

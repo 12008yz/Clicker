@@ -20,6 +20,7 @@ interface Window {
           id: number;
           first_name?: string;
           username?: string;
+          photo_url?: string;
         };
       };
       openInvoice: (url: string, callback?: (status: string) => void) => void;

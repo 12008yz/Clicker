@@ -12,6 +12,7 @@ model User {
   telegramId        BigInt    @unique @map("telegram_id")
   username          String?
   firstName         String?   @map("first_name")
+  photoUrl          String?   @map("photo_url")
   createdAt         DateTime  @default(now()) @map("created_at")
   bannedAt          DateTime? @map("banned_at")
   fraudSuspect      Boolean   @default(false) @map("fraud_suspect")

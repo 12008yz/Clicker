@@ -18,6 +18,7 @@ function toMeResponse(
     telegramId: bigint;
     username: string | null;
     firstName: string | null;
+    photoUrl: string | null;
     profile: {
       coins: bigint;
       diamonds: bigint;
@@ -41,6 +42,7 @@ function toMeResponse(
       telegramId: user.telegramId.toString(),
       username: user.username,
       firstName: user.firstName,
+      photoUrl: user.photoUrl,
       isAdmin: isAppAdminTelegramId(user.telegramId),
     },
     profile: {
@@ -90,18 +92,22 @@ export async function upsertUserFromTelegram(
 ) {
   const telegramId = BigInt(tg.id);
 
+  const photoUrl = tg.photo_url?.trim() || null;
+
   const user = await prisma.user.upsert({
     where: { telegramId },
     create: {
       telegramId,
       username: tg.username ?? null,
       firstName: tg.first_name ?? null,
+      photoUrl,
       pendingStartParam: startParam,
       profile: { create: {} },
     },
     update: {
       username: tg.username ?? null,
       firstName: tg.first_name ?? null,
+      ...(photoUrl ? { photoUrl } : {}),
       ...(startParam !== null ? { pendingStartParam: startParam } : {}),
     },
     include: { profile: true },
@@ -153,6 +159,7 @@ export async function ensureMockUser(): Promise<MeResponse> {
       telegramId: user.telegramId,
       username: user.username,
       firstName: user.firstName,
+      photoUrl: user.photoUrl,
       profile: user.profile,
     },
     boosts,

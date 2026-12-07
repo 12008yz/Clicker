@@ -86,7 +86,7 @@ ADMIN_PASS=...
 
 Смени пароль Postgres в `docker-compose.yml`, не оставляй `tapforge/tapforge` в проде.
 
-Если с VPS **не открывается** `api.telegram.org` (как в pyBot): см. [DEPLOY_REG.RU.md](./DEPLOY_REG.RU.md) — для grammY может понадобиться прокси (отдельная доработка; у pyBot был `TELEGRAM_PROXY`).
+Если с VPS **не открывается** `api.telegram.org` (как в pyBot): в `.env` API задай `TELEGRAM_PROXY` (как `TELEGRAM_PROXY` у pyBot), перезапусти API. См. [DEPLOY_REG.RU.md](./DEPLOY_REG.RU.md).
 
 ---
 

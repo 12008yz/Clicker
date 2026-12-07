@@ -79,7 +79,11 @@ export function PlayerProfileSheet({
               .filter(Boolean)
               .join(" ")}
           >
-            <ProfileAvatar name={profile.displayName} level={profile.level} />
+            <ProfileAvatar
+              name={profile.displayName}
+              level={profile.level}
+              photoUrl={profile.photoUrl}
+            />
             <p className="player-profile__name">{profile.displayName}</p>
             {title ? (
               <p className="player-profile__title-badge">{title.title}</p>

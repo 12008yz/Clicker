@@ -3,7 +3,9 @@ type TelegramWebApp = {
   expand: () => void;
   initData: string;
   platform?: string;
-  initDataUnsafe?: { user?: { id?: number } };
+  initDataUnsafe?: {
+    user?: { id?: number; photo_url?: string };
+  };
 };
 
 export function getTelegramWebApp(): TelegramWebApp | null {

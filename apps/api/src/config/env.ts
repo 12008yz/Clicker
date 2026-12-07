@@ -23,6 +23,8 @@ const emptyToUndef = (v: unknown) => (typeof v === "string" && v.trim() === "" ?
 
 const envSchema = z.object({
   BOT_TOKEN: z.preprocess(emptyToUndef, z.string().min(1).optional()),
+  /** HTTP(S) или socks5://… — исходящие запросы к api.telegram.org (VPS без прямого доступа). */
+  TELEGRAM_PROXY: z.preprocess(emptyToUndef, z.string().min(1).optional()),
   BOT_USERNAME: z.preprocess(emptyToUndef, z.string().min(1).optional()),
   BOT_SECRET_TOKEN: z.preprocess(emptyToUndef, z.string().min(1).optional()),
   WEBAPP_URL: z.string().url().default("http://localhost:5173"),

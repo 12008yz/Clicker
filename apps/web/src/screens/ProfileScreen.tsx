@@ -33,6 +33,7 @@ import {
 import { AdminBroadcastPanel } from "../components/profile/AdminBroadcastPanel";
 import { ProfileSheet } from "../components/profile/ProfileSheet";
 import { rankLabel } from "../lib/rankLabel";
+import { resolveMyPhotoUrl } from "../lib/userPhoto";
 import "./ProfileScreen.css";
 
 type Props = {
@@ -89,6 +90,8 @@ export function ProfileScreen({ token, me, onMe }: Props) {
       (me.user.username ? `@${me.user.username}` : "Игрок"),
     [me.user.firstName, me.user.username],
   );
+
+  const photoUrl = useMemo(() => resolveMyPhotoUrl(me), [me]);
 
   const rank = rankForLevel(me.profile.level);
   const titleCosmetic = me.equippedCosmetics.find((c) => c.kind === "title");
@@ -186,7 +189,11 @@ export function ProfileScreen({ token, me, onMe }: Props) {
             .filter(Boolean)
             .join(" ")}
         >
-          <ProfileAvatar name={displayName} level={me.profile.level} />
+          <ProfileAvatar
+            name={displayName}
+            level={me.profile.level}
+            photoUrl={photoUrl}
+          />
           <p className="profile-page__name">{displayName}</p>
           {titleCosmetic ? (
             <p className="profile-page__title-badge">{titleCosmetic.title}</p>

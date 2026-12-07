@@ -1,4 +1,5 @@
-import { Bot, InlineKeyboard } from "grammy";
+import { GrammyError, HttpError, type Bot } from "grammy";
+import { InlineKeyboard } from "grammy";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import {
@@ -6,11 +7,39 @@ import {
   purchaseFulfillmentKind,
 } from "../services/shop.js";
 
-export function createBot(): Bot | null {
-  if (!env.BOT_TOKEN) return null;
-  return new Bot(env.BOT_TOKEN, {
-    client: { timeoutSeconds: 90 },
-  });
+export { createBot } from "./telegram-client.js";
+
+export function formatTelegramApiError(e: unknown): string {
+  if (e instanceof GrammyError) {
+    return e.description ?? e.message;
+  }
+  if (e instanceof HttpError) {
+    const inner =
+      e.error instanceof Error
+        ? e.error.message
+        : e.error != null
+          ? String(e.error)
+          : "";
+    return inner ? `${e.message} — ${inner}` : e.message;
+  }
+  if (e instanceof Error) return e.message;
+  return "telegram_api_failed";
+}
+
+export async function probeTelegramBotApi(): Promise<{
+  ok: boolean;
+  botUsername?: string;
+  error?: string;
+}> {
+  const { createBot } = await import("./telegram-client.js");
+  const bot = createBot();
+  if (!bot) return { ok: false, error: "bot_not_configured" };
+  try {
+    const me = await bot.api.getMe();
+    return { ok: true, botUsername: me.username };
+  } catch (e) {
+    return { ok: false, error: formatTelegramApiError(e) };
+  }
 }
 
 export function registerBotHandlers(bot: Bot): void {

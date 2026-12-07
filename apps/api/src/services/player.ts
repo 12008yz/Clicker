@@ -44,6 +44,7 @@ export async function getPublicPlayerProfile(
   return {
     userId: user.id,
     displayName: displayName(user),
+    photoUrl: user.photoUrl,
     isSelf: viewerUserId === targetUserId,
     level: user.profile.level,
     streakDays: user.profile.streakDays,

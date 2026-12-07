@@ -8,7 +8,7 @@ import {
   parseSeasonPremiumSku,
 } from "@tapforge/shared";
 import type { Prisma } from "@prisma/client";
-import { Bot } from "grammy";
+import { createBot } from "../bot/telegram.js";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { grantBoost } from "./boost.js";
@@ -141,7 +141,8 @@ export async function createShopInvoice(
     },
   });
 
-  const bot = new Bot(env.BOT_TOKEN);
+  const bot = createBot();
+  if (!bot) return { error: "bot_not_configured" };
   const link = await bot.api.createInvoiceLink(
     item.title,
     item.description,

@@ -1,6 +1,7 @@
 export type PublicPlayerProfile = {
   userId: string;
   displayName: string;
+  photoUrl?: string | null;
   isSelf: boolean;
   level: number;
   streakDays: number;

@@ -24,7 +24,7 @@ function explainSendError(msg: string): string {
   }
   if (m.includes("network request")) {
     if (m.includes("sendmessage")) {
-      return "Telegram не принял текст: нет связи с api.telegram.org или неверный BOT_TOKEN на сервере. Проверь .env, перезапусти API и что в личке с ботом есть /start.";
+      return "Сервер не достучался до Telegram (исходящий sendMessage). На VPS часто блокируют api.telegram.org — пропиши TELEGRAM_PROXY в .env API (HTTP/SOCKS5) и перезапусти. Либо неверный BOT_TOKEN. В личке с ботом нужен /start.";
     }
     if (m.includes("sendphoto")) {
       return "Не удалось отправить картинку в Telegram (сеть или URL). Обнови API (git pull + deploy) или сними галку «Прикрепить картинку» и шли только текст.";
@@ -270,6 +270,28 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
           <p className="admin-broadcast__chipline muted small">
             В базе игроков: {stats.activeUsers}
             {!stats.botConfigured ? " · нет BOT_TOKEN" : ""}
+            {stats.botConfigured &&
+            stats.botApiReachable === true &&
+            stats.botUsername
+              ? ` · @${stats.botUsername} ок`
+              : ""}
+            {stats.botConfigured && stats.botApiReachable === false
+              ? " · API Telegram с сервера недоступен"
+              : ""}
+          </p>
+        ) : null}
+
+        {stats?.botConfigured && stats.botApiReachable === false ? (
+          <p className="error small admin-broadcast__hint">
+            Рассылка не уйдёт: API не отвечает с сервера
+            {stats.telegramProxyConfigured ? "" : " (добавь TELEGRAM_PROXY в .env)"}.
+            {stats.botApiError
+              ? ` ${
+                  stats.botApiError === "telegram_probe_timeout"
+                    ? "Таймаут до api.telegram.org — нужен TELEGRAM_PROXY или доступ с VPS"
+                    : stats.botApiError
+                }`
+              : ""}
           </p>
         ) : null}
 
@@ -465,7 +487,11 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
         <button
           type="button"
           className="btn-primary admin-broadcast__submit"
-          disabled={busy || !text.trim()}
+          disabled={
+            busy ||
+            !text.trim() ||
+            Boolean(stats?.botConfigured && stats.botApiReachable === false)
+          }
           onClick={() => void onSend()}
         >
           {busy ? "Подождите…" : primaryLabel}

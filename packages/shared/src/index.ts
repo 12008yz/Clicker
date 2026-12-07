@@ -31,6 +31,8 @@ export type MeResponse = {
     telegramId: string;
     username: string | null;
     firstName: string | null;
+    /** URL аватара из Telegram (если доступен). */
+    photoUrl?: string | null;
     /** Вкладка рассылки в профиле (только для ADMIN_TELEGRAM_IDS). */
     isAdmin?: boolean;
   };

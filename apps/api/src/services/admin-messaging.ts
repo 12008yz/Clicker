@@ -1,5 +1,8 @@
-import { GrammyError, InlineKeyboard, type InputFile } from "grammy";
-import { createBot } from "../bot/telegram.js";
+import { InlineKeyboard, type InputFile } from "grammy";
+import {
+  createBot,
+  formatTelegramApiError,
+} from "../bot/telegram.js";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import {
@@ -43,11 +46,7 @@ type DeliverPayload = Pick<
 const CAPTION_MAX = 1024;
 
 function telegramSendError(e: unknown): string {
-  if (e instanceof GrammyError) {
-    return e.description ?? e.message;
-  }
-  if (e instanceof Error) return e.message;
-  return "send_failed";
+  return formatTelegramApiError(e);
 }
 
 function sleep(ms: number): Promise<void> {
@@ -165,17 +164,39 @@ export async function getMessagingStats(): Promise<{
   activeUsers: number;
   webAppUrl: string;
   botConfigured: boolean;
+  botApiReachable: boolean;
+  botApiError: string | null;
+  telegramProxyConfigured: boolean;
+  botUsername: string | null;
   broadcastCardUrl: string | null;
 }> {
-  const [totalUsers, activeUsers] = await Promise.all([
+  const probeTimeoutMs = 12_000;
+  const [totalUsers, activeUsers, botProbe] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { bannedAt: null } }),
+    (async () => {
+      const { probeTelegramBotApi } = await import("../bot/telegram.js");
+      if (!env.BOT_TOKEN) {
+        return { ok: false as const, error: "bot_not_configured" };
+      }
+      return Promise.race([
+        probeTelegramBotApi(),
+        sleep(probeTimeoutMs).then(() => ({
+          ok: false as const,
+          error: "telegram_probe_timeout",
+        })),
+      ]);
+    })(),
   ]);
   return {
     totalUsers,
     activeUsers,
     webAppUrl: env.WEBAPP_URL,
     botConfigured: Boolean(env.BOT_TOKEN),
+    botApiReachable: botProbe.ok,
+    botApiError: botProbe.ok ? null : (botProbe.error ?? "unknown"),
+    telegramProxyConfigured: Boolean(env.TELEGRAM_PROXY?.trim()),
+    botUsername: botProbe.botUsername ?? null,
     broadcastCardUrl: resolveBroadcastCardUrl(),
   };
 }
