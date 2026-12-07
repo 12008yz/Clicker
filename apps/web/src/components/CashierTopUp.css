@@ -1,0 +1,142 @@
+.cashier-topup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cashier-topup__lead {
+  margin: 0;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.cashier-topup__error {
+  margin: 0;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.cashier-topup__active {
+  list-style: none;
+  margin: 0;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--stroke);
+}
+
+.cashier-topup__active-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+
+.cashier-topup__active-name {
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cashier-topup__active-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.cashier-topup__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cashier-topup__empty {
+  margin: 0;
+  text-align: center;
+}
+
+.cashier-topup__more {
+  margin-top: 2px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stroke);
+  background: rgba(255, 255, 255, 0.03);
+  overflow: hidden;
+}
+
+.cashier-topup__more-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cashier-topup__more-count {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+}
+
+.cashier-topup__chevron {
+  display: inline-block;
+  font-size: 1.1rem;
+  line-height: 1;
+  transform: rotate(90deg);
+  transition: transform 0.2s ease;
+  color: var(--text-muted);
+}
+
+.cashier-topup__chevron--open {
+  transform: rotate(-90deg);
+}
+
+.cashier-topup__boost-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cashier-topup__skel {
+  height: 72px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.06);
+  animation: cashier-skel 1.1s ease-in-out infinite alternate;
+}
+
+.cashier-topup__skel--short {
+  height: 48px;
+  width: 70%;
+  margin: 0 auto;
+}
+
+@keyframes cashier-skel {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.65;
+  }
+}

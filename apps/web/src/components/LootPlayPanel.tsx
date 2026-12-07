@@ -435,9 +435,7 @@ function LootRewardBanner({ reward }: { reward: LootReward }) {
       </span>
       <span>
         <strong>{reward.title}</strong>
-        {reward.kind === "voucher" && (
-          <span className="muted small"> — заявка в очередь, без авто-выдачи</span>
-        )}
+        <span className="muted small"> — можно оформить вывод в карточке приза</span>
       </span>
     </p>
   );

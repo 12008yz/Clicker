@@ -12,23 +12,27 @@
 
 .cashier-modal-sheet {
   width: 100%;
-  max-width: 480px;
-  max-height: 92vh;
-  max-height: 92dvh;
+  max-width: 420px;
+  max-height: min(78vh, 640px);
+  max-height: min(78dvh, 640px);
   display: flex;
   flex-direction: column;
   background: var(--bg-1);
-  border: 1px solid rgba(59, 201, 255, 0.22);
+  border: 1px solid var(--stroke);
   border-radius: var(--radius-xl);
   overflow: hidden;
   box-shadow: var(--shadow-card);
+}
+
+.cashier-modal__title {
+  font-size: 1.05rem;
 }
 
 .cashier-modal__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px 10px;
+  padding: 12px 14px 8px;
   flex-shrink: 0;
   border-bottom: 1px solid var(--stroke);
 }
@@ -54,10 +58,6 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 12px 16px;
+  padding: 4px 12px 14px;
   -webkit-overflow-scrolling: touch;
-}
-
-.cashier-modal__body .shop-screen {
-  padding-top: 8px;
 }

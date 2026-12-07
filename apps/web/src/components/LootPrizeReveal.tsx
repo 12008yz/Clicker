@@ -1,11 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { LootReward } from "@tapforge/shared";
-import {
-  isLootVoucherRedeemable,
-  lootVoucherWithdrawLabel,
-} from "@tapforge/shared";
+import { lootWithdrawUi } from "@tapforge/shared";
 import { CoinIcon } from "./CoinIcon";
+import { LootRewardGlyph } from "./LootRewardGlyph";
 import "./LootPrizeReveal.css";
 
 function formatCoinGrant(coins: string): string {
@@ -17,13 +15,12 @@ type Props = {
   onClose: () => void;
 };
 
+type WithdrawPhase = "idle" | "pending" | "done";
+
 export function LootPrizeReveal({ reward, onClose }: Props) {
   const [entered, setEntered] = useState(false);
-  const [withdrawNote, setWithdrawNote] = useState<string | null>(null);
-  const redeemable =
-    reward.kind === "voucher" &&
-    reward.voucherId &&
-    isLootVoucherRedeemable(reward);
+  const [withdrawPhase, setWithdrawPhase] = useState<WithdrawPhase>("idle");
+  const withdraw = useMemo(() => lootWithdrawUi(reward), [reward]);
   const coinGrant =
     reward.kind === "coins" && reward.coins ? reward.coins : null;
 
@@ -43,13 +40,8 @@ export function LootPrizeReveal({ reward, onClose }: Props) {
   }, []);
 
   const onWithdrawStub = () => {
-    const label =
-      reward.voucherId != null
-        ? lootVoucherWithdrawLabel(reward.voucherId)
-        : "Вывести";
-    setWithdrawNote(
-      `${label}: заявка в очереди (заглушка). Скоро подключим авто-вывод в Telegram.`,
-    );
+    setWithdrawPhase("pending");
+    window.setTimeout(() => setWithdrawPhase("done"), 720);
   };
 
   return createPortal(
@@ -68,12 +60,15 @@ export function LootPrizeReveal({ reward, onClose }: Props) {
         onClick={onClose}
       />
       <article className="loot-prize-card">
+        <div className="loot-prize-card__shine" aria-hidden />
         <p className="loot-prize-card__kicker muted small">Твой приз</p>
         <div className="loot-prize-card__icon" aria-hidden>
           {coinGrant ? (
             <CoinIcon size="xl" className="loot-prize-card__coin" />
           ) : (
-            <span className="loot-prize-card__emoji">{reward.emoji}</span>
+            <span className="loot-prize-card__glyph">
+              <LootRewardGlyph reward={reward} size="md" />
+            </span>
           )}
         </div>
         <h2 id="loot-prize-title" className="loot-prize-card__title">
@@ -81,36 +76,60 @@ export function LootPrizeReveal({ reward, onClose }: Props) {
             ? `+${formatCoinGrant(coinGrant)} золота`
             : reward.title}
         </h2>
-        {reward.kind === "voucher" && (
-          <p className="loot-prize-card__hint muted small">
-            Заявка сохранена — можно оформить вывод.
-          </p>
+        {withdraw.showWithdraw && withdraw.hint && (
+          <p className="loot-prize-card__hint muted small">{withdraw.hint}</p>
         )}
-        {withdrawNote && (
-          <p className="loot-prize-card__note" role="status">
-            {withdrawNote}
-          </p>
+
+        {withdraw.showWithdraw && (
+          <div
+            className={`loot-withdraw${
+              withdrawPhase !== "idle" ? " loot-withdraw--active" : ""
+            }`}
+          >
+            <div className="loot-withdraw__head">
+              <span className="loot-withdraw__icon" aria-hidden>
+                {withdrawPhase === "done" ? "✓" : "↗"}
+              </span>
+              <div className="loot-withdraw__meta">
+                <span className="loot-withdraw__label">Вывод приза</span>
+                <span className="loot-withdraw__status muted small">
+                  {withdrawPhase === "idle" && "Готово к оформлению"}
+                  {withdrawPhase === "pending" && "Отправляем заявку…"}
+                  {withdrawPhase === "done" && "Заявка принята"}
+                </span>
+              </div>
+            </div>
+            {withdrawPhase === "done" && (
+              <p className="loot-withdraw__message" role="status">
+                {withdraw.stubMessage}
+              </p>
+            )}
+          </div>
         )}
+
         <div className="loot-prize-card__actions">
-          {redeemable && (
+          {withdraw.showWithdraw && withdrawPhase !== "done" && (
             <button
               type="button"
-              className="btn-primary loot-prize-card__btn"
+              className="btn-primary loot-prize-card__btn loot-prize-card__btn--withdraw"
+              disabled={withdrawPhase === "pending"}
               onClick={onWithdrawStub}
             >
-              {lootVoucherWithdrawLabel(reward.voucherId!)}
+              {withdrawPhase === "pending" ? "Подождите…" : withdraw.label}
             </button>
           )}
           <button
             type="button"
             className={
-              redeemable
+              withdraw.showWithdraw
                 ? "loot-prize-card__btn-secondary"
                 : "btn-primary loot-prize-card__btn"
             }
             onClick={onClose}
           >
-            {redeemable ? "Позже" : "Забрать"}
+            {withdraw.showWithdraw && withdrawPhase !== "done"
+              ? "Позже"
+              : "Готово"}
           </button>
         </div>
       </article>

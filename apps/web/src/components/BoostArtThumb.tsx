@@ -3,7 +3,7 @@ import "./BoostArtThumb.css";
 
 type Props = {
   sku: string;
-  size?: "sm" | "md";
+  size?: "xs" | "sm" | "md";
 };
 
 export function BoostArtThumb({ sku, size = "md" }: Props) {

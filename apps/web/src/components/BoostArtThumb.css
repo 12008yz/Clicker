@@ -25,6 +25,14 @@
   border-radius: var(--radius-sm);
 }
 
+.boost-art-thumb--xs {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border-color: var(--stroke);
+  box-shadow: none;
+}
+
 .boost-art-thumb__ph {
   display: block;
   width: 100%;

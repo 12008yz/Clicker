@@ -6,17 +6,59 @@ import {
   boostShortTitle,
   formatDurationShort,
 } from "../lib/boost-ui";
+import { BoostArtThumb } from "./BoostArtThumb";
 import "./ShopOfferCard.css";
 
 type Props = {
   item: ShopItem;
   live: boolean;
   onBuy: () => void;
+  /** Узкая строка без большого баннера (модалка кассы). */
+  variant?: "card" | "strip";
 };
 
-export function ShopOfferCard({ item, live, onBuy }: Props) {
+export function ShopOfferCard({
+  item,
+  live,
+  onBuy,
+  variant = "card",
+}: Props) {
   const featured = item.sku === SKU_AUTOCLICK_2H;
   const art = boostArtSrc(item.sku);
+
+  if (variant === "strip") {
+    return (
+      <article
+        className={[
+          "shop-offer-strip",
+          live ? "shop-offer-strip--live" : "",
+          featured ? "shop-offer-strip--featured" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
+        <BoostArtThumb sku={item.sku} size="xs" />
+        <div className="shop-offer-strip__body">
+          <span className="shop-offer-strip__title">
+            {boostShortTitle(item.sku)}
+            {live && <span className="shop-offer-strip__live">активно</span>}
+          </span>
+          <span className="shop-offer-strip__meta muted small">
+            {formatDurationShort(item.durationSec)}
+          </span>
+        </div>
+        <button
+          type="button"
+          className="shop-offer-strip__buy"
+          onClick={onBuy}
+          aria-label={`${live ? "Продлить" : "Купить"} за ${item.starsPrice} Stars`}
+        >
+          {item.starsPrice}
+          <span aria-hidden>⭐</span>
+        </button>
+      </article>
+    );
+  }
 
   return (
     <article

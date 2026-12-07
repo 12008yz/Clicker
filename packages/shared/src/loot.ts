@@ -58,6 +58,60 @@ export function lootVoucherWithdrawLabel(voucherId: LootVoucherId): string {
   }
 }
 
+export type LootWithdrawUi = {
+  /** Показать кнопку оформления вывода / статуса приза. */
+  showWithdraw: boolean;
+  label: string;
+  hint: string;
+  /** Сообщение после нажатия (заглушка до API). */
+  stubMessage: string;
+};
+
+/** UI вывода приза из колеса / кейса (логика выплаты — позже на API). */
+export function lootWithdrawUi(reward: LootReward): LootWithdrawUi {
+  if (reward.kind === "voucher" && reward.voucherId) {
+    const label = lootVoucherWithdrawLabel(reward.voucherId);
+    return {
+      showWithdraw: true,
+      label,
+      hint: "Приз сохранён — оформите вывод, чтобы получить его в Telegram.",
+      stubMessage: `${label}: заявка принята (заглушка). Скоро подключим автоматическую выдачу.`,
+    };
+  }
+  if (reward.kind === "voucher") {
+    return {
+      showWithdraw: true,
+      label: "Вывести приз",
+      hint: "Редкий дроп — зафиксируйте заявку на вывод.",
+      stubMessage:
+        "«" +
+        reward.title +
+        "»: заявка в очереди (заглушка). Напишем в боте, когда вывод откроется.",
+    };
+  }
+  if (reward.kind === "coins") {
+    const amt =
+      reward.coins != null && reward.coins !== ""
+        ? Number(reward.coins).toLocaleString("ru-RU")
+        : null;
+    const titleBit = amt ? `+${amt} золота` : reward.title;
+    return {
+      showWithdraw: true,
+      label: "Вывести на баланс",
+      hint: amt
+        ? `${titleBit} уже зачислено в игровой кошелёк.`
+        : "Приз уже на игровом балансе.",
+      stubMessage: `${titleBit} — на балансе. Вывод в реальные деньги недоступен: это внутриигровая валюта.`,
+    };
+  }
+  return {
+    showWithdraw: false,
+    label: "Вывести",
+    hint: "",
+    stubMessage: "",
+  };
+}
+
 export type LootWheelSegment = LootReward & {
   id: string;
   weight: number;

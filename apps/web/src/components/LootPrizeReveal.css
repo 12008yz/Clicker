@@ -23,7 +23,8 @@
 .loot-prize-card {
   position: relative;
   width: min(100%, 320px);
-  padding: 22px 18px 18px;
+  padding: 20px 16px 16px;
+  overflow: hidden;
   text-align: center;
   border-radius: var(--radius-lg);
   background: linear-gradient(
@@ -68,10 +69,29 @@
   transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.22s;
 }
 
-.loot-prize-card__emoji {
+.loot-prize-card__emoji,
+.loot-prize-card__glyph {
   font-size: 3.25rem;
   line-height: 1;
   filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+}
+
+.loot-prize-card__glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loot-prize-card__shine {
+  position: absolute;
+  inset: -40% -20% auto;
+  height: 55%;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(120, 200, 255, 0.22) 0%,
+    transparent 68%
+  );
+  pointer-events: none;
 }
 
 .loot-prize-card__coin {
@@ -94,15 +114,98 @@
   margin: 0 0 14px;
 }
 
-.loot-prize-card__note {
-  margin: 0 0 12px;
-  padding: 10px;
-  border-radius: 10px;
-  font-size: 0.78rem;
-  line-height: 1.35;
+.loot-withdraw {
+  margin: 12px 0 14px;
+  padding: 10px 11px;
   text-align: left;
-  background: rgba(36, 160, 90, 0.15);
-  border: 1px solid rgba(80, 220, 140, 0.35);
+  border-radius: 12px;
+  background: rgba(8, 14, 28, 0.55);
+  border: 1px solid rgba(100, 180, 255, 0.22);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.loot-withdraw--active {
+  border-color: rgba(80, 220, 160, 0.45);
+  box-shadow: 0 0 24px rgba(60, 200, 120, 0.12);
+}
+
+.loot-withdraw__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.loot-withdraw__icon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  background: linear-gradient(
+    145deg,
+    rgba(70, 160, 255, 0.35),
+    rgba(40, 90, 180, 0.5)
+  );
+  border: 1px solid rgba(140, 210, 255, 0.35);
+}
+
+.loot-withdraw--active .loot-withdraw__icon {
+  background: linear-gradient(
+    145deg,
+    rgba(60, 200, 120, 0.4),
+    rgba(30, 120, 80, 0.55)
+  );
+  border-color: rgba(100, 240, 170, 0.45);
+}
+
+.loot-withdraw__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.loot-withdraw__label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.loot-withdraw__message {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: rgba(200, 245, 220, 0.95);
+  animation: loot-withdraw-in 0.4s ease;
+}
+
+@keyframes loot-withdraw-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.loot-prize-card__btn--withdraw {
+  background: linear-gradient(
+    180deg,
+    rgba(70, 170, 255, 0.95) 0%,
+    rgba(40, 110, 210, 0.98) 100%
+  );
+  box-shadow: 0 6px 20px rgba(50, 140, 255, 0.28);
 }
 
 .loot-prize-card__actions {

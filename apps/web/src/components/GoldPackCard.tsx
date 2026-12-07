@@ -4,6 +4,8 @@ import "./GoldPackCard.css";
 type Props = {
   item: ShopItem;
   onBuy: () => void;
+  /** Компактная карточка для модалки пополнения. */
+  compact?: boolean;
 };
 
 function formatGold(amount: string): string {
@@ -12,8 +14,29 @@ function formatGold(amount: string): string {
   return n.toLocaleString("ru-RU");
 }
 
-export function GoldPackCard({ item, onBuy }: Props) {
+export function GoldPackCard({ item, onBuy, compact = false }: Props) {
   const gold = item.coinsGrant ?? "0";
+
+  if (compact) {
+    return (
+      <article className="gold-pack gold-pack--strip">
+        <span className="coin-ico gold-pack__coin gold-pack__coin--sm" aria-hidden />
+        <div className="gold-pack__strip-body">
+          <span className="gold-pack__strip-amount">+{formatGold(gold)}</span>
+          <span className="gold-pack__strip-title">{item.title}</span>
+        </div>
+        <button
+          type="button"
+          className="gold-pack__strip-buy"
+          onClick={onBuy}
+          aria-label={`Купить ${item.title} за ${item.starsPrice} Stars`}
+        >
+          {item.starsPrice}
+          <span aria-hidden>⭐</span>
+        </button>
+      </article>
+    );
+  }
 
   return (
     <article className="gold-pack">
