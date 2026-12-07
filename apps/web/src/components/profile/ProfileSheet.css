@@ -6,7 +6,7 @@
   align-items: flex-end;
   justify-content: center;
   padding: 12px;
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  padding-bottom: max(12px, var(--app-safe-bottom));
 }
 
 .profile-sheet__backdrop {
@@ -19,7 +19,7 @@
 
 .profile-sheet--tall {
   padding: 0;
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--app-safe-bottom);
   align-items: stretch;
 }
 
