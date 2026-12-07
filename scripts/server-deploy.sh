@@ -42,9 +42,8 @@ NGINX_SITE="/etc/nginx/sites-enabled/loveapp"
 if [[ "${1:-}" == "--nginx" ]]; then
   cp "$ROOT/deploy/loveapp-novayaglava.full.conf" "$NGINX_SITE"
   echo "Обновлён $NGINX_SITE"
-elif [[ -f "$NGINX_SITE" ]] && ! grep -q "nginx-tapforge-api-locations.conf" "$NGINX_SITE" 2>/dev/null; then
-  echo "WARN: в $NGINX_SITE нет include TapForge API — профили (/players) отдадут HTML."
-  echo "      Запусти: ./scripts/server-deploy.sh --nginx"
+elif [[ -f "$ROOT/scripts/nginx-ensure-tapforge-api.sh" ]]; then
+  bash "$ROOT/scripts/nginx-ensure-tapforge-api.sh" || true
 fi
 
 # После git pull обновлён include deploy/nginx-tapforge-api-locations.conf — нужен reload.
