@@ -29,12 +29,12 @@ export async function getPublicPlayerProfile(
   const weights = await loadGameConfigWeights();
   const { weekStart, weekEnd } = weekBoundsForNow(new Date(), env.GAME_TIMEZONE);
   const rows = await getWeekRowsCached(weekStart, weekEnd);
-  const ranked = rankWeeklyRows(rows, weights);
+  const ranked = rankWeeklyRows(rows, weights, { forPrize: false });
   const weekItem = ranked.find((r) => r.row.userId === targetUserId);
   const rawWeek = rows.find((r) => r.userId === targetUserId);
   const weekScore =
     weekItem?.score ??
-    (rawWeek ? scoreFromRow(rawWeek, weights) : 0);
+    (rawWeek ? scoreFromRow(rawWeek, weights, { forPrize: false }) : 0);
 
   const equipped = await prisma.userCosmetic.findMany({
     where: { userId: targetUserId, equipped: true },

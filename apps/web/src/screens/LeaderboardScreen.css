@@ -9,6 +9,11 @@
   margin: 0 0 6px;
 }
 
+.leaderboard-screen__me-note {
+  color: var(--muted);
+  font-weight: 400;
+}
+
 .leaderboard-screen__me {
   margin: 8px 0 0;
   font-size: 0.95rem;

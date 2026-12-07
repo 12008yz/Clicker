@@ -56,7 +56,9 @@ export type LeaderboardWeekResponse = {
   me: {
     rank: number | null;
     score: number;
-    /** Почему очки 0 при возможной активности (только для себя). */
+    /** Топ‑3 / weekly export — fraud и banned не участвуют. */
+    prizeEligible?: boolean;
+    /** Только для себя: приз недоступен, место в топе может быть. */
     excludedReason?: "fraud" | "banned" | null;
   } | null;
 };

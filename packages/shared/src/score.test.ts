@@ -36,11 +36,20 @@ describe("computeActivityScore", () => {
     assert.equal(score, expected);
   });
 
-  it("zeros banned and fraud", () => {
+  it("zeros banned and fraud for prizes", () => {
     assert.equal(computeActivityScore(baseInput({ banned: true }), DEFAULT_GAME_CONFIG), 0);
     assert.equal(
       computeActivityScore(baseInput({ fraudSuspect: true }), DEFAULT_GAME_CONFIG),
       0,
     );
+  });
+
+  it("keeps fraud score for leaderboard display", () => {
+    const score = computeActivityScore(
+      baseInput({ fraudSuspect: true }),
+      DEFAULT_GAME_CONFIG,
+      { forPrize: false },
+    );
+    assert.equal(score, 100 + 80 + 120 + 125);
   });
 });

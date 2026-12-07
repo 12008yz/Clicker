@@ -32,13 +32,13 @@ export const SLOT_SYMBOLS: SlotSymbolMeta[] = [
 ];
 
 const SLOT_SYMBOL_WEIGHTS: { id: SlotSymbolId; weight: number }[] = [
-  { id: "helm", weight: 22 },
-  { id: "hammer", weight: 18 },
-  { id: "anvil", weight: 14 },
-  { id: "gloves", weight: 20 },
-  { id: "ingot", weight: 8 },
-  { id: "wild", weight: 4 },
-  { id: "bonus", weight: 6 },
+  { id: "helm", weight: 26 },
+  { id: "hammer", weight: 20 },
+  { id: "anvil", weight: 16 },
+  { id: "gloves", weight: 22 },
+  { id: "ingot", weight: 5 },
+  { id: "wild", weight: 3 },
+  { id: "bonus", weight: 4 },
 ];
 
 /** Множитель ставки за линию из трёх одинаковых (без учёта других линий). */
@@ -46,12 +46,12 @@ export const SLOT_LINE_PAYOUTS: Record<
   Exclude<SlotSymbolId, "bonus">,
   number
 > = {
-  helm: 5,
-  hammer: 8,
-  gloves: 6,
-  anvil: 12,
-  ingot: 25,
-  wild: 50,
+  helm: 2,
+  hammer: 3,
+  gloves: 2,
+  anvil: 5,
+  ingot: 9,
+  wild: 16,
 };
 
 export type SlotGrid = SlotSymbolId[][];
@@ -114,7 +114,7 @@ export function evaluateSlotGrid(grid: SlotGrid): SlotEvaluation {
   const bonusTriggered = scatterCount >= 3;
   let scatterMultiplier = 0;
   if (scatterCount >= 3) {
-    scatterMultiplier = 10 + (scatterCount - 3) * 5;
+    scatterMultiplier = 4 + (scatterCount - 3) * 2;
   }
 
   const lineMultiplier = lineWins.reduce((s, w) => s + w.multiplier, 0);
@@ -132,12 +132,12 @@ export function evaluateSlotGrid(grid: SlotGrid): SlotEvaluation {
 
 /** Доп. золото в бонус-раунде (выбор сундука), в монетах. */
 const SLOT_BONUS_PICK_POOL: { coins: number; weight: number }[] = [
-  { coins: 40, weight: 28 },
-  { coins: 65, weight: 24 },
-  { coins: 95, weight: 18 },
-  { coins: 130, weight: 14 },
-  { coins: 180, weight: 10 },
-  { coins: 250, weight: 6 },
+  { coins: 18, weight: 30 },
+  { coins: 32, weight: 26 },
+  { coins: 48, weight: 20 },
+  { coins: 70, weight: 14 },
+  { coins: 95, weight: 7 },
+  { coins: 130, weight: 3 },
 ];
 
 export function rollSlotBonusPickCoins(rnd: () => number = Math.random): number {

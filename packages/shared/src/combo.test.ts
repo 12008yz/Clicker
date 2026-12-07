@@ -31,9 +31,14 @@ describe("comboMultForStreak", () => {
 });
 
 describe("isMachineLikeIntervalGrid", () => {
-  it("flags perfectly uniform intervals", () => {
-    const uniform = Array(6).fill(500);
+  it("flags perfectly uniform bot-like intervals", () => {
+    const uniform = Array(6).fill(680);
     assert.equal(isMachineLikeIntervalGrid(uniform), true);
+  });
+
+  it("ignores fast uniform tap bursts in the app", () => {
+    const burst = Array(6).fill(400);
+    assert.equal(isMachineLikeIntervalGrid(burst), false);
   });
 
   it("ignores human jitter", () => {

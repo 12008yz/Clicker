@@ -134,9 +134,14 @@ function coefficientOfVariation(samples: number[]): number {
   return Math.sqrt(variance) / mean;
 }
 
+/** Средний интервал ниже — типичные пачки тапов в Mini App, не автокликер. */
+export const COMBO_MACHINE_MIN_MEAN_GAP_MS = 520;
+
 export function isMachineLikeIntervalGrid(intervalsMs: number[]): boolean {
   if (intervalsMs.length < COMBO_MACHINE_MIN_SAMPLES) return false;
   const tail = intervalsMs.slice(-COMBO_MACHINE_MIN_SAMPLES);
+  const mean = tail.reduce((a, b) => a + b, 0) / tail.length;
+  if (mean < COMBO_MACHINE_MIN_MEAN_GAP_MS) return false;
   const cv = coefficientOfVariation(tail);
   return cv < COMBO_MACHINE_MAX_CV;
 }

@@ -1,6 +1,7 @@
 import {
   computeActivityScore,
   gameDateFromKey,
+  type ActivityScoreOptions,
   type GameConfigWeights,
   type LeaderboardWeekEntry,
   type LeaderboardWeekResponse,
@@ -177,6 +178,7 @@ export async function aggregateWeekScores(
 export function scoreFromRow(
   row: WeeklyRawRow,
   weights: Awaited<ReturnType<typeof loadGameConfigWeights>>,
+  scoreOptions?: ActivityScoreOptions,
 ): number {
   const input: WeeklyScoreInput = {
     validClicks: row.validClicks,
@@ -186,8 +188,11 @@ export function scoreFromRow(
     banned: row.banned,
     fraudSuspect: row.fraudSuspect,
   };
-  return computeActivityScore(input, weights);
+  return computeActivityScore(input, weights, scoreOptions);
 }
+
+/** Топ и публичный профиль — очки видны; banned не попадают в список. */
+const LEADERBOARD_SCORE_OPTS: ActivityScoreOptions = { forPrize: false };
 
 export type RankedWeeklyRow = {
   row: WeeklyRawRow;
@@ -195,13 +200,14 @@ export type RankedWeeklyRow = {
   rank: number;
 };
 
-/** Единая сортировка live-рейтинга и снепшота: fraud/banned (score 0) не в списке. */
+/** Сортировка рейтинга; `scoreOptions` по умолчанию — для призов (fraud = 0). */
 export function rankWeeklyRows(
   rows: WeeklyRawRow[],
   weights: GameConfigWeights,
+  scoreOptions?: ActivityScoreOptions,
 ): RankedWeeklyRow[] {
   return rows
-    .map((row) => ({ row, score: scoreFromRow(row, weights) }))
+    .map((row) => ({ row, score: scoreFromRow(row, weights, scoreOptions) }))
     .filter((s) => s.score > 0)
     .sort((a, b) => b.score - a.score || a.row.userId.localeCompare(b.row.userId))
     .map((item, i) => ({ ...item, rank: i + 1 }));
@@ -215,7 +221,7 @@ export async function getLeaderboardWeek(
   const { weekStart, weekEnd } = weekBoundsForNow(new Date(), env.GAME_TIMEZONE);
   const rows = await getWeekRowsCached(weekStart, weekEnd);
 
-  const ranked = rankWeeklyRows(rows, weights);
+  const ranked = rankWeeklyRows(rows, weights, LEADERBOARD_SCORE_OPTS);
 
   const viewerFlags = await prisma.user.findUnique({
     where: { id: viewerUserId },
@@ -227,6 +233,10 @@ export async function getLeaderboardWeek(
       : viewerFlags?.fraudSuspect
         ? ("fraud" as const)
         : null;
+  const prizeEligible =
+    viewerFlags != null &&
+    viewerFlags.bannedAt == null &&
+    !viewerFlags.fraudSuspect;
 
   let viewer: LeaderboardWeekResponse["me"] = null;
   const entries: LeaderboardWeekEntry[] = [];
@@ -249,13 +259,13 @@ export async function getLeaderboardWeek(
   if (!viewer) {
     const raw = rows.find((r) => r.userId === viewerUserId);
     if (raw) {
-      const score = scoreFromRow(raw, weights);
-      viewer = { rank: null, score, excludedReason };
+      const score = scoreFromRow(raw, weights, LEADERBOARD_SCORE_OPTS);
+      viewer = { rank: null, score, excludedReason, prizeEligible };
     } else {
-      viewer = { rank: null, score: 0, excludedReason };
+      viewer = { rank: null, score: 0, excludedReason, prizeEligible };
     }
   } else {
-    viewer = { ...viewer, excludedReason };
+    viewer = { ...viewer, excludedReason, prizeEligible };
   }
 
   return {

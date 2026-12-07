@@ -109,7 +109,10 @@ export async function getClanLeaderboard(
   const { weekStart, weekEnd } = weekBoundsForNow(new Date(), env.GAME_TIMEZONE);
   const weeklyRows = await getWeekRowsCached(weekStart, weekEnd);
   const scoreByUser = new Map(
-    weeklyRows.map((row) => [row.userId, scoreFromRow(row, weights)]),
+    weeklyRows.map((row) => [
+      row.userId,
+      scoreFromRow(row, weights, { forPrize: false }),
+    ]),
   );
 
   const clans = await prisma.clan.findMany({

@@ -91,7 +91,8 @@ score =
 + w_quests * quest_points
 + w_streak * min(streak_days, streak_cap)
 + w_combo  * combo_earned_points
-# fraud_suspect или banned → score = 0 для приза и для weekly-export
+# fraud_suspect или banned → score = 0 для приза и weekly-export
+# экран «Топ» в приложении считает очки по активности (fraud виден в списке, приз недоступен)
 ```
 
 Публичный лидерборд **не отдаёт** `telegram_id`, только display name / username.

@@ -7,17 +7,21 @@ import {
   LOOT_CASE_ROULETTE_WIN_INDEX_MIN,
   LOOT_CASE_COINS_HIGH,
   LOOT_CASE_COINS_LOW,
+  LOOT_CASE_STANDARD_COST_COINS,
+  LOOT_CASE_STANDARD_ID,
+  LOOT_CASE_WELCOME_ID,
+  LOOT_STANDARD_CASE_TIERS,
   LOOT_WELCOME_CASE_COINS_HIGH,
   LOOT_WELCOME_CASE_COINS_LOW,
-  LOOT_CASE_STANDARD_ID,
-  LOOT_STANDARD_CASE_TIERS,
+  LOOT_WHEEL_COST_COINS,
   LOOT_WHEEL_SEGMENTS,
   LOOT_WELCOME_CASE_TIERS,
+  lootCaseCoinsExpected,
+  lootWheelCoinsExpected,
   pickWeighted,
   rollCase,
   rollWheel,
   wheelSegmentIndex,
-  LOOT_CASE_WELCOME_ID,
 } from "./loot.js";
 
 describe("pickWeighted", () => {
@@ -49,30 +53,36 @@ describe("rollCase", () => {
     assert.ok(LOOT_WELCOME_CASE_TIERS.length >= 3);
   });
 
-  it("welcome case coin tiers are 150 and 300", () => {
-    const welcomeCoins = LOOT_WELCOME_CASE_TIERS.filter(
-      (t) => t.reward.kind === "coins",
-    );
-    assert.equal(welcomeCoins.length, 2);
-    for (const t of welcomeCoins) {
-      assert.ok(
-        t.reward.coins === LOOT_WELCOME_CASE_COINS_LOW ||
-          t.reward.coins === LOOT_WELCOME_CASE_COINS_HIGH,
-      );
+  it("welcome case coins stay within daily range", () => {
+    const min = Number(LOOT_WELCOME_CASE_COINS_LOW);
+    const max = Number(LOOT_WELCOME_CASE_COINS_HIGH);
+    for (const t of LOOT_WELCOME_CASE_TIERS) {
+      if (t.reward.kind !== "coins" || !t.reward.coins) continue;
+      const v = Number(t.reward.coins);
+      assert.ok(v >= min && v <= max, t.id);
     }
   });
 
-  it("club case coin tiers are 1900 and 5500", () => {
-    const stdCoins = LOOT_STANDARD_CASE_TIERS.filter(
-      (t) => t.reward.kind === "coins",
-    );
-    assert.equal(stdCoins.length, 2);
-    for (const t of stdCoins) {
-      assert.ok(
-        t.reward.coins === LOOT_CASE_COINS_LOW ||
-          t.reward.coins === LOOT_CASE_COINS_HIGH,
-      );
+  it("club case coins stay within 90–5600", () => {
+    const min = Number(LOOT_CASE_COINS_LOW);
+    const max = Number(LOOT_CASE_COINS_HIGH);
+    for (const t of LOOT_STANDARD_CASE_TIERS) {
+      if (t.reward.kind !== "coins" || !t.reward.coins) continue;
+      const v = Number(t.reward.coins);
+      assert.ok(v >= min && v <= max, t.id);
     }
+  });
+});
+
+describe("loot economy (house edge)", () => {
+  it("paid case returns less than price on average", () => {
+    const ev = lootCaseCoinsExpected(LOOT_CASE_STANDARD_ID);
+    assert.ok(ev < LOOT_CASE_STANDARD_COST_COINS * 0.68);
+  });
+
+  it("wheel returns much less than spin price on average", () => {
+    const ev = lootWheelCoinsExpected();
+    assert.ok(ev < LOOT_WHEEL_COST_COINS * 0.35);
   });
 });
 

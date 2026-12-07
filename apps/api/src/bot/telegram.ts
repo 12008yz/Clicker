@@ -31,6 +31,7 @@ export function registerBotHandlers(bot: Bot): void {
           firstName: from.first_name ?? null,
           ...(payload ? { pendingStartParam: payload } : {}),
           comboAnomalyHits: 0,
+          fraudSuspect: false,
         },
       });
     }

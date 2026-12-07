@@ -16,7 +16,7 @@ export async function snapshotWeeklyActivity(
   const weights = await loadGameConfigWeights();
   const rows = await aggregateWeekScores(bounds.weekStart, bounds.weekEnd);
 
-  const ranked = rankWeeklyRows(rows, weights);
+  const ranked = rankWeeklyRows(rows, weights, { forPrize: false });
 
   const weekStartDate = gameDateFromKey(bounds.weekStart);
   const now = new Date();

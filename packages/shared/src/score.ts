@@ -24,11 +24,22 @@ export const DEFAULT_GAME_CONFIG: GameConfigWeights = {
   streakCap: 7,
 };
 
+export type ActivityScoreOptions = {
+  /**
+   * true (по умолчанию) — призы и admin export: fraud/banned дают 0.
+   * false — экран «Топ»: очки по активности; banned по-прежнему 0.
+   */
+  forPrize?: boolean;
+};
+
 export function computeActivityScore(
   input: WeeklyScoreInput,
   weights: GameConfigWeights = DEFAULT_GAME_CONFIG,
+  options?: ActivityScoreOptions,
 ): number {
-  if (input.banned || input.fraudSuspect) return 0;
+  const forPrize = options?.forPrize !== false;
+  if (input.banned) return 0;
+  if (forPrize && input.fraudSuspect) return 0;
 
   const streakPart = Math.min(input.streakDays, weights.streakCap);
   const raw =

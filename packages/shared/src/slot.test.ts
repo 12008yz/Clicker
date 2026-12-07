@@ -5,6 +5,7 @@ import {
   rollSlotGrid,
   slotLineMatch,
   SLOT_LINE_PAYOUTS,
+  SLOT_SPIN_COST_COINS,
   spinSlot,
   type SlotGrid,
 } from "./slot.js";
@@ -51,7 +52,7 @@ describe("evaluateSlotGrid", () => {
     const ev = evaluateSlotGrid(grid);
     assert.equal(ev.scatterCount, 3);
     assert.ok(ev.bonusTriggered);
-    assert.ok(ev.scatterMultiplier >= 10);
+    assert.ok(ev.scatterMultiplier >= 4);
   });
 });
 
@@ -66,5 +67,18 @@ describe("spinSlot", () => {
   it("rollSlotGrid is random", () => {
     const g = rollSlotGrid(() => 0.01);
     assert.equal(g[0]!.length, 3);
+  });
+
+  it("mean payout below bet over many spins (house edge)", () => {
+    const rounds = 12_000;
+    let total = 0;
+    for (let i = 0; i < rounds; i++) {
+      total += spinSlot(Math.random).coinsWon;
+    }
+    const mean = total / rounds;
+    assert.ok(
+      mean < SLOT_SPIN_COST_COINS * 0.78,
+      `slot mean ${mean} should stay under 78% RTP`,
+    );
   });
 });

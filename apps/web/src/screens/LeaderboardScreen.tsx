@@ -77,13 +77,19 @@ export function LeaderboardScreen({ token, onOpenMyProfile }: Props) {
             Ты: <strong>{data.me.score.toLocaleString("ru-RU")}</strong>
             {data.me.rank != null
               ? ` · ${data.me.rank} место`
-              : data.me.excludedReason === "fraud"
-                ? " · рейтинг недоступен (подозрение на автоклик)"
+              : data.me.score > 0
+                ? " · ниже топ-50 (недельный счёт есть)"
                 : data.me.excludedReason === "banned"
                   ? " · аккаунт ограничен"
-                  : data.me.score > 0
-                    ? " · ниже топ-50 (недельный счёт есть)"
-                    : " · в топе нет активности за эту неделю — тапай на главной"}
+                  : " · в топе нет активности за эту неделю — тапай на главной"}
+            {data.me.prizeEligible === false &&
+              data.me.excludedReason === "fraud" &&
+              data.me.score > 0 && (
+                <span className="leaderboard-screen__me-note">
+                  {" "}
+                  · приз недели недоступен (античит)
+                </span>
+              )}
           </p>
         )}
       </header>

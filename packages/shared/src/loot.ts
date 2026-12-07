@@ -10,13 +10,13 @@ export const LOOT_CASE_STANDARD_COST_DIAMONDS = LOOT_CASE_STANDARD_COST_COINS;
 export const LOOT_CASE_STANDARD_ID = "standard";
 export const LOOT_CASE_WELCOME_ID = "welcome";
 
-/** Монеты в клубном кейсе — только эти два номинала. */
-export const LOOT_CASE_COINS_LOW = "1900";
-export const LOOT_CASE_COINS_HIGH = "5500";
+/** Платный кейс: диапазон монетных дропов (вместе с ваучерами в пуле). */
+export const LOOT_CASE_COINS_LOW = "90";
+export const LOOT_CASE_COINS_HIGH = "5600";
 
-/** Ежедневный (стартовый) кейс — 150 / 300. */
-export const LOOT_WELCOME_CASE_COINS_LOW = "150";
-export const LOOT_WELCOME_CASE_COINS_HIGH = "300";
+/** Стартовый кейс: урезанный верх для бесплатного дропа. */
+export const LOOT_WELCOME_CASE_COINS_LOW = "90";
+export const LOOT_WELCOME_CASE_COINS_HIGH = "720";
 
 export type LootRewardKind = "coins" | "voucher";
 
@@ -63,55 +63,66 @@ export type LootWheelSegment = LootReward & {
   weight: number;
 };
 
-/** Сегменты колеса (веса — только на сервере). */
+/**
+ * Сегменты колеса. Средний возврат монет ≪ цены спина (см. lootWheelCoinsExpected).
+ * Ваучеры без монет в балансе — «мечта», основа экономики на монетных проигрышах.
+ */
 export const LOOT_WHEEL_SEGMENTS: LootWheelSegment[] = [
   {
-    id: "w_coins_12",
+    id: "w_coins_15",
+    weight: 26,
+    kind: "coins",
+    title: "15 монет",
+    emoji: "🪙",
+    coins: "15",
+  },
+  {
+    id: "w_coins_30",
     weight: 22,
     kind: "coins",
-    title: "12 монет",
+    title: "30 монет",
     emoji: "🪙",
-    coins: "12",
+    coins: "30",
   },
   {
-    id: "w_coins_22",
-    weight: 20,
-    kind: "coins",
-    title: "22 монеты",
-    emoji: "🪙",
-    coins: "22",
-  },
-  {
-    id: "w_coins_45",
-    weight: 14,
-    kind: "coins",
-    title: "45 монет",
-    emoji: "💰",
-    coins: "45",
-  },
-  {
-    id: "w_coins_90",
-    weight: 8,
-    kind: "coins",
-    title: "90 монет",
-    emoji: "💰",
-    coins: "90",
-  },
-  {
-    id: "w_coins_8",
+    id: "w_coins_55",
     weight: 18,
     kind: "coins",
-    title: "8 монет",
-    emoji: "🪙",
-    coins: "8",
+    title: "55 монет",
+    emoji: "💰",
+    coins: "55",
   },
   {
-    id: "w_lucky_38",
+    id: "w_coins_95",
     weight: 14,
     kind: "coins",
-    title: "Удача! 38",
+    title: "95 монет",
+    emoji: "💰",
+    coins: "95",
+  },
+  {
+    id: "w_coins_140",
+    weight: 9,
+    kind: "coins",
+    title: "140 монет",
     emoji: "✨",
-    coins: "38",
+    coins: "140",
+  },
+  {
+    id: "w_coins_220",
+    weight: 5,
+    kind: "coins",
+    title: "220 монет",
+    emoji: "✨",
+    coins: "220",
+  },
+  {
+    id: "w_coins_400",
+    weight: 2,
+    kind: "coins",
+    title: "400 монет",
+    emoji: "💎",
+    coins: "400",
   },
   {
     id: "w_stars_ticket",
@@ -140,62 +151,162 @@ export type LootCaseTier = {
 /** Ежедневный стартовый кейс (раз в сутки MSK). */
 export const LOOT_WELCOME_CASE_TIERS: LootCaseTier[] = [
   {
-    id: "welcome_coins_150",
-    weight: 70,
+    id: "welcome_coins_90",
+    weight: 32,
     reward: {
       kind: "coins",
-      title: "150 золота",
+      title: "90 золота",
       emoji: "🪙",
-      coins: LOOT_WELCOME_CASE_COINS_LOW,
+      coins: "90",
     },
   },
   {
-    id: "welcome_coins_300",
-    weight: 25,
+    id: "welcome_coins_160",
+    weight: 26,
     reward: {
       kind: "coins",
-      title: "300 золота",
+      title: "160 золота",
+      emoji: "🪙",
+      coins: "160",
+    },
+  },
+  {
+    id: "welcome_coins_280",
+    weight: 20,
+    reward: {
+      kind: "coins",
+      title: "280 золота",
       emoji: "💰",
+      coins: "280",
+    },
+  },
+  {
+    id: "welcome_coins_450",
+    weight: 12,
+    reward: {
+      kind: "coins",
+      title: "450 золота",
+      emoji: "💰",
+      coins: "450",
+    },
+  },
+  {
+    id: "welcome_coins_720",
+    weight: 6,
+    reward: {
+      kind: "coins",
+      title: "720 золота",
+      emoji: "💎",
       coins: LOOT_WELCOME_CASE_COINS_HIGH,
     },
   },
   {
-    id: "welcome_gift",
-    weight: 5,
+    id: "welcome_stars",
+    weight: 2,
     reward: {
       kind: "voucher",
-      title: "Шанс на подарок",
+      title: "Заявка: Stars",
+      emoji: "⭐",
+      voucherId: "stars_voucher",
+    },
+  },
+  {
+    id: "welcome_gift",
+    weight: 1,
+    reward: {
+      kind: "voucher",
+      title: "Заявка: подарок",
       emoji: "🎁",
       voucherId: "gift_voucher",
     },
   },
+  {
+    id: "welcome_gram",
+    weight: 1,
+    reward: {
+      kind: "voucher",
+      title: "Заявка: GRAM",
+      emoji: "💎",
+      voucherId: "gram_voucher",
+    },
+  },
 ];
 
-/** Платный кейс за бриллианты. */
+/** Платный клубный кейс (цена LOOT_CASE_STANDARD_COST_COINS). RTP монет ~62%. */
 export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
   {
-    id: "std_coins_1900",
-    weight: 40,
+    id: "std_coins_90",
+    weight: 28,
     reward: {
       kind: "coins",
-      title: "1 900 золота",
+      title: "90 золота",
       emoji: "🪙",
       coins: LOOT_CASE_COINS_LOW,
     },
   },
   {
-    id: "std_coins_5500",
-    weight: 35,
+    id: "std_coins_180",
+    weight: 22,
     reward: {
       kind: "coins",
-      title: "5 500 золота",
+      title: "180 золота",
+      emoji: "🪙",
+      coins: "180",
+    },
+  },
+  {
+    id: "std_coins_350",
+    weight: 18,
+    reward: {
+      kind: "coins",
+      title: "350 золота",
       emoji: "💰",
+      coins: "350",
+    },
+  },
+  {
+    id: "std_coins_720",
+    weight: 12,
+    reward: {
+      kind: "coins",
+      title: "720 золота",
+      emoji: "💰",
+      coins: "720",
+    },
+  },
+  {
+    id: "std_coins_1400",
+    weight: 8,
+    reward: {
+      kind: "coins",
+      title: "1 400 золота",
+      emoji: "✨",
+      coins: "1400",
+    },
+  },
+  {
+    id: "std_coins_2800",
+    weight: 4,
+    reward: {
+      kind: "coins",
+      title: "2 800 золота",
+      emoji: "✨",
+      coins: "2800",
+    },
+  },
+  {
+    id: "std_coins_5600",
+    weight: 1,
+    reward: {
+      kind: "coins",
+      title: "5 600 золота",
+      emoji: "💎",
       coins: LOOT_CASE_COINS_HIGH,
     },
   },
   {
     id: "std_stars",
-    weight: 6,
+    weight: 4,
     reward: {
       kind: "voucher",
       title: "Заявка: Stars",
@@ -215,7 +326,7 @@ export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
   },
   {
     id: "std_gram",
-    weight: 2,
+    weight: 1,
     reward: {
       kind: "voucher",
       title: "Заявка: GRAM",
@@ -253,6 +364,45 @@ export function rollCase(
       ? LOOT_WELCOME_CASE_TIERS
       : LOOT_STANDARD_CASE_TIERS;
   return pickWeighted(pool, rnd).reward;
+}
+
+/** Матожидание монет с одного открытия (ваучеры = 0 в балансе). */
+export function lootCaseCoinsExpected(
+  caseId: typeof LOOT_CASE_WELCOME_ID | typeof LOOT_CASE_STANDARD_ID,
+): number {
+  const pool =
+    caseId === LOOT_CASE_WELCOME_ID
+      ? LOOT_WELCOME_CASE_TIERS
+      : LOOT_STANDARD_CASE_TIERS;
+  return lootTierPoolCoinsExpected(pool);
+}
+
+export function lootTierPoolCoinsExpected(
+  pool: readonly LootCaseTier[],
+): number {
+  const total = pool.reduce((s, t) => s + t.weight, 0);
+  if (total <= 0) return 0;
+  let ev = 0;
+  for (const tier of pool) {
+    const coins =
+      tier.reward.kind === "coins" && tier.reward.coins
+        ? Number(tier.reward.coins)
+        : 0;
+    ev += (tier.weight / total) * coins;
+  }
+  return ev;
+}
+
+export function lootWheelCoinsExpected(): number {
+  const total = LOOT_WHEEL_SEGMENTS.reduce((s, t) => s + t.weight, 0);
+  if (total <= 0) return 0;
+  let ev = 0;
+  for (const seg of LOOT_WHEEL_SEGMENTS) {
+    const coins =
+      seg.kind === "coins" && seg.coins ? Number(seg.coins) : 0;
+    ev += (seg.weight / total) * coins;
+  }
+  return ev;
 }
 
 /** Только для UI горизонтальной рулетки (не таблица дропа). */
