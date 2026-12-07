@@ -13,13 +13,24 @@
     0 6px 18px rgba(0, 0, 0, 0.45),
     inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   transition:
-    transform 0.14s ease,
-    box-shadow 0.14s ease;
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    opacity 0.25s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
+@media (hover: hover) {
+  .slot-lobby-card:not(:disabled):hover {
+    transform: translateY(-3px) scale(1.01);
+    box-shadow:
+      0 14px 28px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(125, 211, 252, 0.18);
+  }
+}
+
 .slot-lobby-card:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.98);
+  transition-duration: 0.12s;
 }
 
 .slot-lobby-card--locked {

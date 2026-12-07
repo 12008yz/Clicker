@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MeResponse } from "@tapforge/shared";
 import { SlotLobbyGrid } from "../components/SlotLobbyGrid";
 import { ForgeSmithSlotGame } from "../slots/ForgeSmithSlotGame";
@@ -29,6 +29,8 @@ export function SlotsScreen({
   onInGameChange,
 }: Props) {
   const [activeGame, setActiveGame] = useState<SlotGameId | null>(null);
+  const profileCoinsRef = useRef(me.profile.coins);
+  profileCoinsRef.current = me.profile.coins;
 
   useEffect(() => {
     if (!active) setActiveGame(null);
@@ -66,6 +68,7 @@ export function SlotsScreen({
         <ForgeSmithSlotGame
           token={token}
           coins={me.profile.coins}
+          readProfileCoins={() => BigInt(profileCoinsRef.current)}
           pendingTaps={pendingTaps}
           beforeSpend={beforeSpend}
           onProfile={onProfile}

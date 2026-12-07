@@ -193,7 +193,7 @@ export function GameScreen({
         />
       </div>
 
-      <section className="casino-lobby" aria-label="Игры">
+      <section className="casino-lobby" aria-label="Игры" data-tour="lobby">
         <div className="casino-lobby__head">
           <button
             type="button"
@@ -335,6 +335,7 @@ export function GameScreen({
             onPointerDown={handleChipPointerDown}
             onKeyDown={handleChipKeyDown}
             aria-label={tapHint}
+            data-tour="tap"
           >
             <span className="casino-chip-btn__face">
               <span className="casino-chip-btn__logo" aria-hidden>
@@ -350,6 +351,7 @@ export function GameScreen({
             className="casino-play__action"
             onClick={onQuests}
             aria-label="Задания"
+            data-tour="quests"
           >
             <span className="casino-play__action-icon" aria-hidden>
               ◎

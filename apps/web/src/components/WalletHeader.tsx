@@ -18,7 +18,7 @@ export function WalletHeader({ coinsDisplay, onTopUp }: Props) {
   const formatted = formatBalance(coinsDisplay);
 
   return (
-    <header className="wallet-header" aria-label="Баланс">
+    <header className="wallet-header" aria-label="Баланс" data-tour="wallet">
       <div className="wallet-header__balance">
         <CoinIcon size="xl" className="wallet-header__coin" />
         <div className="wallet-header__amounts">

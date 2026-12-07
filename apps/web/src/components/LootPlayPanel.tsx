@@ -24,11 +24,18 @@ import { LootCaseCard } from "./LootCaseCard";
 import { GoldPriceInline } from "./GoldPriceInline";
 import { LootRewardGlyph } from "./LootRewardGlyph";
 import { formatApiError } from "../lib/apiErrors";
+import {
+  balanceAfterBet,
+  balanceAfterFee,
+  lootRewardCoins,
+} from "../lib/spendCoins";
 import "./LootPlayPanel.css";
 
 type Props = {
   token: string;
   coinsBalance: bigint;
+  /** Актуальный баланс после await (синхронизация кликов). */
+  readProfileCoins?: () => bigint;
   status: LootStatusResponse | null;
   pendingTaps?: number;
   beforeSpend?: () => Promise<boolean>;
@@ -62,6 +69,7 @@ function lootErrorMessage(key: string): string {
 export function LootPlayPanel({
   token,
   coinsBalance,
+  readProfileCoins,
   status,
   pendingTaps = 0,
   beforeSpend,
@@ -114,6 +122,11 @@ export function LootPlayPanel({
   const standardCost =
     status?.standardCaseCostCoins ?? LOOT_CASE_STANDARD_COST_COINS;
   const wheelCost = status?.wheelCostCoins ?? LOOT_WHEEL_COST_COINS;
+
+  const currentCoins = useCallback(
+    () => readProfileCoins?.() ?? coinsBalance,
+    [coinsBalance, readProfileCoins],
+  );
 
   const patchStatus = useCallback(
     (welcomeCaseAvailable: boolean) => {
@@ -192,6 +205,8 @@ export function LootPlayPanel({
       window.clearTimeout(wheelRevealTimerRef.current);
       wheelRevealTimerRef.current = null;
     }
+    const fee = BigInt(wheelCost);
+    let revertBalance: bigint | null = null;
     try {
       if (beforeSpend) {
         const drained = await beforeSpend();
@@ -203,12 +218,21 @@ export function LootPlayPanel({
           return;
         }
       }
+      const balanceBefore = currentCoins();
+      revertBalance = balanceBefore;
+      onProfile({ coins: balanceAfterFee(balanceBefore, fee) });
       const res = await spinLootWheel(token);
       const idx = wheelSegmentIndex(res.segmentId);
       pendingWheelRef.current = res;
+      onProfile({
+        coins: balanceAfterBet(res.profile.coins, lootRewardCoins(res.reward)),
+      });
       setWheelIndex(idx >= 0 ? idx : 0);
       setWheelSpinRequest({ index: idx >= 0 ? idx : 0, nonce: Date.now() });
     } catch (e) {
+      if (revertBalance != null) {
+        onProfile({ coins: revertBalance.toString() });
+      }
       const key = e instanceof Error ? e.message : "loot_failed";
       setWheelError(lootErrorMessage(key));
       pendingWheelRef.current = null;
@@ -217,6 +241,8 @@ export function LootPlayPanel({
   }, [
     beforeSpend,
     coinsBalance,
+    currentCoins,
+    onProfile,
     pendingTaps,
     token,
     wheelBusy,
@@ -243,6 +269,11 @@ export function LootPlayPanel({
       setCaseRoulette(null);
       setCasePrizeReveal(null);
       pendingCaseRef.current = null;
+      const caseFee =
+        caseId === LOOT_CASE_STANDARD_ID && standardCost > 0
+          ? BigInt(standardCost)
+          : 0n;
+      let revertBalance: bigint | null = null;
       try {
         if (beforeSpend) {
           const drained = await beforeSpend();
@@ -255,20 +286,38 @@ export function LootPlayPanel({
             return;
           }
         }
+        const balanceBefore = currentCoins();
+        revertBalance = balanceBefore;
+        onProfile({ coins: balanceAfterFee(balanceBefore, caseFee) });
         const res = await openLootCase(token, caseId);
         pendingCaseRef.current = res;
+        onProfile({
+          coins: balanceAfterBet(res.profile.coins, lootRewardCoins(res.reward)),
+        });
         const sequence = buildCaseRouletteSequence(caseId, res.reward, () =>
           Math.random(),
         );
         setCaseRoulette(sequence);
       } catch (e) {
+        if (revertBalance != null) {
+          onProfile({ coins: revertBalance.toString() });
+        }
         const key = e instanceof Error ? e.message : "loot_failed";
         setCaseError(lootErrorMessage(key));
         setCaseBusy(false);
         setOpeningCase(null);
       }
     },
-    [beforeSpend, caseBusy, coinsBalance, pendingTaps, standardCost, token],
+    [
+      beforeSpend,
+      caseBusy,
+      coinsBalance,
+      currentCoins,
+      onProfile,
+      pendingTaps,
+      standardCost,
+      token,
+    ],
   );
 
   const welcomeFree = status == null ? true : status.welcomeCaseAvailable;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MeResponse } from "@tapforge/shared";
 import type { LootStatusResponse } from "@tapforge/shared";
 import { LootPlayPanel } from "../components/LootPlayPanel";
@@ -34,6 +34,8 @@ export function RewardsScreen({
   }, [active, token]);
 
   const coinsBalance = BigInt(me.profile.coins);
+  const profileCoinsRef = useRef(me.profile.coins);
+  profileCoinsRef.current = me.profile.coins;
 
   return (
     <div className="rewards-screen">
@@ -48,6 +50,7 @@ export function RewardsScreen({
         <LootPlayPanel
           token={token}
           coinsBalance={coinsBalance}
+          readProfileCoins={() => BigInt(profileCoinsRef.current)}
           status={lootStatus}
           pendingTaps={pendingTaps}
           beforeSpend={beforeSpend}

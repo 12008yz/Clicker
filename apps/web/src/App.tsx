@@ -18,6 +18,8 @@ import { LeaderboardScreen } from "./screens/LeaderboardScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
 import { TabPane } from "./components/TabPane";
 import { WalletHeader } from "./components/WalletHeader";
+import { HomeOnboardingTour } from "./components/HomeOnboardingTour";
+import { isHomeTourCompleted } from "./lib/homeTour";
 import "./App.css";
 
 const AUTH_ERROR_RU: Record<string, string> = {
@@ -63,6 +65,7 @@ export function App() {
     offline: string;
     autoclick: string;
   } | null>(null);
+  const [homeTourOpen, setHomeTourOpen] = useState(false);
 
   const {
     onTap,
@@ -134,6 +137,15 @@ export function App() {
   useEffect(() => {
     if (me) comboTierRef.current = me.combo.tier;
   }, [me]);
+
+  useEffect(() => {
+    if (!me) return;
+    setHomeTourOpen(!isHomeTourCompleted(me.user.id));
+  }, [me?.user.id]);
+
+  useEffect(() => {
+    if (homeTourOpen && tab !== "game") setTab("game");
+  }, [homeTourOpen, tab]);
 
   useEffect(() => {
     if (!token) return;
@@ -214,6 +226,18 @@ export function App() {
           onClose={() => setSummary(null)}
         />
       )}
+      {homeTourOpen &&
+        me &&
+        tab === "game" &&
+        !summary &&
+        !slotInGame &&
+        !questsOpen &&
+        !cashierOpen && (
+          <HomeOnboardingTour
+            userId={me.user.id}
+            onDone={() => setHomeTourOpen(false)}
+          />
+        )}
       {questsOpen && token && (
         <QuestsModal
           token={token}

@@ -5,11 +5,13 @@ import { spinSlot } from "../api";
 import { SlotMachine, type SlotSpinReveal } from "../components/SlotMachine";
 import { GoldPriceInline } from "../components/GoldPriceInline";
 import { formatApiError } from "../lib/apiErrors";
+import { balanceAfterBet, balanceAfterFee } from "../lib/spendCoins";
 import "./ForgeSmithSlotGame.css";
 
 type Props = {
   token: string;
   coins: string;
+  readProfileCoins?: () => bigint;
   pendingTaps?: number;
   beforeSpend?: () => Promise<boolean>;
   onProfile: (patch: { coins: string }) => void;
@@ -27,6 +29,7 @@ function slotErrorMessage(key: string): string {
 export function ForgeSmithSlotGame({
   token,
   coins: coinsStr,
+  readProfileCoins,
   pendingTaps = 0,
   beforeSpend,
   onProfile,
@@ -52,6 +55,15 @@ export function ForgeSmithSlotGame({
 
     onProfile({ coins: res.profile.coins });
     setLastWin(res.coinsWon);
+    if (res.coinsWon > 0) {
+      try {
+        window.Telegram?.WebApp?.HapticFeedback?.impactOccurred(
+          res.coinsWon >= res.betCoins * 5 ? "heavy" : "light",
+        );
+      } catch {
+        /* outside TMA */
+      }
+    }
 
     if (res.bonusTriggered && res.bonusPickCoins > 0) {
       setBonusModal({ coins: res.bonusPickCoins, picked: null });
@@ -75,15 +87,27 @@ export function ForgeSmithSlotGame({
       }
     }
 
-    if (!canAfford) {
+    const bet = BigInt(SLOT_SPIN_COST_COINS);
+    const balanceNow = readProfileCoins?.() ?? coins;
+    if (balanceNow < bet) {
       setError("Не хватает золота");
       return;
     }
 
+    let revertBalance: bigint | null = balanceNow;
     setBusy(true);
+    onProfile({ coins: balanceAfterFee(balanceNow, bet) });
     try {
+      try {
+        window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("medium");
+      } catch {
+        /* outside TMA */
+      }
       const res = await spinSlot(token);
       pendingRef.current = res;
+      onProfile({
+        coins: balanceAfterBet(res.profile.coins, BigInt(res.coinsWon)),
+      });
       setSpinReveal({
         grid: res.grid,
         winningRows: res.lineWins.map((w) => w.row),
@@ -91,6 +115,9 @@ export function ForgeSmithSlotGame({
       });
       setSpinNonce((n) => n + 1);
     } catch (e) {
+      if (revertBalance != null) {
+        onProfile({ coins: revertBalance.toString() });
+      }
       setBusy(false);
       setError(slotErrorMessage(e instanceof Error ? e.message : "error"));
     }

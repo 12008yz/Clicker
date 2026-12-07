@@ -1,0 +1,117 @@
+.home-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  pointer-events: none;
+}
+
+body.home-tour-active {
+  overflow: hidden;
+}
+
+.home-tour__scrim {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+}
+
+.home-tour__scrim--solid {
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.home-tour__scrim-panel {
+  position: fixed;
+  background: rgba(0, 0, 0, 0.78);
+  pointer-events: auto;
+  z-index: 1;
+}
+
+.home-tour__highlight-ring {
+  position: fixed;
+  z-index: 1;
+  box-sizing: border-box;
+  border-radius: 14px;
+  border: 3px solid rgba(212, 175, 55, 0.95);
+  box-shadow: inset 0 0 14px rgba(212, 175, 55, 0.22);
+  pointer-events: none;
+  transition:
+    top 0.28s ease,
+    left 0.28s ease,
+    width 0.28s ease,
+    height 0.28s ease;
+}
+
+.home-tour__card.game-panel {
+  pointer-events: auto;
+  position: fixed;
+  z-index: 2;
+  left: 16px;
+  right: 16px;
+  margin: 0 auto;
+  max-width: 420px;
+  padding: 20px 18px;
+  background: var(--bg-secondary, #0d1424);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--stroke-strong);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+}
+
+.home-tour__card--welcome {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.home-tour__card--spotlight {
+  transition:
+    top 0.28s ease,
+    bottom 0.28s ease;
+}
+
+.home-tour__eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+}
+
+.home-tour__title {
+  margin: 0 0 10px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.home-tour__lead,
+.home-tour__body {
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.home-tour__bullets {
+  margin: 0 0 18px;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.home-tour__bullets li + li {
+  margin-top: 4px;
+}
+
+.home-tour__progress {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+}
+
+.home-tour__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-tour__actions-single {
+  width: 100%;
+}

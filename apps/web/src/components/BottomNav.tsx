@@ -115,6 +115,11 @@ function IconUser({ active }: { active: boolean }) {
   );
 }
 
+const TOUR_ATTR: Partial<Record<Tab, string>> = {
+  rewards: "nav-rewards",
+  slots: "nav-slots",
+};
+
 const items: Item[] = [
   { id: "game", label: "Главная", Icon: IconHome },
   { id: "slots", label: "Слоты", Icon: IconSlots },
@@ -143,6 +148,7 @@ export function BottomNav({ tab, onTab }: Props) {
                 item.id === "game" ? " bottom-nav__btn--home" : ""
               }`}
               aria-current={active ? "page" : undefined}
+              data-tour={TOUR_ATTR[item.id]}
               onClick={() => {
                 try {
                   window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("light");

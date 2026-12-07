@@ -1,17 +1,43 @@
 .forge-slot {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  animation: forge-slot-in 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes forge-slot-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .forge-slot__actions {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .forge-slot__spin {
   width: 100%;
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    opacity 0.2s ease;
+}
+
+.forge-slot__spin:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.forge-slot__spin:disabled {
+  opacity: 0.72;
 }
 
 .forge-slot__cost {
@@ -25,6 +51,7 @@
   text-align: center;
   font-size: 0.82rem;
   color: var(--danger, #f87171);
+  animation: forge-slot-msg-in 0.35s ease;
 }
 
 .forge-slot__win {
@@ -32,6 +59,29 @@
   text-align: center;
   font-weight: 700;
   color: #4ade80;
+  animation: forge-slot-win-in 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes forge-slot-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes forge-slot-win-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .forge-slot-bonus-overlay {
@@ -43,12 +93,35 @@
   justify-content: center;
   padding: 20px;
   background: rgba(3, 7, 18, 0.82);
+  backdrop-filter: blur(6px);
+  animation: forge-bonus-fade 0.35s ease;
+}
+
+@keyframes forge-bonus-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .forge-slot-bonus-modal {
   width: min(100%, 340px);
   padding: 18px 16px;
   text-align: center;
+  animation: forge-bonus-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes forge-bonus-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
 
 .forge-slot-bonus-modal__title {
@@ -79,11 +152,30 @@
   background: rgba(255, 255, 255, 0.06);
   font-size: 2rem;
   cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.forge-slot-bonus-modal__chest:not(:disabled):active {
+  transform: scale(0.95);
 }
 
 .forge-slot-bonus-modal__chest--win {
   border-color: rgba(74, 222, 128, 0.6);
-  box-shadow: 0 0 16px rgba(74, 222, 128, 0.25);
+  box-shadow: 0 0 20px rgba(74, 222, 128, 0.28);
+  animation: forge-chest-win 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes forge-chest-win {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
 }
 
 .forge-slot-bonus-modal__chest--dim {
@@ -99,4 +191,13 @@
 .forge-slot-bonus-modal__close {
   margin-top: 16px;
   width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forge-slot,
+  .forge-slot-bonus-overlay,
+  .forge-slot-bonus-modal,
+  .forge-slot__win {
+    animation: none;
+  }
 }
