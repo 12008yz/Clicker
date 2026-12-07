@@ -23,7 +23,13 @@ function explainSendError(msg: string): string {
     return "Этот аккаунт заблокировал бота.";
   }
   if (m.includes("network request")) {
-    return "Сервер не допушил фото в Telegram. Обнови API (git pull + deploy) — теперь фото уходит по ссылке. Или сними картинку и шли текст.";
+    if (m.includes("sendmessage")) {
+      return "Telegram не принял текст: нет связи с api.telegram.org или неверный BOT_TOKEN на сервере. Проверь .env, перезапусти API и что в личке с ботом есть /start.";
+    }
+    if (m.includes("sendphoto")) {
+      return "Не удалось отправить картинку в Telegram (сеть или URL). Обнови API (git pull + deploy) или сними галку «Прикрепить картинку» и шли только текст.";
+    }
+    return "Сбой запроса к Telegram — проверь BOT_TOKEN и доступ сервера к api.telegram.org.";
   }
   if (
     m.includes("failed to get http") ||
@@ -72,7 +78,6 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
         setStats(s);
         setWebAppUrl(s.webAppUrl);
         if (s.broadcastCardUrl) {
-          setWithPhoto(true);
           setPhotoUrl(s.broadcastCardUrl);
         }
         setText(
