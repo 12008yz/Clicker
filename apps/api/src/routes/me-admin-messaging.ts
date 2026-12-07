@@ -7,6 +7,7 @@ import {
 import { saveBroadcastUpload } from "../services/admin-broadcast-media.js";
 import {
   getMessagingStats,
+  listBroadcastRecipientTelegramIds,
   lookupUser,
   sendAdminBroadcast,
 } from "../services/admin-messaging.js";
@@ -30,6 +31,11 @@ export async function meAdminMessagingRoutes(app: FastifyInstance) {
   app.get("/me/admin/messaging/stats", async (request, reply) => {
     if (!(await guardAppAdmin(request, reply))) return;
     return getMessagingStats();
+  });
+
+  app.get("/me/admin/messaging/recipients", async (request, reply) => {
+    if (!(await guardAppAdmin(request, reply))) return;
+    return listBroadcastRecipientTelegramIds();
   });
 
   app.get("/me/admin/messaging/users/lookup", async (request, reply) => {

@@ -159,6 +159,20 @@ async function resolveRecipients(
   return rows.map((r) => r.telegramId);
 }
 
+/** Telegram id всех незабаненных — для рассылки с ПК (без исходящего с VPS). */
+export async function listBroadcastRecipientTelegramIds(): Promise<{
+  count: number;
+  telegramIds: string[];
+}> {
+  const rows = await prisma.user.findMany({
+    where: { bannedAt: null },
+    select: { telegramId: true },
+    orderBy: { createdAt: "asc" },
+  });
+  const telegramIds = rows.map((r) => r.telegramId.toString());
+  return { count: telegramIds.length, telegramIds };
+}
+
 export async function getMessagingStats(): Promise<{
   totalUsers: number;
   activeUsers: number;
