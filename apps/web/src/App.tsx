@@ -268,7 +268,6 @@ export function App() {
   );
 
   useEffect(() => {
-    if (tab !== "friends") return;
     const id = window.requestAnimationFrame(() => scrollMainToTop(true));
     return () => window.cancelAnimationFrame(id);
   }, [tab, scrollMainToTop]);
