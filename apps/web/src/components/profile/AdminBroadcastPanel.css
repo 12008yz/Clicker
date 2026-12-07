@@ -1,0 +1,124 @@
+.admin-broadcast {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-broadcast__stats {
+  margin: 0;
+}
+
+.admin-broadcast__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-broadcast__chip {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--stroke);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-broadcast__label {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.admin-broadcast__text {
+  width: 100%;
+  min-height: 120px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stroke);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.admin-broadcast__preview {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--stroke);
+  font-size: 14px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.admin-broadcast__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.admin-broadcast__select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stroke);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font: inherit;
+}
+
+.admin-broadcast__row {
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stroke);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-broadcast__btn-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-broadcast__btn-edit input,
+.admin-broadcast__lookup input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stroke);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.admin-broadcast__lookup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.admin-broadcast__lookup input {
+  flex: 1;
+  min-width: 140px;
+}
+
+.admin-broadcast__add-row {
+  align-self: flex-start;
+}
+
+.admin-broadcast__log {
+  margin: 0;
+  color: var(--accent);
+}
+
+.admin-broadcast__foot {
+  margin: 0;
+}

@@ -232,6 +232,11 @@
   transform: scale(0.995);
 }
 
+.profile-page__admin-id {
+  margin: 4px 4px 0;
+  padding: 0 8px;
+}
+
 .profile-join-row {
   display: flex;
   gap: 8px;

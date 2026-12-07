@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { requireAdmin } from "../middleware/admin-auth.js";
@@ -7,6 +10,15 @@ import {
   logGift,
   setFraudFlag,
 } from "../services/admin.js";
+import {
+  getMessagingStats,
+  lookupUser,
+  sendAdminBroadcast,
+} from "../services/admin-messaging.js";
+import { messageSendBodySchema } from "../schemas/admin-message.js";
+
+const adminDir = dirname(fileURLToPath(import.meta.url));
+const messagingUiPath = join(adminDir, "..", "admin", "messaging-ui.html");
 
 const giftLogBody = z.object({
   userId: z.string().min(1),
@@ -70,6 +82,48 @@ export async function adminRoutes(app: FastifyInstance) {
         const result = await setFraudFlag(id, parsed.data.fraud);
         if ("error" in result) {
           return reply.code(404).send(result);
+        }
+        return result;
+      });
+
+      admin.get("/messaging/ui", async (_request, reply) => {
+        const html = await readFile(messagingUiPath, "utf8");
+        return reply.type("text/html; charset=utf-8").send(html);
+      });
+
+      admin.get("/messaging/stats", async () => getMessagingStats());
+
+      admin.get("/messaging/users/lookup", async (request, reply) => {
+        const q = request.query as {
+          userId?: string;
+          telegramId?: string;
+          username?: string;
+        };
+        const user = await lookupUser(q);
+        if (!user) return reply.code(404).send({ error: "not_found" });
+        return {
+          ...user,
+          telegramId: user.telegramId.toString(),
+        };
+      });
+
+      admin.post("/messaging/send", async (request, reply) => {
+        const parsed = messageSendBodySchema.safeParse(request.body);
+        if (!parsed.success) {
+          return reply.code(400).send({ error: "invalid_body" });
+        }
+        if (
+          parsed.data.target === "user" &&
+          !parsed.data.userId &&
+          !parsed.data.telegramId
+        ) {
+          return reply.code(400).send({ error: "user_required" });
+        }
+        const result = await sendAdminBroadcast(parsed.data);
+        if ("error" in result) {
+          const code =
+            result.error === "bot_not_configured" ? 503 : 400;
+          return reply.code(code).send(result);
         }
         return result;
       });

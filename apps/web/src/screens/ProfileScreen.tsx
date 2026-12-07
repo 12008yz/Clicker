@@ -25,10 +25,12 @@ import {
   ChestIcon,
   FriendsIcon,
   InfoIcon,
+  MegaphoneIcon,
   ShareIcon,
   ShieldIcon,
   SparklesIcon,
 } from "../components/profile/ProfileIcons";
+import { AdminBroadcastPanel } from "../components/profile/AdminBroadcastPanel";
 import { ProfileSheet } from "../components/profile/ProfileSheet";
 import { rankLabel } from "../lib/rankLabel";
 import "./ProfileScreen.css";
@@ -39,7 +41,14 @@ type Props = {
   onMe: (me: MeResponse) => void;
 };
 
-type SheetId = "invite" | "clan" | "chest" | "cosmetics" | "about" | null;
+type SheetId =
+  | "invite"
+  | "clan"
+  | "chest"
+  | "cosmetics"
+  | "about"
+  | "broadcast"
+  | null;
 
 export function ProfileScreen({ token, me, onMe }: Props) {
   const [catalog, setCatalog] = useState<CosmeticItem[]>([]);
@@ -237,6 +246,20 @@ export function ProfileScreen({ token, me, onMe }: Props) {
             />
           </ProfileMenuSection>
 
+          {me.user.isAdmin ? (
+            <ProfileMenuSection title="Админ">
+              <ProfileMenuRow
+                icon={<MegaphoneIcon />}
+                label="Рассылка в боте"
+                hint="Сообщения и кнопки"
+                onClick={() => setSheet("broadcast")}
+              />
+              <p className="profile-page__admin-id muted small">
+                Твой Telegram ID: <code>{me.user.telegramId}</code>
+              </p>
+            </ProfileMenuSection>
+          ) : null}
+
           <ProfileMenuSection title="О приложении">
             <ProfileMenuRow
               icon={<InfoIcon />}
@@ -433,6 +456,14 @@ export function ProfileScreen({ token, me, onMe }: Props) {
             ))}
           </ul>
         )}
+      </ProfileSheet>
+
+      <ProfileSheet
+        open={sheet === "broadcast"}
+        title="Рассылка в боте"
+        onClose={() => setSheet(null)}
+      >
+        <AdminBroadcastPanel token={token} />
       </ProfileSheet>
 
       <ProfileSheet

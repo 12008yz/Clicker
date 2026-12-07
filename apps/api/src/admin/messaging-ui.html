@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TapForge · Рассылка</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0c1018;
+        --panel: #141c2c;
+        --stroke: rgba(255, 255, 255, 0.1);
+        --text: #e8eef8;
+        --muted: #8b9bb8;
+        --accent: #38bdf8;
+        --ok: #4ade80;
+        --warn: #fbbf24;
+        --danger: #f87171;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.45;
+      }
+      .wrap {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 20px 16px 48px;
+      }
+      h1 {
+        font-size: 1.35rem;
+        margin: 0 0 4px;
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 0.88rem;
+        margin: 0 0 20px;
+      }
+      .grid {
+        display: grid;
+        gap: 14px;
+      }
+      @media (min-width: 800px) {
+        .grid {
+          grid-template-columns: 1fr 1fr;
+          align-items: start;
+        }
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--stroke);
+        border-radius: 14px;
+        padding: 14px 16px;
+      }
+      .card h2 {
+        margin: 0 0 12px;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: var(--muted);
+      }
+      textarea,
+      input,
+      select {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid var(--stroke);
+        background: rgba(0, 0, 0, 0.25);
+        color: var(--text);
+        padding: 10px 12px;
+        font: inherit;
+      }
+      textarea {
+        min-height: 160px;
+        resize: vertical;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.82rem;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .chip {
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--stroke);
+        color: var(--muted);
+      }
+      .chip strong {
+        color: var(--accent);
+      }
+      .toolbar {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      button {
+        cursor: pointer;
+        border-radius: 10px;
+        border: 1px solid var(--stroke);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        padding: 8px 12px;
+        font-weight: 600;
+        font-size: 0.82rem;
+      }
+      button.primary {
+        background: linear-gradient(180deg, #2563eb, #1d4ed8);
+        border-color: rgba(56, 189, 248, 0.35);
+      }
+      button.danger {
+        background: rgba(248, 113, 113, 0.15);
+        border-color: rgba(248, 113, 113, 0.35);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .btn-row {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 8px;
+        padding: 10px;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px dashed var(--stroke);
+      }
+      .btn-row-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+      .preview {
+        white-space: pre-wrap;
+        word-break: break-word;
+        min-height: 120px;
+        padding: 12px;
+        border-radius: 12px;
+        background: #0a0f1a;
+        border: 1px solid var(--stroke);
+      }
+      .preview b {
+        font-weight: 800;
+      }
+      .preview-kb {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .preview-kb-row {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .fake-btn {
+        font-size: 0.78rem;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: rgba(56, 189, 248, 0.18);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+      }
+      #log {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.75rem;
+        white-space: pre-wrap;
+        color: var(--muted);
+        min-height: 3em;
+      }
+      .ok {
+        color: var(--ok);
+      }
+      .err {
+        color: var(--danger);
+      }
+      .hint {
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.82rem;
+        margin: 10px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Рассылка в боте</h1>
+      <p class="lead">
+        HTML-разметка Telegram, кнопки-ссылки и Mini App. Доставка только тем, кто
+        нажимал /start у бота.
+      </p>
+      <div class="row" id="stats"></div>
+
+      <div class="grid">
+        <section class="card">
+          <h2>Сообщение</h2>
+          <div class="toolbar">
+            <button type="button" data-snippet="&lt;b&gt;">Жирный</button>
+            <button type="button" data-snippet="&lt;i&gt;">Курсив</button>
+            <button type="button" data-snippet="&lt;u&gt;">Подчёрк</button>
+            <button type="button" data-snippet="&lt;code&gt;">Код</button>
+            <button type="button" data-snippet="&lt;a href=&quot;https://&quot;&gt;">Ссылка</button>
+          </div>
+          <label for="text">Текст (HTML)</label>
+          <textarea id="text" placeholder="&lt;b&gt;Обновление TapForge&lt;/b&gt;&#10;&#10;Новые цены в кассе и вывод подарков в шапке."></textarea>
+          <label class="check">
+            <input type="checkbox" id="noPreview" />
+            Без превью ссылок
+          </label>
+        </section>
+
+        <section class="card">
+          <h2>Превью в Telegram</h2>
+          <div id="preview" class="preview"></div>
+          <div id="previewKb" class="preview-kb"></div>
+        </section>
+
+        <section class="card">
+          <h2>Кнопки</h2>
+          <p class="hint">
+            В ряду — кнопки в одной строке. URL или Mini App (игра).
+          </p>
+          <div id="buttonRows"></div>
+          <button type="button" id="addRow">+ Ряд кнопок</button>
+        </section>
+
+        <section class="card">
+          <h2>Кому отправить</h2>
+          <label for="target">Аудитория</label>
+          <select id="target">
+            <option value="all">Все игроки (не в бане)</option>
+            <option value="user">Один пользователь</option>
+          </select>
+          <div id="singleFields" style="display: none; margin-top: 10px">
+            <label for="lookup">Telegram @, id или userId</label>
+            <div class="row">
+              <input id="lookup" placeholder="@username или 123456789" />
+              <button type="button" id="lookupBtn">Найти</button>
+            </div>
+            <div id="lookupResult" class="hint"></div>
+            <input type="hidden" id="userId" />
+            <input type="hidden" id="telegramId" />
+          </div>
+          <label class="check">
+            <input type="checkbox" id="dryRun" checked />
+            Пробный запуск (без отправки)
+          </label>
+          <div class="row" style="margin-top: 14px">
+            <button type="button" class="primary" id="sendBtn">Отправить</button>
+          </div>
+          <div id="log"></div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let webAppUrl = "";
+
+      async function api(path, opts = {}) {
+        const res = await fetch(path, {
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", ...opts.headers },
+          ...opts,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || res.statusText);
+        return data;
+      }
+
+      function esc(s) {
+        const d = document.createElement("div");
+        d.textContent = s;
+        return d.innerHTML;
+      }
+
+      function renderPreview() {
+        const raw = $("text").value;
+        $("preview").innerHTML = raw.replace(/\n/g, "<br>");
+        const kb = $("previewKb");
+        kb.innerHTML = "";
+        for (const row of collectButtons()) {
+          const rowEl = document.createElement("div");
+          rowEl.className = "preview-kb-row";
+          for (const b of row) {
+            const span = document.createElement("span");
+            span.className = "fake-btn";
+            span.textContent = b.text + (b.webAppUrl ? " ▶" : b.url ? " ↗" : "");
+            rowEl.appendChild(span);
+          }
+          kb.appendChild(rowEl);
+        }
+      }
+
+      function buttonRowTemplate(idx) {
+        const wrap = document.createElement("div");
+        wrap.className = "btn-row";
+        wrap.dataset.idx = String(idx);
+        wrap.innerHTML = `
+          <div class="btn-row-head"><span>Ряд ${idx + 1}</span><button type="button" class="danger" data-remove-row>Удалить ряд</button></div>
+          <div data-buttons></div>
+          <button type="button" data-add-btn>+ Кнопка в ряд</button>
+        `;
+        return wrap;
+      }
+
+      function buttonField() {
+        const el = document.createElement("div");
+        el.style.marginBottom = "8px";
+        el.innerHTML = `
+          <div class="row">
+            <input placeholder="Текст кнопки" data-b-text style="flex:1;min-width:120px" />
+            <select data-b-type style="width:110px">
+              <option value="webapp">Mini App</option>
+              <option value="url">Ссылка</option>
+            </select>
+            <input placeholder="https://..." data-b-url style="flex:1;min-width:140px" />
+            <button type="button" class="danger" data-remove-btn>×</button>
+          </div>
+        `;
+        const type = el.querySelector("[data-b-type]");
+        const url = el.querySelector("[data-b-url]");
+        const sync = () => {
+          if (type.value === "webapp") {
+            url.value = webAppUrl;
+            url.readOnly = true;
+          } else {
+            url.readOnly = false;
+            if (url.value === webAppUrl) url.value = "https://";
+          }
+          renderPreview();
+        };
+        type.addEventListener("change", sync);
+        el.querySelectorAll("input").forEach((i) =>
+          i.addEventListener("input", renderPreview),
+        );
+        el.querySelector("[data-remove-btn]").addEventListener("click", () => {
+          el.remove();
+          renderPreview();
+        });
+        sync();
+        return el;
+      }
+
+      function collectButtons() {
+        const rows = [];
+        $("buttonRows").querySelectorAll(".btn-row").forEach((rowEl) => {
+          const row = [];
+          rowEl.querySelectorAll("[data-b-text]").forEach((textEl, i) => {
+            const parent = textEl.closest(".row");
+            const type = parent.querySelector("[data-b-type]").value;
+            const url = parent.querySelector("[data-b-url]").value.trim();
+            const text = textEl.value.trim();
+            if (!text) return;
+            if (type === "webapp") row.push({ text, webAppUrl: url || webAppUrl });
+            else if (url) row.push({ text, url });
+          });
+          if (row.length) rows.push(row);
+        });
+        return rows;
+      }
+
+      $("addRow").addEventListener("click", () => {
+        const idx = $("buttonRows").children.length;
+        const row = buttonRowTemplate(idx);
+        row.querySelector("[data-add-btn]").addEventListener("click", () => {
+          row.querySelector("[data-buttons]").appendChild(buttonField());
+        });
+        row.querySelector("[data-remove-row]").addEventListener("click", () => {
+          row.remove();
+          renderPreview();
+        });
+        row.querySelector("[data-buttons]").appendChild(buttonField());
+        $("buttonRows").appendChild(row);
+        renderPreview();
+      });
+
+      $("target").addEventListener("change", () => {
+        $("singleFields").style.display =
+          $("target").value === "user" ? "block" : "none";
+      });
+
+      $("lookupBtn").addEventListener("click", async () => {
+        const q = $("lookup").value.trim();
+        $("lookupResult").textContent = "…";
+        try {
+          const params = new URLSearchParams();
+          if (q.startsWith("@")) params.set("username", q.slice(1));
+          else if (/^\d+$/.test(q)) params.set("telegramId", q);
+          else if (q.length >= 8) params.set("userId", q);
+          else params.set("username", q);
+          const u = await api("/admin/messaging/users/lookup?" + params);
+          if (!u) {
+            $("lookupResult").innerHTML = '<span class="err">Не найден</span>';
+            $("userId").value = "";
+            $("telegramId").value = "";
+            return;
+          }
+          $("userId").value = u.id;
+          $("telegramId").value = String(u.telegramId);
+          $("lookupResult").innerHTML =
+            `Найден: <strong>${esc(u.firstName || "—")}</strong> @${esc(u.username || "—")}` +
+            (u.bannedAt ? ' <span class="err">(в бане)</span>' : "");
+        } catch (e) {
+          $("lookupResult").innerHTML =
+            '<span class="err">' + esc(e.message) + "</span>";
+        }
+      });
+
+      document.querySelectorAll("[data-snippet]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ta = $("text");
+          const sn = btn.getAttribute("data-snippet");
+          const close = sn.includes("a href") ? "</a>" : "</" + sn.slice(1);
+          ta.setRangeText(sn + close, ta.selectionStart, ta.selectionEnd, "end");
+          ta.focus();
+          renderPreview();
+        });
+      });
+
+      $("text").addEventListener("input", renderPreview);
+
+      $("sendBtn").addEventListener("click", async () => {
+        $("log").textContent = "Отправка…";
+        $("sendBtn").disabled = true;
+        try {
+          const body = {
+            text: $("text").value.trim(),
+            parseMode: "HTML",
+            buttonRows: collectButtons(),
+            target: $("target").value,
+            userId: $("userId").value || undefined,
+            telegramId: $("telegramId").value || undefined,
+            dryRun: $("dryRun").checked,
+            disableWebPagePreview: $("noPreview").checked,
+          };
+          const res = await api("/admin/messaging/send", {
+            method: "POST",
+            body: JSON.stringify(body),
+          });
+          $("log").innerHTML =
+            `<span class="ok">Готово.</span> Аудитория: ${res.audience}` +
+            (res.dryRun
+              ? " (пробный)"
+              : ` · отправлено: ${res.sent} · ошибок: ${res.failed}`);
+          if (res.failures?.length) {
+            $("log").innerHTML +=
+              "\n" + res.failures.map((f) => f.telegramId + ": " + f.error).join("\n");
+          }
+        } catch (e) {
+          $("log").innerHTML = '<span class="err">' + esc(e.message) + "</span>";
+        } finally {
+          $("sendBtn").disabled = false;
+        }
+      });
+
+      async function init() {
+        try {
+          const s = await api("/admin/messaging/stats");
+          webAppUrl = s.webAppUrl;
+          $("stats").innerHTML = `
+            <span class="chip">Игроков: <strong>${s.activeUsers}</strong> / ${s.totalUsers}</span>
+            <span class="chip">Бот: <strong>${s.botConfigured ? "OK" : "нет токена"}</strong></span>
+          `;
+          $("addRow").click();
+          $("text").value =
+            "<b>TapForge</b>\n\nКороткое сообщение для игроков. Замени текст и нажми «Отправить».";
+          renderPreview();
+        } catch (e) {
+          $("stats").innerHTML =
+            '<span class="chip err">Нужен вход admin (Basic Auth)</span>';
+        }
+      }
+      init();
+    </script>
+  </body>
+</html>

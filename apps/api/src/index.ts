@@ -5,6 +5,7 @@ import { env } from "./config/env.js";
 import { createBot, registerBotHandlers } from "./bot/telegram.js";
 import { authRoutes } from "./routes/auth.js";
 import { meRoutes } from "./routes/me.js";
+import { meAdminMessagingRoutes } from "./routes/me-admin-messaging.js";
 import { healthRoutes } from "./routes/health.js";
 import { gameRoutes } from "./routes/game.js";
 import { shopRoutes } from "./routes/shop.js";
@@ -48,6 +49,7 @@ await app.register(cors, {
 
 await healthRoutes(app);
 await meRoutes(app);
+await meAdminMessagingRoutes(app);
 await authRoutes(app, env.BOT_TOKEN);
 await gameRoutes(app);
 await shopRoutes(app);

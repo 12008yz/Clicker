@@ -411,3 +411,69 @@ export async function exchangeCoinsForDiamonds(
     },
   );
 }
+
+export type AdminMessagingStats = {
+  totalUsers: number;
+  activeUsers: number;
+  webAppUrl: string;
+  botConfigured: boolean;
+};
+
+export type AdminMessageButton = {
+  text: string;
+  url?: string;
+  webAppUrl?: string;
+};
+
+export type AdminMessageButtonRow = AdminMessageButton[];
+
+export type AdminMessagingSendResult = {
+  dryRun: boolean;
+  audience: number;
+  sent: number;
+  failed: number;
+  failures: { telegramId: string; error: string }[];
+};
+
+export async function fetchAdminMessagingStats(
+  token: string,
+): Promise<AdminMessagingStats> {
+  return api<AdminMessagingStats>("/me/admin/messaging/stats", { token });
+}
+
+export async function fetchAdminMessagingLookup(
+  token: string,
+  q: { userId?: string; telegramId?: string; username?: string },
+): Promise<{
+  id: string;
+  telegramId: string;
+  username: string | null;
+  firstName: string | null;
+  bannedAt: string | null;
+}> {
+  const params = new URLSearchParams();
+  if (q.userId) params.set("userId", q.userId);
+  if (q.telegramId) params.set("telegramId", q.telegramId);
+  if (q.username) params.set("username", q.username);
+  return api(`/me/admin/messaging/users/lookup?${params}`, { token });
+}
+
+export async function sendAdminBroadcast(
+  token: string,
+  body: {
+    text: string;
+    parseMode: "HTML" | "None";
+    buttonRows?: AdminMessageButtonRow[];
+    target: "all" | "user";
+    userId?: string;
+    telegramId?: string;
+    dryRun: boolean;
+    disableWebPagePreview?: boolean;
+  },
+): Promise<AdminMessagingSendResult> {
+  return api<AdminMessagingSendResult>("/me/admin/messaging/send", {
+    method: "POST",
+    token,
+    body: JSON.stringify(body),
+  });
+}

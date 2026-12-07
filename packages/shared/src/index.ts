@@ -31,6 +31,8 @@ export type MeResponse = {
     telegramId: string;
     username: string | null;
     firstName: string | null;
+    /** Вкладка рассылки в профиле (только для ADMIN_TELEGRAM_IDS). */
+    isAdmin?: boolean;
   };
   profile: MeProfile;
   boosts: ActiveBoost[];

@@ -10,6 +10,7 @@ import { getChestStatus } from "./chest.js";
 import { isDoubleDayActive } from "./game-config-runtime.js";
 import { recordDailyLogin } from "./quests.js";
 import { processPendingStartParam } from "./referral.js";
+import { isAppAdminTelegramId } from "./app-admin.js";
 
 function toMeResponse(
   user: {
@@ -40,6 +41,7 @@ function toMeResponse(
       telegramId: user.telegramId.toString(),
       username: user.username,
       firstName: user.firstName,
+      isAdmin: isAppAdminTelegramId(user.telegramId),
     },
     profile: {
       coins: user.profile.coins.toString(),

@@ -63,6 +63,7 @@ Clicker/
 | `DATABASE_URL` | Postgres |
 | `REDIS_URL` | Redis |
 | `ADMIN_USER` / `ADMIN_PASS` | Basic auth `/admin/*` |
+| `ADMIN_TELEGRAM_IDS` | Telegram user id → вкладка «Рассылка» в профиле Mini App |
 | `TELEGRAM_WEBHOOK_PATH` | `/webhook/telegram` |
 | `GAME_TIMEZONE` | `Europe/Moscow` |
 | `DEV_ALLOW_MOCK_AUTH` | `1` только local: вход без Telegram |
