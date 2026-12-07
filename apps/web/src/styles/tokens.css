@@ -1,4 +1,4 @@
-/* TapForge — modern premium casino (2020s: dark glass + single accent) */
+/* TapForge — modern premium game UI (dark glass + single accent) */
 
 :root {
   --bg-0: #070b14;
@@ -9,7 +9,7 @@
   --stroke: rgba(255, 255, 255, 0.06);
   --stroke-strong: rgba(255, 255, 255, 0.12);
 
-  /* Primary CTA — как у топовых betting/casino apps */
+  /* Primary CTA */
   --accent: #22c55e;
   --accent-hover: #16a34a;
   --accent-bright: #4ade80;
@@ -28,11 +28,6 @@
   --brand-cyan: #3bc9ff;
   --brand-blue: #0088ee;
   --brand-glow: rgba(59, 201, 255, 0.45);
-  --casino-gold: var(--money);
-  --casino-gold-light: #fde68a;
-  --casino-gold-pale: #fef9c3;
-  --casino-gold-dim: var(--money-dim);
-  --casino-gold-glow: rgba(250, 204, 21, 0.25);
   --secondary: #3f3f46;
   --secondary-glow: rgba(255, 255, 255, 0.06);
   --forge-amber: var(--money);

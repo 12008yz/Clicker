@@ -441,8 +441,8 @@ export function ProfileScreen({ token, me, onMe }: Props) {
         onClose={() => setSheet(null)}
       >
         <p className="small">
-          TapForge — казино в Telegram. Золото не выводится и не
-          являются деньгами.
+          TapForge — игра в Telegram Mini App. Золото не выводится и не
+          является деньгами.
         </p>
         <p className="muted small">
           Покупки за Stars — только внутриигровые бусты. Подарки за активность — на

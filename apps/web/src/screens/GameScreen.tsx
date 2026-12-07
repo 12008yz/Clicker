@@ -145,7 +145,7 @@ export function GameScreen({
     ? "Нет энергии — отдохни"
     : !canTap
       ? "Подождите…"
-      : "Нажми — быстрая ставка";
+      : "Нажми — быстрый тап";
 
   const handleChipPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (!canTapNow()) return;
@@ -210,13 +210,6 @@ export function GameScreen({
             кузнец · слот
           </button>
         </div>
-        <button
-          type="button"
-          className="casino-lobby__stand muted small"
-          onClick={() => onNavigateTab("rewards")}
-        >
-          Сундуки и рулетка — в «Лавке». Слот «Кузнец» — во вкладке «Слоты».
-        </button>
         <div className="casino-lobby__grid">
           {LOBBY_GAMES.map((g) =>
             g.closed ? (
@@ -282,7 +275,7 @@ export function GameScreen({
         </div>
         <ul className="casino-wallet__stats" aria-label="Статистика">
           <li>
-            <span className="casino-wallet__stat-k">ставка</span>
+            <span className="casino-wallet__stat-k">за тап</span>
             <span className="casino-wallet__stat-v">+{perTapLabel}</span>
           </li>
           <li>
@@ -302,7 +295,7 @@ export function GameScreen({
 
       <section className="casino-play game-panel" aria-label="Быстрая игра">
         <div className="casino-play__head">
-          <p className="casino-play__label">Быстрая ставка</p>
+          <p className="casino-play__label">Быстрый тап</p>
           <span className="casino-play__hint muted small">{tapHint}</span>
         </div>
         <div className="casino-play__stage">

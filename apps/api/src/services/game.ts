@@ -30,6 +30,7 @@ import { doubleDayCoinMult } from "./game-config-runtime.js";
 import { tryUpdateStreakDay } from "./streak.js";
 import { allowClickBurst } from "./rate-limit.js";
 import { toGameProfile } from "./profile-map.js";
+import { invalidateWeekLeaderboardCache } from "./leaderboard.js";
 import { recordQuestActivity } from "./quests.js";
 import { addSeasonXpFromCoins } from "./season.js";
 import type { ClickResponse, SyncResponse } from "@tapforge/shared";
@@ -220,6 +221,7 @@ export async function processClick(
   if (!result) return null;
 
   if ((result.activityClicks ?? 0) > 0) {
+    invalidateWeekLeaderboardCache();
     await tryUpdateStreakDay(userId);
   }
 
@@ -352,5 +354,8 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
     };
   });
 
+  if (result) {
+    invalidateWeekLeaderboardCache();
+  }
   return result;
 }

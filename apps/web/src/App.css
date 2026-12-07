@@ -46,7 +46,7 @@
   display: none;
 }
 
-/* Главная: казино-лобби со скроллом */
+/* Главная: лобби со скроллом */
 .app-main--home {
   overflow-y: auto;
   overscroll-behavior-y: contain;

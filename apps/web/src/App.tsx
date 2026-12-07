@@ -114,6 +114,16 @@ export function App() {
 
   const queueLenRef = useRef(queueLen);
   queueLenRef.current = queueLen;
+  const [leaderboardTapClear, setLeaderboardTapClear] = useState(0);
+  const prevQueueLenRef = useRef(0);
+
+  useEffect(() => {
+    const prev = prevQueueLenRef.current;
+    prevQueueLenRef.current = queueLen;
+    if (prev > 0 && queueLen === 0) {
+      setLeaderboardTapClear((n) => n + 1);
+    }
+  }, [queueLen]);
 
   useEffect(() => {
     if (tab !== "rewards" || queueLen <= 0) return;
@@ -384,6 +394,9 @@ export function App() {
         <TabPane visible={tab === "friends"}>
           <LeaderboardScreen
             token={token}
+            active={tab === "friends"}
+            activityRevision={tapSeq}
+            tapQueueClear={leaderboardTapClear}
             onOpenMyProfile={() => onTab("mine")}
           />
         </TabPane>

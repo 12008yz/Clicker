@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   ClanLeaderboardResponse,
   LeaderboardWeekEntry,
@@ -11,6 +11,10 @@ import "./LeaderboardScreen.css";
 
 type Props = {
   token: string;
+  active?: boolean;
+  /** Меняется после тапов; вместе с `tapQueueClear` — когда клики ушли на сервер. */
+  activityRevision?: number;
+  tapQueueClear?: number;
   onOpenMyProfile?: () => void;
 };
 
@@ -19,7 +23,13 @@ function avatarLetter(name: string): string {
   return (t[0] ?? "?").toUpperCase();
 }
 
-export function LeaderboardScreen({ token, onOpenMyProfile }: Props) {
+export function LeaderboardScreen({
+  token,
+  active = false,
+  activityRevision = 0,
+  tapQueueClear = 0,
+  onOpenMyProfile,
+}: Props) {
   const [data, setData] = useState<LeaderboardWeekResponse | null>(null);
   const [clanData, setClanData] = useState<ClanLeaderboardResponse | null>(
     null,
@@ -28,16 +38,19 @@ export function LeaderboardScreen({ token, onOpenMyProfile }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const fresh = await fetchLeaderboardWeek(token);
       setData(fresh);
+      setError(null);
     } catch {
-      setError("leaderboard_load_failed");
+      if (!silent) setError("leaderboard_load_failed");
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
     void fetchClanLeaderboard(token)
       .then(setClanData)
@@ -46,9 +59,26 @@ export function LeaderboardScreen({ token, onOpenMyProfile }: Props) {
       });
   }, [token]);
 
+  const wasActiveRef = useRef(false);
+
   useEffect(() => {
-    void load();
+    void load(false);
   }, [load]);
+
+  useEffect(() => {
+    if (!active) {
+      wasActiveRef.current = false;
+      return;
+    }
+    if (!wasActiveRef.current) {
+      wasActiveRef.current = true;
+      void load(true);
+      return;
+    }
+    if (activityRevision <= 0 && tapQueueClear <= 0) return;
+    const id = window.setTimeout(() => void load(true), 450);
+    return () => clearTimeout(id);
+  }, [active, activityRevision, tapQueueClear, load]);
 
   const openPlayer = (userId: string) => setSelectedUserId(userId);
 

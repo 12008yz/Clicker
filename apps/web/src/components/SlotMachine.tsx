@@ -116,7 +116,7 @@ export function SlotMachine({ spinReveal, onSettled }: Props) {
       </div>
 
       <div className="slot-machine__paytable">
-        <p className="slot-machine__paytable-title">Три в ряд — множитель ставки</p>
+        <p className="slot-machine__paytable-title">Три в ряд — множитель награды</p>
         <ul className="slot-machine__paytable-list">
           {paytable.map(({ meta, mult }) => (
             <li key={meta.id}>

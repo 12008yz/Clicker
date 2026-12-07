@@ -55,6 +55,10 @@ type WeekAggregateCache = {
 let weekAggregateCache: WeekAggregateCache | null = null;
 const WEEK_AGGREGATE_TTL_MS = 20_000;
 
+export function invalidateWeekLeaderboardCache(): void {
+  weekAggregateCache = null;
+}
+
 export async function getWeekRowsCached(
   weekStartKey: string,
   weekEndKey: string,

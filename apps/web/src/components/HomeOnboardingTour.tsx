@@ -301,7 +301,7 @@ function TourCard({
       >
         <p className="home-tour__eyebrow">TapForge</p>
         <h2 id="home-tour-welcome-title" className="home-tour__title">
-          Добро пожаловать в казино
+          Добро пожаловать в TapForge
         </h2>
         <p className="home-tour__lead muted">
           Короткий тур по главной — 30 секунд, и ты знаешь, где золото, игра и
@@ -334,7 +334,7 @@ function TourCard({
         </h2>
         <p className="home-tour__lead muted">
           Начни с ежедневного сундука в «Лавке» — он бесплатный раз в сутки. Удачи
-          за столом!
+          в игре!
         </p>
         <button type="button" className="btn-primary home-tour__actions-single" onClick={onNext}>
           Играть
