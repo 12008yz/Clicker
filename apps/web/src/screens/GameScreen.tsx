@@ -11,7 +11,7 @@ import {
 import { ActiveBoostStrip } from "../components/ActiveBoostStrip";
 import { ComboBadge } from "../components/ComboBadge";
 import { RewardsCarousel } from "../components/RewardsCarousel";
-import { formatCoins } from "../lib/format";
+import { formatCoins, formatTapProfit } from "../lib/format";
 import type { TapFloat } from "../hooks/useTapBurst";
 import { rankLabel } from "../lib/rankLabel";
 import "./GameScreen.css";
@@ -59,6 +59,7 @@ export function GameScreen({
   const rank = rankForLevel(me.profile.level);
   const hasAutoclick = me.boosts.some((b) => b.sku === "autoclick_2h");
   const perTap = estimateProfitPerTap(me.profile.level);
+  const perTapLabel = formatTapProfit(perTap);
   const perHour = estimateProfitPerHour(me.profile.level, hasAutoclick);
   const toNext = coinsToNextLevel(me.profile.level, BigInt(me.profile.xp));
   const xpNeed = xpRequiredForNextLevel(me.profile.level);
@@ -156,7 +157,7 @@ export function GameScreen({
           <span className="casino-wallet__sep">·</span>
           <span>Ур. {me.profile.level}</span>
           <span className="casino-wallet__sep">·</span>
-          <span>+{perTap} за тап</span>
+          <span>+{perTapLabel} за тап</span>
         </div>
         <div className="casino-wallet__xp-row">
           <span className="casino-wallet__xp-label">VIP</span>
@@ -178,7 +179,7 @@ export function GameScreen({
         <ul className="casino-wallet__stats" aria-label="Статистика">
           <li>
             <span className="casino-wallet__stat-k">ставка</span>
-            <span className="casino-wallet__stat-v">+{perTap}</span>
+            <span className="casino-wallet__stat-v">+{perTapLabel}</span>
           </li>
           <li>
             <span className="casino-wallet__stat-k">до уровня</span>

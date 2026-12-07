@@ -1,7 +1,12 @@
 export const CLICK_BATCH_MIN = 1;
 export const CLICK_BATCH_MAX = 10;
 export const OFFLINE_CAP_MS = 4 * 60 * 60 * 1000;
-export const OFFLINE_PCT_DEFAULT = 0.3;
+/** Доля ставки за тап в секунду офлайна (слоты — пассив слабый). */
+export const OFFLINE_PCT_DEFAULT = 0.04;
+/** Базовая монета за тап (дробная, копится через earnRemainderMilli). */
+export const TAP_BASE_COINS = 0.2;
+/** +монет к ставке за каждые 10 уровней. */
+export const TAP_COINS_PER_10_LEVELS = 0.1;
 export const AUTOCLICK_INTERVAL_MS = 1000;
 export const AUTOCLICK_PER_TICK = 1;
 /** Cap на один sync = офлайн-окно 8ч (анти-взрыв, не режет 2ч автоклик). */
@@ -77,8 +82,16 @@ export function estimateProfitPerHour(
   return Math.floor(tap * OFFLINE_PCT_DEFAULT * 3600);
 }
 
+/** Ставка в тысячных монеты (0.2 → 200). */
+export function tapValueMilli(level: number): number {
+  const lvl = Math.max(1, Math.floor(level));
+  const baseMilli = Math.round(TAP_BASE_COINS * 1000);
+  const stepMilli = Math.round(TAP_COINS_PER_10_LEVELS * 1000);
+  return baseMilli + Math.floor(lvl / 10) * stepMilli;
+}
+
 export function baseClickValue(level: number): number {
-  return 1 + Math.floor(level / 10);
+  return tapValueMilli(level) / 1000;
 }
 
 export function xpRequiredForNextLevel(level: number): bigint {
@@ -102,8 +115,7 @@ export function applyXpGain(
 }
 
 export function coinsForClicks(level: number, count: number, mult = 1): bigint {
-  const total = baseClickValue(level) * mult * count;
-  return BigInt(Math.floor(total));
+  return settleClickEarn(level, count, mult, 0).coins;
 }
 
 /** Дробный combo (до ×10…) иначе теряется на низком baseClickValue. */
@@ -113,7 +125,7 @@ export function settleClickEarn(
   mult: number,
   remainderMilli: number,
 ): { coins: bigint; remainderMilli: number } {
-  const rawMilli = Math.floor(baseClickValue(level) * count * mult * 1000);
+  const rawMilli = Math.floor(tapValueMilli(level) * count * mult);
   const totalMilli = remainderMilli + rawMilli;
   return {
     coins: BigInt(Math.floor(totalMilli / 1000)),

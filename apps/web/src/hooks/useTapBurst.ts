@@ -6,6 +6,7 @@ import {
   type MeResponse,
 } from "@tapforge/shared";
 import { fetchMe, postClick } from "../api";
+import { formatTapProfit } from "../lib/format";
 
 export type TapFloat = { id: number; amount: string };
 
@@ -239,13 +240,12 @@ export function useTapBurst({
     window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("light");
 
     const estMult = comboMomentumMult(current.combo.streak + reserved + 1);
-    const est = Math.max(
-      1,
-      Math.floor(estimateProfitPerTap(current.profile.level) * estMult),
-    );
-    const estStr = String(est);
+    const est = estimateProfitPerTap(current.profile.level) * estMult;
+    const estStr = formatTapProfit(est);
     pushFloat(estStr);
-    setOptimisticCoins((prev) => prev + BigInt(est));
+    if (est >= 1) {
+      setOptimisticCoins((prev) => prev + BigInt(Math.floor(est)));
+    }
 
     void flush();
   }, [flush, pushFloat, syncQueueState, token]);

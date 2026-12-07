@@ -7,7 +7,6 @@ import {
   OFFLINE_CAP_MS,
   OFFLINE_PCT_DEFAULT,
   applyXpGain,
-  baseClickValue,
   comboMultForStreak,
   comboStateEffective,
   comboStateFromStreak,
@@ -255,6 +254,7 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
     let offlineEarned = 0n;
     let autoclickEarned = 0n;
     let nextAutoclickAt = profile.lastAutoclickAt;
+    let remainderMilli = profile.earnRemainderMilli;
 
     const lastActive = profile.lastActiveAt ?? lastSync;
     const idleMs = now.getTime() - lastActive.getTime();
@@ -275,14 +275,14 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
         Math.max(0, rawTicks),
         AUTOCLICK_MAX_TICKS_PER_SYNC,
       );
-      autoclickEarned = BigInt(
-        Math.floor(
-          AUTOCLICK_PER_TICK *
-            ticks *
-            baseClickValue(profile.level) *
-            coinFactor,
-        ),
+      const autoclickSettled = settleClickEarn(
+        profile.level,
+        ticks,
+        AUTOCLICK_PER_TICK * coinFactor,
+        remainderMilli,
       );
+      autoclickEarned = autoclickSettled.coins;
+      remainderMilli = autoclickSettled.remainderMilli;
       if (ticks > 0) {
         nextAutoclickAt = new Date(
           tickFrom.getTime() + ticks * AUTOCLICK_INTERVAL_MS,
@@ -292,10 +292,15 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
       const offlinePct = (await hasActiveOfflineFull(userId, tx))
         ? 1
         : OFFLINE_PCT_DEFAULT;
-      const rate =
-        baseClickValue(profile.level) * offlinePct * coinFactor;
-      const ticks = Math.floor(cappedMs / 1000);
-      offlineEarned = BigInt(Math.floor(rate * ticks));
+      const offlineSeconds = Math.floor(cappedMs / 1000);
+      const offlineSettled = settleClickEarn(
+        profile.level,
+        offlineSeconds,
+        offlinePct * coinFactor,
+        remainderMilli,
+      );
+      offlineEarned = offlineSettled.coins;
+      remainderMilli = offlineSettled.remainderMilli;
     }
 
     const totalGain = offlineEarned + autoclickEarned;
@@ -312,6 +317,7 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
         lastAutoclickAt: nextAutoclickAt,
         energy: regen.energy,
         lastEnergyAt: regen.lastEnergyAt,
+        earnRemainderMilli: remainderMilli,
       },
     });
 
