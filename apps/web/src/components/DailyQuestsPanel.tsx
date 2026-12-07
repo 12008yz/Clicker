@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { QuestsTodayResponse } from "@tapforge/shared";
 import { claimQuest, fetchQuestsToday } from "../api";
+import { playSfx } from "../lib/sfx";
 import "../screens/QuestsScreen.css";
 
 const ERR_RU: Record<string, string> = {
@@ -75,6 +76,7 @@ export function DailyQuestsPanel({
         };
       });
 
+      playSfx("questComplete");
       setCelebrateId(templateId);
       window.setTimeout(() => setCelebrateId(null), 560);
 
