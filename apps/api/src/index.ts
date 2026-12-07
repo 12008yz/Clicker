@@ -77,6 +77,14 @@ startWeeklyCron(app.log);
 const bot = createBot();
 await shareRoutes(app, bot);
 
+if (env.TELEGRAM_PROXY?.trim()) {
+  app.log.info("Telegram outbound: TELEGRAM_PROXY задан");
+} else if (bot) {
+  app.log.warn(
+    "Telegram outbound: TELEGRAM_PROXY не задан — рассылка/getMe с VPS могут не работать без прокси",
+  );
+}
+
 if (bot) {
   registerBotHandlers(bot);
 

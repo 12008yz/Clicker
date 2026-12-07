@@ -283,8 +283,10 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
 
         {stats?.botConfigured && stats.botApiReachable === false ? (
           <p className="error small admin-broadcast__hint">
-            Рассылка не уйдёт: API не отвечает с сервера
-            {stats.telegramProxyConfigured ? "" : " (добавь TELEGRAM_PROXY в .env)"}.
+            Рассылка не уйдёт: с VPS не достучаться до api.telegram.org.
+            {stats.telegramProxyConfigured
+              ? " Проверь, что прокси запущен и совпадает с pyBot."
+              : " Добавь в /opt/tapforge/.env TELEGRAM_PROXY (как у pyBot), затем systemctl restart tapforge-api."}
             {stats.botApiError
               ? ` ${
                   stats.botApiError === "telegram_probe_timeout"

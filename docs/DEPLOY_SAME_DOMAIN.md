@@ -30,6 +30,10 @@ BOT_TOKEN=...              # бот TapForge (другой, не pyBot)
 BOT_USERNAME=...
 BOT_SECRET_TOKEN=...
 
+# Исходящие к api.telegram.org (рассылка, Stars, probe getMe). С VPS без прокси часто timeout.
+# Скопируй строку из .env pyBot, если там уже был TELEGRAM_PROXY:
+# TELEGRAM_PROXY=socks5://127.0.0.1:1080
+
 USE_POLLING=0
 DEV_ALLOW_MOCK_AUTH=0
 
@@ -65,6 +69,7 @@ sudo nginx -t && sudo systemctl reload nginx
 ```bash
 curl -s https://novayaglava.space/health              # pyBot (как раньше)
 curl -s http://127.0.0.1:3001/health                 # TapForge API (PORT в .env)
+bash scripts/verify-telegram-outbound.sh             # getMe через TELEGRAM_PROXY
 curl -s https://novayaglava.space/legal/privacy      # TapForge через nginx
 curl -sI https://novayaglava.space/tapforge/        # Mini App HTML
 # POST не должен отдавать 405 (401 без токена — норма):

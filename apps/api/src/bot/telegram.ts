@@ -9,20 +9,30 @@ import {
 
 export { createBot } from "./telegram-client.js";
 
+function nestedErrorText(e: unknown): string {
+  if (!(e instanceof Error)) {
+    return e != null ? String(e) : "";
+  }
+  const err = e as NodeJS.ErrnoException & { cause?: unknown };
+  const parts: string[] = [];
+  if (err.code) parts.push(err.code);
+  if (err.message.trim()) parts.push(err.message.trim());
+  if (err.cause) {
+    const nested = nestedErrorText(err.cause);
+    if (nested) parts.push(nested);
+  }
+  return parts.join(" — ");
+}
+
 export function formatTelegramApiError(e: unknown): string {
   if (e instanceof GrammyError) {
     return e.description ?? e.message;
   }
   if (e instanceof HttpError) {
-    const inner =
-      e.error instanceof Error
-        ? e.error.message
-        : e.error != null
-          ? String(e.error)
-          : "";
+    const inner = nestedErrorText(e.error ?? e);
     return inner ? `${e.message} — ${inner}` : e.message;
   }
-  if (e instanceof Error) return e.message;
+  if (e instanceof Error) return nestedErrorText(e) || e.message;
   return "telegram_api_failed";
 }
 
