@@ -32,6 +32,14 @@ export type ActivityScoreOptions = {
   forPrize?: boolean;
 };
 
+/** Вклад в valid_clicks за офлайн: по монетам, не по секундам AFK. */
+export function activityClicksFromOfflineCoins(offlineEarned: bigint): number {
+  if (offlineEarned <= 0n) return 0;
+  const cap = BigInt(Number.MAX_SAFE_INTEGER);
+  const n = offlineEarned > cap ? cap : offlineEarned;
+  return Number(n);
+}
+
 export function computeActivityScore(
   input: WeeklyScoreInput,
   weights: GameConfigWeights = DEFAULT_GAME_CONFIG,

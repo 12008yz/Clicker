@@ -1,0 +1,13 @@
+# Скопируй в broadcast-laptop.config.ps1 (в эту же папку scripts\).
+# Файл в .gitignore — секреты не уйдут в git.
+#
+# Вариант A (удобнее): JWT из игры — подтягивает список с сервера сам.
+#   Mini App в Telegram -> ПК: DevTools (F12) -> Application -> Local Storage -> tapforge_token
+$script:BroadcastApiBase = 'https://novayaglava.space'
+$script:BroadcastJwt = ''
+
+# Вариант B: файл с id (один id на строку), если JWT не используешь.
+# $script:BroadcastRecipientsFile = 'C:\progect\Clicker\recipients.txt'
+
+# Необязательно — задержка между сообщениями (мс)
+# $script:BroadcastDelayMs = 50

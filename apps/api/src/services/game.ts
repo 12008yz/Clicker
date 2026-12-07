@@ -16,6 +16,7 @@ import {
   ENERGY_PER_TAP,
   parseComboIntervals,
   serializeComboIntervals,
+  activityClicksFromOfflineCoins,
 } from "@tapforge/shared";
 import { regenEnergy } from "./energy.js";
 import type { Prisma } from "@prisma/client";
@@ -271,7 +272,6 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
     const coinFactor = boostMult * dayMult;
     const autoclick = await hasActiveAutoclick(userId, tx);
     let activityClicks = 0;
-    let offlineSeconds = 0;
 
     if (autoclick) {
       const tickFrom = profile.lastAutoclickAt ?? lastSync;
@@ -300,7 +300,7 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
       const offlinePct = (await hasActiveOfflineFull(userId, tx))
         ? 1
         : OFFLINE_PCT_DEFAULT;
-      offlineSeconds = Math.floor(cappedMs / 1000);
+      const offlineSeconds = Math.floor(cappedMs / 1000);
       const offlineSettled = settleClickEarn(
         profile.level,
         offlineSeconds,
@@ -333,7 +333,7 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
     await addSeasonXpFromCoins(userId, totalGain, tx);
 
     if (offlineEarned > 0n && activityClicks === 0) {
-      activityClicks += offlineSeconds;
+      activityClicks += activityClicksFromOfflineCoins(offlineEarned);
     }
 
     await recordQuestActivity(

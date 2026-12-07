@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { MeResponse, ShopItem } from "@tapforge/shared";
 import {
   SKU_AUTOCLICK_2H,
@@ -21,6 +21,8 @@ type Props = {
   token: string;
   me: MeResponse;
   onPurchased: () => void;
+  /** Сразу раскрыть блок покупки усилений (с главной). */
+  initialBoostsOpen?: boolean;
 };
 
 function isGoldItem(item: ShopItem): boolean {
@@ -30,11 +32,17 @@ function isGoldItem(item: ShopItem): boolean {
   );
 }
 
-export function CashierTopUp({ token, me, onPurchased }: Props) {
+export function CashierTopUp({
+  token,
+  me,
+  onPurchased,
+  initialBoostsOpen = false,
+}: Props) {
   const [items, setItems] = useState<ShopItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [boostsOpen, setBoostsOpen] = useState(false);
+  const [boostsOpen, setBoostsOpen] = useState(initialBoostsOpen);
+  const boostsSectionRef = useRef<HTMLDivElement>(null);
   const now = useBoostClock(me.boosts.length);
 
   useEffect(() => {
@@ -44,6 +52,17 @@ export function CashierTopUp({ token, me, onPurchased }: Props) {
       .catch(() => setError("shop_load_failed"))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (!initialBoostsOpen || loading) return;
+    const id = window.requestAnimationFrame(() => {
+      boostsSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [initialBoostsOpen, loading]);
 
   const goldPacks = useMemo(
     () =>
@@ -150,7 +169,7 @@ export function CashierTopUp({ token, me, onPurchased }: Props) {
       )}
 
       {boostItems.length > 0 && (
-        <div className="cashier-topup__more">
+        <div className="cashier-topup__more" ref={boostsSectionRef}>
           <button
             type="button"
             className="cashier-topup__more-toggle"

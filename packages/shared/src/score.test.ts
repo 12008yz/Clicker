@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  activityClicksFromOfflineCoins,
   computeActivityScore,
   DEFAULT_GAME_CONFIG,
   type WeeklyScoreInput,
@@ -17,6 +18,13 @@ function baseInput(over: Partial<WeeklyScoreInput> = {}): WeeklyScoreInput {
     ...over,
   };
 }
+
+describe("activityClicksFromOfflineCoins", () => {
+  it("matches whole coins", () => {
+    assert.equal(activityClicksFromOfflineCoins(57n), 57);
+    assert.equal(activityClicksFromOfflineCoins(0n), 0);
+  });
+});
 
 describe("computeActivityScore", () => {
   it("applies weights", () => {

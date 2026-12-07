@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import {
   REWARD_SHOWCASE_SLIDES,
   SLOT_SPIN_COST_COINS,
@@ -103,6 +103,7 @@ type Props = {
   comboDisplayMult: number;
   comboVisible: boolean;
   onNavigateTab: (tab: Tab) => void;
+  onOpenBoosts: () => void;
 };
 
 export function GameScreen({
@@ -120,9 +121,9 @@ export function GameScreen({
   comboDisplayMult,
   comboVisible,
   onNavigateTab,
+  onOpenBoosts,
 }: Props) {
   const [slide, setSlide] = useState(0);
-  const boostsRef = useRef<HTMLDivElement>(null);
   const rank = rankForLevel(me.profile.level);
   const hasAutoclick = me.boosts.some((b) => b.sku === "autoclick_2h");
   const perTap = estimateProfitPerTap(me.profile.level);
@@ -244,7 +245,7 @@ export function GameScreen({
         </div>
       </section>
 
-      <div ref={boostsRef} id="active-boosts">
+      <div id="active-boosts">
         <ActiveBoostStrip me={me} />
       </div>
 
@@ -355,12 +356,8 @@ export function GameScreen({
           <button
             type="button"
             className="casino-play__action casino-play__action--boost"
-            onClick={() =>
-              boostsRef.current?.scrollIntoView({
-                behavior: "smooth",
-                block: "nearest",
-              })
-            }
+            onClick={onOpenBoosts}
+            aria-label="Усиления — купить"
           >
             <span className="casino-play__action-icon" aria-hidden>
               ★

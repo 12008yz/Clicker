@@ -7,22 +7,31 @@ type Props = {
   me: MeResponse;
   onClose: () => void;
   onPurchased: () => void;
+  expandBoosts?: boolean;
 };
 
-export function CashierModal({ token, me, onClose, onPurchased }: Props) {
+export function CashierModal({
+  token,
+  me,
+  onClose,
+  onPurchased,
+  expandBoosts = false,
+}: Props) {
   return (
     <div
       className="cashier-modal-backdrop"
       role="dialog"
       aria-modal
-      aria-label="Пополнение"
+      aria-label={expandBoosts ? "Усиления" : "Пополнение"}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div className="cashier-modal-sheet">
         <header className="cashier-modal__head">
-          <h2 className="screen-title cashier-modal__title">Пополнить</h2>
+          <h2 className="screen-title cashier-modal__title">
+            {expandBoosts ? "Усиления" : "Пополнить"}
+          </h2>
           <button
             type="button"
             className="cashier-modal__close"
@@ -33,7 +42,12 @@ export function CashierModal({ token, me, onClose, onPurchased }: Props) {
           </button>
         </header>
         <div className="cashier-modal__body">
-          <CashierTopUp token={token} me={me} onPurchased={onPurchased} />
+          <CashierTopUp
+            token={token}
+            me={me}
+            onPurchased={onPurchased}
+            initialBoostsOpen={expandBoosts}
+          />
         </div>
       </div>
     </div>

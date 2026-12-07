@@ -56,6 +56,7 @@ export function App() {
   const [tab, setTab] = useState<Tab>("game");
   const [slotInGame, setSlotInGame] = useState(false);
   const [cashierOpen, setCashierOpen] = useState(false);
+  const [cashierExpandBoosts, setCashierExpandBoosts] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const tabSwitchLock = useRef(false);
   const mainScrollRef = useRef<HTMLElement>(null);
@@ -379,7 +380,11 @@ export function App() {
         <CashierModal
           token={token}
           me={me}
-          onClose={() => setCashierOpen(false)}
+          expandBoosts={cashierExpandBoosts}
+          onClose={() => {
+            setCashierOpen(false);
+            setCashierExpandBoosts(false);
+          }}
           onPurchased={() => void refreshMe(token)}
         />
       )}
@@ -399,6 +404,7 @@ export function App() {
           coinsDisplay={displayCoins}
           onTopUp={() => {
             setWithdrawOpen(false);
+            setCashierExpandBoosts(false);
             setCashierOpen(true);
           }}
           onWithdraw={() => {
@@ -422,6 +428,11 @@ export function App() {
             comboDisplayMult={comboDisplay.displayMult}
             comboVisible={comboDisplay.visible}
             onNavigateTab={onTab}
+            onOpenBoosts={() => {
+              setWithdrawOpen(false);
+              setCashierExpandBoosts(true);
+              setCashierOpen(true);
+            }}
           />
         </TabPane>
         <TabPane visible={tab === "mine"}>

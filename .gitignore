@@ -3,6 +3,8 @@ dist
 build
 .env
 .env.local
+scripts/broadcast-laptop.config.ps1
+recipients.txt
 *.log
 .DS_Store
 coverage
