@@ -12,7 +12,7 @@ export function CoinIcon({ size = "md", className = "" }: Props) {
   return (
     <img
       className={["coin-icon", `coin-icon--${size}`, className].filter(Boolean).join(" ")}
-      src="/icons/tapforge-gold-coin.png"
+      src={`${import.meta.env.BASE_URL}icons/tapforge-gold-coin.png`}
       width={px}
       height={px}
       alt=""

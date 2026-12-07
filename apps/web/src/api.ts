@@ -85,10 +85,17 @@ async function api<T>(
   opts: RequestInit & { token?: string } = {},
 ): Promise<T> {
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
     ...(opts.headers as Record<string, string>),
   };
   if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
+
+  let body = opts.body;
+  if (body === undefined && opts.method === "POST") {
+    body = JSON.stringify({});
+  }
+  if (body !== undefined && !headers["Content-Type"] && !headers["content-type"]) {
+    headers["Content-Type"] = "application/json";
+  }
 
   const timeoutCtrl = new AbortController();
   const timeoutId = setTimeout(() => timeoutCtrl.abort(), 12_000);
@@ -98,6 +105,7 @@ async function api<T>(
     res = await fetch(requestUrl(path), {
       ...opts,
       headers,
+      body,
       signal: opts.signal ?? timeoutCtrl.signal,
     });
   } catch (e) {
@@ -356,7 +364,11 @@ export async function fetchLootStatus(
 export async function spinLootWheel(
   token: string,
 ): Promise<import("@tapforge/shared").LootSpinResponse> {
-  return api("/loot/spin-wheel", { method: "POST", token });
+  return api("/loot/spin-wheel", {
+    method: "POST",
+    token,
+    body: JSON.stringify({}),
+  });
 }
 
 export async function openLootCase(

@@ -5,7 +5,12 @@ import {
   isLootVoucherRedeemable,
   lootVoucherWithdrawLabel,
 } from "@tapforge/shared";
+import { CoinIcon } from "./CoinIcon";
 import "./LootPrizeReveal.css";
+
+function formatCoinGrant(coins: string): string {
+  return Number(coins).toLocaleString("ru-RU");
+}
 
 type Props = {
   reward: LootReward;
@@ -19,10 +24,22 @@ export function LootPrizeReveal({ reward, onClose }: Props) {
     reward.kind === "voucher" &&
     reward.voucherId &&
     isLootVoucherRedeemable(reward);
+  const coinGrant =
+    reward.kind === "coins" && reward.coins ? reward.coins : null;
 
   useEffect(() => {
-    const raf = requestAnimationFrame(() => setEntered(true));
-    return () => cancelAnimationFrame(raf);
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (!cancelled) setEntered(true);
+        });
+      });
+    }, 48);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const onWithdrawStub = () => {
@@ -53,14 +70,17 @@ export function LootPrizeReveal({ reward, onClose }: Props) {
       <article className="loot-prize-card">
         <p className="loot-prize-card__kicker muted small">Твой приз</p>
         <div className="loot-prize-card__icon" aria-hidden>
-          {reward.emoji}
+          {coinGrant ? (
+            <CoinIcon size="xl" className="loot-prize-card__coin" />
+          ) : (
+            <span className="loot-prize-card__emoji">{reward.emoji}</span>
+          )}
         </div>
         <h2 id="loot-prize-title" className="loot-prize-card__title">
-          {reward.title}
+          {coinGrant
+            ? `+${formatCoinGrant(coinGrant)} золота`
+            : reward.title}
         </h2>
-        {reward.kind === "coins" && reward.coins && (
-          <p className="loot-prize-card__coins">+{reward.coins} монет</p>
-        )}
         {reward.kind === "voucher" && (
           <p className="loot-prize-card__hint muted small">
             Заявка сохранена — можно оформить вывод.

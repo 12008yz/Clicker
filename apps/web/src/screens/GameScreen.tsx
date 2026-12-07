@@ -24,6 +24,7 @@ const LOBBY_GAMES: readonly {
   note: string;
   tab: Tab;
   ariaLabel: string;
+  closed?: boolean;
 }[] = [
   {
     id: "slots",
@@ -37,17 +38,18 @@ const LOBBY_GAMES: readonly {
     id: "roulette",
     icon: "🎡",
     title: "Рулетка",
-    note: "Скоро",
-    tab: "slots",
-    ariaLabel: "Рулетка — скоро",
+    note: "В лавке",
+    tab: "rewards",
+    ariaLabel: "Рулетка — открыть лавку",
   },
   {
     id: "wheel",
     icon: "💎",
     title: "Колесо",
-    note: "В лавке",
+    note: "Скоро",
     tab: "rewards",
-    ariaLabel: "Колесо — открыть лавку",
+    ariaLabel: "Колесо — скоро",
+    closed: true,
   },
   {
     id: "cards",
@@ -56,8 +58,34 @@ const LOBBY_GAMES: readonly {
     note: "Скоро",
     tab: "slots",
     ariaLabel: "Карты — скоро",
+    closed: true,
   },
 ];
+
+function LobbyClosedGears() {
+  const cogPath =
+    "M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.52-.4-1.08-.73-1.69-.98l-.38-2.65A.488.488 0 0 0 14 2h-4a.488.488 0 0 0-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.39-.96a.488.488 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.52.4 1.08.73 1.69.98l.38 2.65c.05.24.24.41.49.41h4c.25 0 .44-.17.49-.41l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58ZM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6Z";
+  return (
+    <span className="casino-lobby__gears" aria-hidden>
+      <svg
+        className="casino-lobby__gear casino-lobby__gear--a"
+        viewBox="0 0 24 24"
+        width="26"
+        height="26"
+      >
+        <path fill="currentColor" d={cogPath} />
+      </svg>
+      <svg
+        className="casino-lobby__gear casino-lobby__gear--b"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+      >
+        <path fill="currentColor" d={cogPath} />
+      </svg>
+    </span>
+  );
+}
 
 type Props = {
   me: MeResponse;
@@ -186,24 +214,39 @@ export function GameScreen({
           className="casino-lobby__stand muted small"
           onClick={() => onNavigateTab("rewards")}
         >
-          Колесо и сундуки — во вкладке «Лавка». Здесь появятся слоты и столы.
+          Сундуки и рулетка — во вкладке «Лавка». Здесь появятся слоты и столы.
         </button>
         <div className="casino-lobby__grid">
-          {LOBBY_GAMES.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              className="casino-lobby__tile"
-              aria-label={g.ariaLabel}
-              onClick={() => onNavigateTab(g.tab)}
-            >
-              <span className="casino-lobby__tile-icon" aria-hidden>
-                {g.icon}
-              </span>
-              <span className="casino-lobby__tile-title">{g.title}</span>
-              <span className="casino-lobby__tile-note">{g.note}</span>
-            </button>
-          ))}
+          {LOBBY_GAMES.map((g) =>
+            g.closed ? (
+              <div
+                key={g.id}
+                className="casino-lobby__tile casino-lobby__tile--closed"
+                role="status"
+                aria-label={g.ariaLabel}
+              >
+                <div className="casino-lobby__tile-copy">
+                  <span className="casino-lobby__tile-title">{g.title}</span>
+                  <span className="casino-lobby__tile-note">{g.note}</span>
+                </div>
+                <LobbyClosedGears />
+              </div>
+            ) : (
+              <button
+                key={g.id}
+                type="button"
+                className="casino-lobby__tile"
+                aria-label={g.ariaLabel}
+                onClick={() => onNavigateTab(g.tab)}
+              >
+                <span className="casino-lobby__tile-icon" aria-hidden>
+                  {g.icon}
+                </span>
+                <span className="casino-lobby__tile-title">{g.title}</span>
+                <span className="casino-lobby__tile-note">{g.note}</span>
+              </button>
+            ),
+          )}
         </div>
       </section>
 

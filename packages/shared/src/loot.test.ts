@@ -49,7 +49,7 @@ describe("rollCase", () => {
     assert.ok(LOOT_WELCOME_CASE_TIERS.length >= 3);
   });
 
-  it("welcome case coin tiers are 60k and 120k", () => {
+  it("welcome case coin tiers are 150 and 300", () => {
     const welcomeCoins = LOOT_WELCOME_CASE_TIERS.filter(
       (t) => t.reward.kind === "coins",
     );
@@ -62,7 +62,7 @@ describe("rollCase", () => {
     }
   });
 
-  it("club case coin tiers are 120k and 350k", () => {
+  it("club case coin tiers are 1900 and 5500", () => {
     const stdCoins = LOOT_STANDARD_CASE_TIERS.filter(
       (t) => t.reward.kind === "coins",
     );

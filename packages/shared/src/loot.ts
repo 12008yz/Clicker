@@ -1,7 +1,7 @@
 import { gameDateKey } from "./game-day.js";
 
-export const LOOT_WHEEL_COST_COINS = 20_000;
-export const LOOT_CASE_STANDARD_COST_COINS = 50_000;
+export const LOOT_WHEEL_COST_COINS = 300;
+export const LOOT_CASE_STANDARD_COST_COINS = 790;
 
 /** @deprecated используй LOOT_WHEEL_COST_COINS */
 export const LOOT_WHEEL_COST_DIAMONDS = LOOT_WHEEL_COST_COINS;
@@ -11,12 +11,12 @@ export const LOOT_CASE_STANDARD_ID = "standard";
 export const LOOT_CASE_WELCOME_ID = "welcome";
 
 /** Монеты в клубном кейсе — только эти два номинала. */
-export const LOOT_CASE_COINS_LOW = "120000";
-export const LOOT_CASE_COINS_HIGH = "350000";
+export const LOOT_CASE_COINS_LOW = "1900";
+export const LOOT_CASE_COINS_HIGH = "5500";
 
-/** Ежедневный (стартовый) кейс — 60k / 120k. */
-export const LOOT_WELCOME_CASE_COINS_LOW = "60000";
-export const LOOT_WELCOME_CASE_COINS_HIGH = "120000";
+/** Ежедневный (стартовый) кейс — 150 / 300. */
+export const LOOT_WELCOME_CASE_COINS_LOW = "150";
+export const LOOT_WELCOME_CASE_COINS_HIGH = "300";
 
 export type LootRewardKind = "coins" | "voucher";
 
@@ -66,52 +66,52 @@ export type LootWheelSegment = LootReward & {
 /** Сегменты колеса (веса — только на сервере). */
 export const LOOT_WHEEL_SEGMENTS: LootWheelSegment[] = [
   {
-    id: "w_coins_800",
+    id: "w_coins_12",
     weight: 22,
     kind: "coins",
-    title: "800 монет",
+    title: "12 монет",
     emoji: "🪙",
-    coins: "800",
+    coins: "12",
   },
   {
-    id: "w_coins_1500",
+    id: "w_coins_22",
     weight: 20,
     kind: "coins",
-    title: "1 500 монет",
+    title: "22 монеты",
     emoji: "🪙",
-    coins: "1500",
+    coins: "22",
   },
   {
-    id: "w_coins_3000",
+    id: "w_coins_45",
     weight: 14,
     kind: "coins",
-    title: "3 000 монет",
+    title: "45 монет",
     emoji: "💰",
-    coins: "3000",
+    coins: "45",
   },
   {
-    id: "w_coins_6000",
+    id: "w_coins_90",
     weight: 8,
     kind: "coins",
-    title: "6 000 монет",
+    title: "90 монет",
     emoji: "💰",
-    coins: "6000",
+    coins: "90",
   },
   {
-    id: "w_coins_500",
+    id: "w_coins_8",
     weight: 18,
     kind: "coins",
-    title: "500 монет",
+    title: "8 монет",
     emoji: "🪙",
-    coins: "500",
+    coins: "8",
   },
   {
-    id: "w_lucky_2500",
+    id: "w_lucky_38",
     weight: 14,
     kind: "coins",
-    title: "Удача! 2 500",
+    title: "Удача! 38",
     emoji: "✨",
-    coins: "2500",
+    coins: "38",
   },
   {
     id: "w_stars_ticket",
@@ -140,21 +140,21 @@ export type LootCaseTier = {
 /** Ежедневный стартовый кейс (раз в сутки MSK). */
 export const LOOT_WELCOME_CASE_TIERS: LootCaseTier[] = [
   {
-    id: "welcome_coins_60k",
+    id: "welcome_coins_150",
     weight: 70,
     reward: {
       kind: "coins",
-      title: "60 000 монет",
+      title: "150 золота",
       emoji: "🪙",
       coins: LOOT_WELCOME_CASE_COINS_LOW,
     },
   },
   {
-    id: "welcome_coins_120k",
+    id: "welcome_coins_300",
     weight: 25,
     reward: {
       kind: "coins",
-      title: "120 000 монет",
+      title: "300 золота",
       emoji: "💰",
       coins: LOOT_WELCOME_CASE_COINS_HIGH,
     },
@@ -174,21 +174,21 @@ export const LOOT_WELCOME_CASE_TIERS: LootCaseTier[] = [
 /** Платный кейс за бриллианты. */
 export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
   {
-    id: "std_coins_120k",
+    id: "std_coins_1900",
     weight: 40,
     reward: {
       kind: "coins",
-      title: "120 000 монет",
+      title: "1 900 золота",
       emoji: "🪙",
       coins: LOOT_CASE_COINS_LOW,
     },
   },
   {
-    id: "std_coins_350k",
+    id: "std_coins_5500",
     weight: 35,
     reward: {
       kind: "coins",
-      title: "350 000 монет",
+      title: "5 500 золота",
       emoji: "💰",
       coins: LOOT_CASE_COINS_HIGH,
     },

@@ -1,5 +1,10 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import type { LootOpenCaseResponse, LootReward, LootStatusResponse } from "@tapforge/shared";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type {
+  LootOpenCaseResponse,
+  LootReward,
+  LootSpinResponse,
+  LootStatusResponse,
+} from "@tapforge/shared";
 import {
   buildCaseRouletteSequence,
   LOOT_CASE_STANDARD_COST_COINS,
@@ -13,7 +18,7 @@ import {
 } from "@tapforge/shared";
 import { openLootCase, spinLootWheel } from "../api";
 import { CaseOpenRoulette } from "./CaseOpenRoulette";
-import { FortuneWheel } from "./FortuneWheel";
+import { FortuneWheel, type WheelSpinRequest } from "./FortuneWheel";
 import { LootPrizeReveal } from "./LootPrizeReveal";
 import { LootCaseCard } from "./LootCaseCard";
 import { formatApiError } from "../lib/apiErrors";
@@ -68,10 +73,15 @@ export function LootPlayPanel({
   >(null);
   const [wheelError, setWheelError] = useState<string | null>(null);
   const [caseError, setCaseError] = useState<string | null>(null);
-  const [wheelReward, setWheelReward] = useState<LootReward | null>(null);
+  const [wheelPrizeReveal, setWheelPrizeReveal] = useState<LootReward | null>(
+    null,
+  );
+  const wheelRevealTimerRef = useRef<number | null>(null);
   const [caseReward, setCaseReward] = useState<LootReward | null>(null);
   const [wheelIndex, setWheelIndex] = useState<number | null>(null);
-  const [wheelSpinning, setWheelSpinning] = useState(false);
+  const [wheelSpinRequest, setWheelSpinRequest] =
+    useState<WheelSpinRequest | null>(null);
+  const pendingWheelRef = useRef<LootSpinResponse | null>(null);
   const [openedCase, setOpenedCase] = useState<string | null>(null);
   const [caseRoulette, setCaseRoulette] = useState<{
     items: LootReward[];
@@ -133,12 +143,53 @@ export function LootPlayPanel({
     setOpeningCase(null);
   }, []);
 
+  const closeWheelPrizeReveal = useCallback(() => {
+    setWheelPrizeReveal(null);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (wheelRevealTimerRef.current != null) {
+        window.clearTimeout(wheelRevealTimerRef.current);
+      }
+    };
+  }, []);
+
+  const onWheelSettled = useCallback(() => {
+    const res = pendingWheelRef.current;
+    if (!res) return;
+    onProfile({ coins: res.profile.coins });
+    patchStatus(res.welcomeCaseAvailable);
+    pendingWheelRef.current = null;
+    setWheelSpinRequest(null);
+    setWheelBusy(false);
+
+    if (wheelRevealTimerRef.current != null) {
+      window.clearTimeout(wheelRevealTimerRef.current);
+    }
+    wheelRevealTimerRef.current = window.setTimeout(() => {
+      setWheelPrizeReveal(res.reward);
+      wheelRevealTimerRef.current = null;
+    }, 520);
+  }, [onProfile, patchStatus]);
+
   const onWheel = useCallback(async () => {
-    if (wheelBusy || pendingTaps > 0 || coinsBalance < BigInt(wheelCost)) return;
+    if (
+      wheelBusy ||
+      wheelSpinRequest != null ||
+      pendingTaps > 0 ||
+      coinsBalance < BigInt(wheelCost)
+    ) {
+      return;
+    }
     setWheelBusy(true);
     setWheelError(null);
-    setWheelReward(null);
-    setWheelSpinning(true);
+    setWheelPrizeReveal(null);
+    setWheelSpinRequest(null);
+    if (wheelRevealTimerRef.current != null) {
+      window.clearTimeout(wheelRevealTimerRef.current);
+      wheelRevealTimerRef.current = null;
+    }
     try {
       if (beforeSpend) {
         const drained = await beforeSpend();
@@ -152,29 +203,23 @@ export function LootPlayPanel({
       }
       const res = await spinLootWheel(token);
       const idx = wheelSegmentIndex(res.segmentId);
-      window.setTimeout(() => {
-        setWheelSpinning(false);
-        setWheelIndex(idx >= 0 ? idx : 0);
-        setWheelReward(res.reward);
-        onProfile({ coins: res.profile.coins });
-        patchStatus(res.welcomeCaseAvailable);
-        setWheelBusy(false);
-      }, 3200);
+      pendingWheelRef.current = res;
+      setWheelIndex(idx >= 0 ? idx : 0);
+      setWheelSpinRequest({ index: idx >= 0 ? idx : 0, nonce: Date.now() });
     } catch (e) {
-      setWheelSpinning(false);
       const key = e instanceof Error ? e.message : "loot_failed";
       setWheelError(lootErrorMessage(key));
+      pendingWheelRef.current = null;
       setWheelBusy(false);
     }
   }, [
     beforeSpend,
     coinsBalance,
-    onProfile,
-    patchStatus,
     pendingTaps,
     token,
     wheelBusy,
     wheelCost,
+    wheelSpinRequest,
   ]);
 
   const onCase = useCallback(
@@ -237,24 +282,29 @@ export function LootPlayPanel({
         <p className="muted small loot-play__lead">
           {formatGold(wheelCost)} золота за спин — призы или заявка на подарок.
         </p>
-        <FortuneWheel highlightIndex={wheelIndex} spinning={wheelSpinning} />
-        {wheelReward && !wheelSpinning && (
-          <LootRewardBanner reward={wheelReward} />
-        )}
+        <FortuneWheel
+          highlightIndex={wheelIndex}
+          spinRequest={wheelSpinRequest}
+          onSettled={onWheelSettled}
+        />
         {wheelError && <p className="error small">{wheelError}</p>}
         <button
           type="button"
           className="btn-primary loot-play__btn"
-          disabled={wheelBusy || wheelSpinning || !canAffordWheel || pendingTaps > 0}
+          disabled={
+            wheelBusy || wheelSpinRequest != null || !canAffordWheel || pendingTaps > 0
+          }
           onClick={() => void onWheel()}
         >
           {pendingTaps > 0
             ? "Синхронизация кликов…"
-            : wheelSpinning
+            : wheelSpinRequest != null
               ? "Крутим…"
-              : !canAffordWheel
-                ? "Не хватает золота"
-                : `Крутить · ${formatGold(wheelCost)} 🪙`}
+              : wheelBusy
+                ? "Ждём сервер…"
+                : !canAffordWheel
+                  ? "Не хватает золота"
+                  : `Крутить · ${formatGold(wheelCost)} 🪙`}
         </button>
       </section>
 
@@ -311,6 +361,12 @@ export function LootPlayPanel({
       )}
       {casePrizeReveal && (
         <LootPrizeReveal reward={casePrizeReveal} onClose={closeCasePrizeReveal} />
+      )}
+      {wheelPrizeReveal && (
+        <LootPrizeReveal
+          reward={wheelPrizeReveal}
+          onClose={closeWheelPrizeReveal}
+        />
       )}
     </div>
   );

@@ -26,24 +26,11 @@
   box-shadow:
     0 0 0 4px rgba(12, 28, 58, 0.9),
     0 12px 32px rgba(0, 0, 0, 0.45);
-  transition: transform 3.4s cubic-bezier(0.12, 0.8, 0.2, 1);
+  will-change: transform;
 }
 
-.fortune-wheel__disc--spin {
-  animation: fortune-wheel-spin 3.2s cubic-bezier(0.12, 0.8, 0.2, 1) forwards;
-}
-
-.fortune-wheel__disc--settled {
-  animation: none;
-}
-
-@keyframes fortune-wheel-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(2160deg);
-  }
+.fortune-wheel__disc--animating {
+  pointer-events: none;
 }
 
 .fortune-wheel__label {
@@ -58,5 +45,12 @@
 
 .fortune-wheel__label--on {
   opacity: 1;
-  transform: scale(1.12);
+}
+
+.fortune-wheel__label-glyph {
+  display: inline-block;
+}
+
+.fortune-wheel__label--on .fortune-wheel__label-glyph {
+  transform: scale(1.15);
 }
