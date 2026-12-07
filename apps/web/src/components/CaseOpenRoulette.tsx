@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { LootReward } from "@tapforge/shared";
+import { playSfx } from "../lib/sfx";
 import { LootRewardGlyph } from "./LootRewardGlyph";
 import "./CaseOpenRoulette.css";
 
@@ -26,6 +27,7 @@ export function CaseOpenRoulette({ items, winIndex, onSettled }: Props) {
   onSettledRef.current = onSettled;
 
   useEffect(() => {
+    playSfx("caseOpen");
     const raf = requestAnimationFrame(() => setEntered(true));
     return () => cancelAnimationFrame(raf);
   }, []);

@@ -23,6 +23,10 @@ import { HomeOnboardingTour } from "./components/HomeOnboardingTour";
 import { SLOTS_TAB_ENABLED } from "./lib/features";
 import { isHomeTourCompleted } from "./lib/homeTour";
 import { bootstrapAppSession } from "./lib/appBoot";
+import {
+  ensureAppAssetsPreloaded,
+  subscribeAppPreloadProgress,
+} from "./lib/preloadAssets";
 import "./App.css";
 
 const AUTH_ERROR_RU: Record<string, string> = {
@@ -73,6 +77,10 @@ export function App() {
   } | null>(null);
   const [homeTourOpen, setHomeTourOpen] = useState(false);
   const [bootState, setBootState] = useState<"idle" | "running" | "ready">("idle");
+  const [assetsReady, setAssetsReady] = useState(false);
+  const [splashProgress, setSplashProgress] = useState<number | undefined>(
+    undefined,
+  );
   const [shellEntered, setShellEntered] = useState(false);
   const skippedInitialSyncRef = useRef(false);
   const skipNextQuestsFetchRef = useRef(false);
@@ -96,6 +104,22 @@ export function App() {
     comboTierRef,
     gameActive: tab === "game",
   });
+
+  useEffect(() => {
+    const unsub = subscribeAppPreloadProgress(({ done, total }) => {
+      if (total <= 0) return;
+      setSplashProgress(Math.round((done / total) * 100));
+    });
+    void ensureAppAssetsPreloaded()
+      .then(() => {
+        setAssetsReady(true);
+        setSplashProgress(100);
+      })
+      .catch(() => {
+        setAssetsReady(true);
+      });
+    return unsub;
+  }, []);
 
   const runSync = useCallback(
     async (allowSummaryModal: boolean) => {
@@ -295,8 +319,8 @@ export function App() {
   const awaitingBoot =
     !loading && !error && Boolean(token && me) && bootState !== "ready";
 
-  if (loading || awaitingBoot) {
-    return <SplashScreen />;
+  if (loading || awaitingBoot || !assetsReady) {
+    return <SplashScreen progress={splashProgress} />;
   }
 
   if (error || !token || !me) {

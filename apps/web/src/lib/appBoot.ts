@@ -1,5 +1,6 @@
-import { REWARD_SHOWCASE_SLIDES, type MeResponse } from "@tapforge/shared";
+import type { MeResponse } from "@tapforge/shared";
 import { fetchMe, fetchQuestsToday, postSync } from "../api";
+import { ensureAppAssetsPreloaded } from "./preloadAssets";
 
 const MIN_SPLASH_MS = 520;
 
@@ -8,33 +9,6 @@ export type AppBootstrapResult = {
   summary: { offline: string; autoclick: string } | null;
   questsClaimable: boolean;
 };
-
-function publicUrl(path: string): string {
-  const base = import.meta.env.BASE_URL;
-  const file = path.startsWith("/") ? path.slice(1) : path;
-  return `${base}${file}`;
-}
-
-function preloadImage(src: string): Promise<void> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve();
-    img.onerror = () => resolve();
-    img.src = src;
-  });
-}
-
-async function preloadHomeAssets(): Promise<void> {
-  const urls = new Set<string>();
-  for (const slide of REWARD_SHOWCASE_SLIDES) {
-    if (slide.bannerImage) {
-      urls.add(publicUrl(`promo/${slide.bannerImage}`));
-    }
-  }
-  urls.add(publicUrl("icons/tapforge-gold-coin.png"));
-  urls.add(publicUrl("forge-hero.jpg"));
-  await Promise.all([...urls].map(preloadImage));
-}
 
 function waitPaint(): Promise<void> {
   return new Promise((resolve) => {
@@ -80,8 +54,7 @@ export async function bootstrapAppSession(
   await Promise.all([
     syncTask,
     questsTask,
-    preloadHomeAssets(),
-    document.fonts?.ready ?? Promise.resolve(),
+    ensureAppAssetsPreloaded(),
     minSplashHold(startedAt),
   ]);
 
