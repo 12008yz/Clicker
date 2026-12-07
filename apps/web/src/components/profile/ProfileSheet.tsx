@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import "./ProfileSheet.css";
 
 type Props = {
@@ -26,9 +27,18 @@ export function ProfileSheet({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
       className={[
         "profile-sheet",
@@ -55,6 +65,7 @@ export function ProfileSheet({
         </header>
         <div className="profile-sheet__body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
