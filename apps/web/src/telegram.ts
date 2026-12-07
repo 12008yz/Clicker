@@ -8,8 +8,10 @@ type SafeAreaInset = {
 type TelegramWebApp = {
   ready: () => void;
   expand: () => void;
+  requestFullscreen?: () => void;
   initData: string;
   platform?: string;
+  isFullscreen?: boolean;
   initDataUnsafe?: {
     user?: { id?: number; photo_url?: string };
   };
@@ -56,6 +58,16 @@ function headerChromeExtraPx(platform: string | undefined): number {
   return MOBILE_TELEGRAM_CHROME_EXTRA_PX;
 }
 
+/** Доп. отступ под «Закрыть / …» только если клиент не отдал contentSafeAreaInset. */
+function resolveHeaderChromeExtraPx(
+  tg: TelegramWebApp,
+  contentTop: number,
+): number {
+  if (tg.isFullscreen) return 0;
+  if (contentTop > 0) return 0;
+  return headerChromeExtraPx(tg.platform);
+}
+
 function syncAppSafeAreaVars(tg: TelegramWebApp): void {
   const root = document.documentElement;
   const content = tg.contentSafeAreaInset ?? ZERO_INSET;
@@ -63,13 +75,17 @@ function syncAppSafeAreaVars(tg: TelegramWebApp): void {
 
   let top = content.top;
   if (top <= 0 && isTelegramMiniApp()) {
-    top = Math.max(device.top, fallbackTelegramHeaderPx(tg.platform));
+    if (tg.isFullscreen) {
+      top = device.top;
+    } else {
+      top = Math.max(device.top, fallbackTelegramHeaderPx(tg.platform));
+    }
   }
 
   const bottom = Math.max(content.bottom, device.bottom);
   const left = Math.max(content.left, device.left);
   const right = Math.max(content.right, device.right);
-  const headerExtra = headerChromeExtraPx(tg.platform);
+  const headerExtra = resolveHeaderChromeExtraPx(tg, content.top);
 
   root.style.setProperty("--app-safe-top", `${top}px`);
   root.style.setProperty("--app-safe-bottom", `${bottom}px`);
@@ -78,10 +94,22 @@ function syncAppSafeAreaVars(tg: TelegramWebApp): void {
   root.style.setProperty("--app-header-extra", `${headerExtra}px`);
 }
 
+function tryRequestTelegramFullscreen(tg: TelegramWebApp): void {
+  if (tg.isFullscreen) return;
+  if (!isMobileTelegramPlatform(tg.platform)) return;
+  try {
+    tg.requestFullscreen?.();
+  } catch {
+    /* Bot API < 8.0 или клиент без fullscreen */
+  }
+}
+
 /** Отступы под шапку Telegram и вырезы экрана (в т.ч. после refresh Mini App). */
 export function initTelegramChrome(): void {
   const tg = getTelegramWebApp();
   if (!tg) return;
+
+  tryRequestTelegramFullscreen(tg);
 
   const apply = () => syncAppSafeAreaVars(tg);
   apply();
@@ -90,10 +118,15 @@ export function initTelegramChrome(): void {
     window.requestAnimationFrame(apply);
   });
   window.setTimeout(apply, 150);
+  window.setTimeout(() => {
+    tryRequestTelegramFullscreen(tg);
+    apply();
+  }, 400);
 
   tg.onEvent?.("contentSafeAreaChanged", apply);
   tg.onEvent?.("safeAreaChanged", apply);
   tg.onEvent?.("viewportChanged", apply);
+  tg.onEvent?.("fullscreenChanged", apply);
 
   try {
     tg.setHeaderColor?.("#0d1424");
