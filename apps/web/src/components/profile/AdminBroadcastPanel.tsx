@@ -22,6 +22,9 @@ function explainSendError(msg: string): string {
   if (m.includes("bot was blocked")) {
     return "Этот аккаунт заблокировал бота.";
   }
+  if (m.includes("network request")) {
+    return "Сервер не допушил фото в Telegram. Обнови API (git pull + deploy) — теперь фото уходит по ссылке. Или сними картинку и шли текст.";
+  }
   if (
     m.includes("failed to get http") ||
     m.includes("wrong file") ||

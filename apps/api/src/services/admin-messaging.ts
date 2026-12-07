@@ -1,4 +1,5 @@
-import { Bot, GrammyError, InlineKeyboard, type InputFile } from "grammy";
+import { GrammyError, InlineKeyboard, type InputFile } from "grammy";
+import { createBot } from "../bot/telegram.js";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import {
@@ -53,9 +54,53 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function botOrThrow(): Bot {
-  if (!env.BOT_TOKEN) throw new Error("bot_not_configured");
-  return new Bot(env.BOT_TOKEN);
+function botOrThrow() {
+  const bot = createBot();
+  if (!bot) throw new Error("bot_not_configured");
+  return bot;
+}
+
+function shouldRetryPhotoWithUpload(errMsg: string): boolean {
+  const m = errMsg.toLowerCase();
+  return (
+    m.includes("network request") ||
+    m.includes("timeout") ||
+    m.includes("failed to get http") ||
+    m.includes("wrong type of the web page")
+  );
+}
+
+async function sendPhotoToChat(
+  bot: ReturnType<typeof createBot>,
+  chatId: string,
+  photoUrl: string,
+  caption: string,
+  parseMode: "HTML" | undefined,
+  keyboard: InlineKeyboard | undefined,
+  photoFileRef: { current?: InputFile },
+): Promise<void> {
+  if (!bot) throw new Error("bot_not_configured");
+
+  const opts = {
+    caption,
+    parse_mode: parseMode,
+    reply_markup: keyboard,
+  };
+
+  if (photoUrl.startsWith("https://")) {
+    try {
+      await bot.api.sendPhoto(chatId, photoUrl, opts);
+      return;
+    } catch (e) {
+      const msg = telegramSendError(e);
+      if (!shouldRetryPhotoWithUpload(msg)) throw e;
+    }
+  }
+
+  if (!photoFileRef.current) {
+    photoFileRef.current = await photoInputForTelegram(photoUrl);
+  }
+  await bot.api.sendPhoto(chatId, photoFileRef.current, opts);
 }
 
 export function buildInlineKeyboard(
@@ -246,37 +291,26 @@ async function deliverBroadcast(
 
   const parseMode = payload.parseMode === "HTML" ? "HTML" : undefined;
 
-  let photoFile: InputFile | undefined;
-  if (payload.photoUrl) {
-    try {
-      photoFile = await photoInputForTelegram(payload.photoUrl);
-    } catch (e) {
-      const err =
-        e instanceof Error ? e.message : "photo_prepare_failed";
-      return {
-        sent: 0,
-        failed: recipients.length,
-        failures: recipients.map((tid) => ({
-          telegramId: tid.toString(),
-          error: err,
-        })),
-      };
-    }
-  }
+  const photoFileRef: { current?: InputFile } = {};
+  const photoUrl = payload.photoUrl;
 
   for (const telegramId of recipients) {
     const chatId = telegramId.toString();
     try {
-      if (photoFile) {
+      if (photoUrl) {
         let caption = payload.text;
         if (caption.length > CAPTION_MAX) {
           caption = `${caption.slice(0, CAPTION_MAX - 1)}…`;
         }
-        await bot.api.sendPhoto(chatId, photoFile, {
+        await sendPhotoToChat(
+          bot,
+          chatId,
+          photoUrl,
           caption,
-          parse_mode: parseMode,
-          reply_markup: keyboard,
-        });
+          parseMode,
+          keyboard,
+          photoFileRef,
+        );
       } else {
         await bot.api.sendMessage(chatId, payload.text, {
           parse_mode: parseMode,

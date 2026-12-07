@@ -8,7 +8,9 @@ import {
 
 export function createBot(): Bot | null {
   if (!env.BOT_TOKEN) return null;
-  return new Bot(env.BOT_TOKEN);
+  return new Bot(env.BOT_TOKEN, {
+    client: { timeoutSeconds: 90 },
+  });
 }
 
 export function registerBotHandlers(bot: Bot): void {
