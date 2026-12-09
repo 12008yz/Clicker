@@ -10,6 +10,25 @@ export function formatTapProfit(n: number): string {
   return String(Math.round(n));
 }
 
+/** Баланс с десятыми (копилка earnRemainderMilli на сервере). */
+export function formatCoinBalance(
+  coins: string,
+  remainderMilli = 0,
+): string {
+  const milli = Math.max(0, Math.min(999, Math.floor(remainderMilli)));
+  let whole: bigint;
+  try {
+    whole = BigInt(coins);
+  } catch {
+    return coins;
+  }
+  const wholeStr = whole.toLocaleString("ru-RU");
+  if (milli <= 0) return wholeStr;
+  const tenths = Math.floor(milli / 100);
+  if (tenths <= 0) return wholeStr;
+  return `${wholeStr},${tenths}`;
+}
+
 export function formatCoins(coins: string): string {
   const n = Number(coins);
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;

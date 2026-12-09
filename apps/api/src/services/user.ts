@@ -21,6 +21,7 @@ function toMeResponse(
     photoUrl: string | null;
     profile: {
       coins: bigint;
+      earnRemainderMilli: number;
       diamonds: bigint;
       level: number;
       xp: bigint;
@@ -47,6 +48,7 @@ function toMeResponse(
     },
     profile: {
       coins: user.profile.coins.toString(),
+      earnRemainderMilli: user.profile.earnRemainderMilli,
       diamonds: user.profile.diamonds.toString(),
       level: user.profile.level,
       xp: user.profile.xp.toString(),

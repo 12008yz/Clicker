@@ -1,22 +1,21 @@
+import { formatCoinBalance } from "../lib/format";
 import { CoinIcon } from "./CoinIcon";
 import "./WalletHeader.css";
 
 type Props = {
   coinsDisplay: string;
+  earnRemainderMilli?: number;
   onTopUp: () => void;
   onWithdraw: () => void;
 };
 
-function formatBalance(coins: string): string {
-  try {
-    return BigInt(coins).toLocaleString("ru-RU");
-  } catch {
-    return coins;
-  }
-}
-
-export function WalletHeader({ coinsDisplay, onTopUp, onWithdraw }: Props) {
-  const formatted = formatBalance(coinsDisplay);
+export function WalletHeader({
+  coinsDisplay,
+  earnRemainderMilli = 0,
+  onTopUp,
+  onWithdraw,
+}: Props) {
+  const formatted = formatCoinBalance(coinsDisplay, earnRemainderMilli);
 
   return (
     <header className="wallet-header" aria-label="Баланс" data-tour="wallet">

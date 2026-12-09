@@ -4,7 +4,7 @@ export const OFFLINE_CAP_MS = 4 * 60 * 60 * 1000;
 /** Доля ставки за тап в секунду офлайна (слоты — пассив слабый). */
 export const OFFLINE_PCT_DEFAULT = 0.04;
 /** Базовая монета за тап (дробная, копится через earnRemainderMilli). */
-export const TAP_BASE_COINS = 0.2;
+export const TAP_BASE_COINS = 0.1;
 /** +монет к ставке за каждые 10 уровней. */
 export const TAP_COINS_PER_10_LEVELS = 0.1;
 export const AUTOCLICK_INTERVAL_MS = 1000;
@@ -15,7 +15,7 @@ export const RATE_LIMIT_PER_SEC = 20;
 export const RATE_LIMIT_PER_MIN = 500;
 
 export const ENERGY_MAX_DEFAULT = 1000;
-export const ENERGY_REGEN_MS = 3000;
+export const ENERGY_REGEN_MS = 9000;
 export const ENERGY_PER_TAP = 1;
 
 export const SKU_AUTOCLICK_2H = "autoclick_2h";
@@ -82,7 +82,7 @@ export function estimateProfitPerHour(
   return Math.floor(tap * OFFLINE_PCT_DEFAULT * 3600);
 }
 
-/** Ставка в тысячных монеты (0.2 → 200). */
+/** Ставка в тысячных монеты (0.1 → 100). */
 export function tapValueMilli(level: number): number {
   const lvl = Math.max(1, Math.floor(level));
   const baseMilli = Math.round(TAP_BASE_COINS * 1000);

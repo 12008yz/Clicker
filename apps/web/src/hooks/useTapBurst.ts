@@ -74,6 +74,7 @@ export function useTapBurst({
               ...fresh.profile,
               energy: prev.profile.energy,
               coins: prev.profile.coins,
+              earnRemainderMilli: prev.profile.earnRemainderMilli,
               xp: prev.profile.xp,
               level: prev.profile.level,
             },

@@ -432,6 +432,7 @@ export function App() {
       >
         <WalletHeader
           coinsDisplay={displayCoins}
+          earnRemainderMilli={me?.profile.earnRemainderMilli ?? 0}
           onTopUp={() => {
             setWithdrawOpen(false);
             setCashierExpandBoosts(false);

@@ -12,21 +12,21 @@ describe("coinsForClicks", () => {
     assert.equal(earned, 0n);
     assert.equal(
       settleClickEarn(10, 3, 1.05, 0).remainderMilli,
-      945,
+      630,
     );
   });
 
   it("uses full integer mult", () => {
-    assert.equal(coinsForClicks(1, 10, 1), 2n);
+    assert.equal(coinsForClicks(1, 10, 1), 1n);
   });
 });
 
 describe("baseClickValue", () => {
-  it("starts at 0.2 and adds 0.1 per 10 levels", () => {
-    assert.equal(baseClickValue(1), 0.2);
-    assert.equal(baseClickValue(9), 0.2);
-    assert.equal(baseClickValue(10), 0.3);
-    assert.equal(baseClickValue(43), 0.6);
+  it("starts at 0.1 and adds 0.1 per 10 levels", () => {
+    assert.equal(baseClickValue(1), 0.1);
+    assert.equal(baseClickValue(9), 0.1);
+    assert.equal(baseClickValue(10), 0.2);
+    assert.equal(baseClickValue(43), 0.5);
   });
 });
 
@@ -39,7 +39,7 @@ describe("settleClickEarn", () => {
       rem = r.remainderMilli;
       total += r.coins;
     }
-    assert.equal(total, 4n);
-    assert.equal(rem, 200);
+    assert.equal(total, 2n);
+    assert.equal(rem, 100);
   });
 });
