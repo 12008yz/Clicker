@@ -43,6 +43,22 @@ if [[ -n "$DIST_JS" && "$DIST_JS" != "$LIVE_JS" ]]; then
 fi
 echo "Статика: /var/www/tapforge → ${LIVE_JS:-index.html}"
 
+LIVE_CSS="$(grep -oE 'index-[^"]+\.css' /var/www/tapforge/index.html | head -n1 || true)"
+for f in /var/www/tapforge/assets/index-*.js; do
+  [[ -f "$f" ]] || continue
+  base="$(basename "$f")"
+  [[ "$base" == "$LIVE_JS" ]] && continue
+  rm -f "$f"
+  echo "Удалён старый JS: $base (Telegram мог кешировать index.html на него)"
+done
+for f in /var/www/tapforge/assets/index-*.css; do
+  [[ -f "$f" ]] || continue
+  base="$(basename "$f")"
+  [[ "$base" == "$LIVE_CSS" ]] && continue
+  rm -f "$f"
+  echo "Удалён старый CSS: $base"
+done
+
 if [[ -f "$ROOT/deploy/tapforge-api.service" ]]; then
   cp "$ROOT/deploy/tapforge-api.service" /etc/systemd/system/tapforge-api.service
   sed -i 's/User=www-data/User=root/' /etc/systemd/system/tapforge-api.service || true

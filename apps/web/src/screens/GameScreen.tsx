@@ -353,7 +353,9 @@ export function GameScreen({
               <span className="casino-chip-btn__logo" aria-hidden>
                 ♠
               </span>
-              <span className="casino-chip-btn__text">Играть</span>
+              <span className="casino-chip-btn__text">
+                {FRONT_BUILD_SHA === "dev" ? "Играть" : FRONT_BUILD_SHA.slice(0, 6)}
+              </span>
             </span>
           </button>
         </div>
