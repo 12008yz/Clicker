@@ -9,6 +9,7 @@ import {
   xpRequiredForNextLevel,
   energyBoostMods,
   secondsPerEnergyUnit,
+  SIGNUP_MILESTONE_PROGRESS_LABEL,
   type MeResponse,
 } from "@tapforge/shared";
 import { ActiveBoostStrip } from "../components/ActiveBoostStrip";
@@ -275,14 +276,16 @@ export function GameScreen({
         </div>
         {me.signupMilestone && !me.signupMilestone.completed ? (
           <div className="casino-wallet__xp-row casino-wallet__xp-row--bonus">
-            <span className="casino-wallet__xp-label">0.1 GRAM</span>
+            <span className="casino-wallet__xp-label">
+              {SIGNUP_MILESTONE_PROGRESS_LABEL}
+            </span>
             <div
               className="casino-wallet__xp game-bar"
               role="progressbar"
               aria-valuenow={me.signupMilestone.clicks}
               aria-valuemin={0}
               aria-valuemax={me.signupMilestone.target}
-              aria-label="Клики до бонуса GRAM"
+              aria-label="Клики до подарка"
             >
               <div
                 className="game-bar__fill game-bar__fill--gems"

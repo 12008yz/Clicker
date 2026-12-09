@@ -104,7 +104,7 @@ const LOOT_WITHDRAW_HINT =
   "Приз сохранён. Оформите вывод — пришлём реальную выплату в Telegram (максимум 12 часов).";
 
 const LOOT_WITHDRAW_DONE_MESSAGE =
-  "Заявка принята. Выплата настоящая — доставим в Telegram, обычно быстрее, не дольше 12 часов.";
+  "Заявка принята. Ожидайте в течение 12 часов.";
 
 export type LootWithdrawUi = {
   /** Показать кнопку оформления вывода / статуса приза. */
@@ -138,7 +138,7 @@ export function lootWithdrawUi(reward: LootReward): LootWithdrawUi {
     showWithdraw: true,
     label: "Вывести приз",
     hint: "Редкий дроп (NFT и др.) — оформите вывод, доставим в Telegram (до 12 часов).",
-    stubMessage: `«${reward.title}»: ${LOOT_WITHDRAW_DONE_MESSAGE}`,
+    stubMessage: LOOT_WITHDRAW_DONE_MESSAGE,
   };
 }
 
@@ -639,7 +639,7 @@ const LOOT_SOURCE_LABELS: Record<string, string> = {
   case_standard: "Клубный кейс",
   chest_weekly: "Сундук недели",
   slot_spin: "Слот",
-  signup_milestone: "Бонус за 250 кликов",
+  signup_milestone: "Стартовый подарок",
 };
 
 export function lootWinSourceLabel(source: string): string {
