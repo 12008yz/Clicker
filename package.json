@@ -11,6 +11,7 @@
     "db:generate": "pnpm --filter @tapforge/api db:generate",
     "db:migrate": "pnpm --filter @tapforge/api db:migrate",
     "db:push": "pnpm --filter @tapforge/api db:push",
+    "db:reset-players": "pnpm --filter @tapforge/api exec dotenv -e ../../.env -- tsx ../../scripts/reset-all-player-data.ts",
     "test": "pnpm --filter @tapforge/shared test && node scripts/verify-public-assets.mjs",
     "share-banner:resize": "node scripts/resize-share-banner.mjs"
   },

@@ -73,11 +73,56 @@
   font-weight: 600;
 }
 
-.admin-vouchers__identity {
-  margin: 8px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.admin-vouchers__profile-card {
+  display: block;
+  width: 100%;
+  margin: 8px 0 6px;
+  padding: 12px 36px 12px 12px;
+  text-align: left;
+  border-radius: 10px;
+  border: 1px solid rgba(108, 180, 255, 0.35);
+  background: rgba(108, 180, 255, 0.1);
+  color: inherit;
+  position: relative;
+  cursor: pointer;
+}
+
+.admin-vouchers__profile-card:active {
+  transform: scale(0.99);
+}
+
+.admin-vouchers__profile-kicker {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.admin-vouchers__profile-name {
+  display: block;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.admin-vouchers__profile-at {
+  font-weight: 500;
+  color: var(--accent, #8eb9ff);
+}
+
+.admin-vouchers__profile-hint {
+  display: block;
+  margin-top: 4px;
+}
+
+.admin-vouchers__profile-arrow {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.25rem;
+  opacity: 0.85;
+}
+
+.admin-vouchers__line--id {
+  margin: 0 0 6px;
 }
 
 .admin-vouchers__line {

@@ -25,23 +25,28 @@ function formatWhen(iso: string): string {
   }
 }
 
-function telegramProfileUrl(row: AdminVoucherQueueItem): string {
-  if (row.username) {
-    return `https://t.me/${row.username.replace(/^@/, "")}`;
-  }
-  return `tg://user?id=${row.telegramId}`;
-}
-
 function openTelegramProfile(row: AdminVoucherQueueItem): void {
-  const url = telegramProfileUrl(row);
   const tg = window.Telegram?.WebApp;
-  if (tg?.openTelegramLink && (url.startsWith("https://t.me/") || url.startsWith("tg://"))) {
-    tg.openTelegramLink(url);
+  const cleanUser = row.username?.replace(/^@/, "").trim();
+
+  if (cleanUser) {
+    const url = `https://t.me/${cleanUser}`;
+    try {
+      tg?.openTelegramLink?.(url);
+    } catch {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
     return;
   }
-  if (url.startsWith("https://")) {
-    window.open(url, "_blank", "noopener,noreferrer");
+
+  const deep = `tg://user?id=${row.telegramId}`;
+  try {
+    tg?.openTelegramLink?.(deep);
+    return;
+  } catch {
+    /* tg:// не проходит через openTelegramLink — пробуем нативный переход */
   }
+  window.location.assign(deep);
 }
 
 export function AdminVoucherQueuePanel({ token }: Props) {
@@ -97,9 +102,8 @@ export function AdminVoucherQueuePanel({ token }: Props) {
     <div className="admin-vouchers">
       <p className="admin-vouchers__lead muted small">
         Игроки с правом на подарок (без бана и fraud). Для подарков в Telegram
-        удобен <strong>@username</strong>; если его нет — Telegram ID. GRAM на
-        кошелёк — только по TON-адресу (напиши в личку через «Открыть в
-        Telegram»).
+        удобен <strong>@username</strong>. Нажми на <strong>карточку игрока</strong> —
+        откроется профиль в Telegram. GRAM — только по TON-адресу в личке.
       </p>
 
       <div className="admin-vouchers__meta">
@@ -175,31 +179,44 @@ export function AdminVoucherQueuePanel({ token }: Props) {
                 {row.sourceLabel} · {lootVoucherWithdrawLabel(row.voucherId)}
               </p>
 
-              <div className="admin-vouchers__identity">
-                <p className="admin-vouchers__line">
-                  <span className="admin-vouchers__label muted small">Имя</span>
-                  <span>{row.firstName?.trim() || "—"}</span>
-                </p>
-                <p className="admin-vouchers__line">
-                  <span className="admin-vouchers__label muted small">Username</span>
-                  {row.username ? (
-                    <code className="admin-vouchers__at">@{row.username.replace(/^@/, "")}</code>
-                  ) : (
-                    <span className="muted small">нет @username</span>
-                  )}
-                </p>
-                <p className="admin-vouchers__line">
-                  <span className="admin-vouchers__label muted small">Telegram ID</span>
-                  <code className="admin-vouchers__tg-id">{row.telegramId}</code>
-                </p>
-              </div>
+              <button
+                type="button"
+                className="admin-vouchers__profile-card"
+                onClick={() => openTelegramProfile(row)}
+              >
+                <span className="admin-vouchers__profile-kicker muted small">
+                  Профиль в Telegram
+                </span>
+                <span className="admin-vouchers__profile-name">
+                  {row.firstName?.trim() || "Игрок"}
+                  {atCopy ? (
+                    <span className="admin-vouchers__profile-at"> {atCopy}</span>
+                  ) : null}
+                </span>
+                <span className="admin-vouchers__profile-hint muted small">
+                  {atCopy
+                    ? "Нажми — откроется чат / профиль"
+                    : "Нет @ · откроется по ID (или скопируй ниже)"}
+                </span>
+                <span className="admin-vouchers__profile-arrow" aria-hidden>
+                  →
+                </span>
+              </button>
+
+              <p className="admin-vouchers__line admin-vouchers__line--id">
+                <span className="admin-vouchers__label muted small">Telegram ID</span>
+                <code className="admin-vouchers__tg-id">{row.telegramId}</code>
+              </p>
 
               <div className="admin-vouchers__actions">
                 {atCopy ? (
                   <button
                     type="button"
                     className="admin-vouchers__btn"
-                    onClick={() => void onCopy(usernameKey, atCopy)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void onCopy(usernameKey, atCopy);
+                    }}
                   >
                     {copyHint === usernameKey ? "Скопировано @" : "Копировать @"}
                   </button>
@@ -207,16 +224,12 @@ export function AdminVoucherQueuePanel({ token }: Props) {
                 <button
                   type="button"
                   className="admin-vouchers__btn"
-                  onClick={() => void onCopy(idKey, row.telegramId)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void onCopy(idKey, row.telegramId);
+                  }}
                 >
                   {copyHint === idKey ? "ID скопирован" : "Копировать ID"}
-                </button>
-                <button
-                  type="button"
-                  className="admin-vouchers__btn admin-vouchers__btn--primary"
-                  onClick={() => openTelegramProfile(row)}
-                >
-                  Открыть в Telegram
                 </button>
               </div>
             </li>
