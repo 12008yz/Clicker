@@ -1,0 +1,225 @@
+.weekly-chest-casino {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.weekly-chest-casino__card {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 14px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(212, 175, 90, 0.35);
+  background:
+    radial-gradient(120% 80% at 50% -20%, rgba(255, 200, 90, 0.22) 0%, transparent 55%),
+    linear-gradient(165deg, rgba(42, 22, 68, 0.95) 0%, rgba(8, 10, 22, 0.98) 52%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 18px 40px rgba(0, 0, 0, 0.45),
+    0 0 32px rgba(130, 90, 255, 0.12);
+}
+
+.weekly-chest-casino__card--ready {
+  border-color: rgba(255, 210, 120, 0.55);
+  animation: weekly-chest-card-glow 2.6s ease-in-out infinite;
+}
+
+.weekly-chest-casino__card--claimed {
+  opacity: 0.88;
+  border-color: rgba(120, 140, 160, 0.35);
+}
+
+.weekly-chest-casino__glow {
+  position: absolute;
+  inset: -30% -10% auto;
+  height: 55%;
+  background: radial-gradient(circle, rgba(255, 180, 60, 0.35) 0%, transparent 68%);
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+.weekly-chest-casino__card--ready .weekly-chest-casino__glow {
+  background: radial-gradient(circle, rgba(255, 200, 80, 0.5) 0%, rgba(100, 160, 255, 0.15) 45%, transparent 70%);
+}
+
+.weekly-chest-casino__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(255, 235, 180, 0.2);
+}
+
+.weekly-chest-casino__eyebrow {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffd98a;
+}
+
+.weekly-chest-casino__stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 156px;
+  margin-bottom: 6px;
+  background: transparent;
+  isolation: isolate;
+}
+
+.weekly-chest-casino__art {
+  width: auto;
+  max-width: min(176px, 46vw);
+  max-height: 156px;
+  height: auto;
+  object-fit: contain;
+  background: transparent !important;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 24px rgba(120, 170, 255, 0.35));
+  transform-origin: 50% 88%;
+}
+
+.weekly-chest-casino__card--ready .weekly-chest-casino__art {
+  animation: weekly-chest-float 2.8s ease-in-out infinite;
+}
+
+.weekly-chest-casino__card--shake .weekly-chest-casino__art {
+  animation: weekly-chest-shake 0.5s ease-in-out infinite;
+}
+
+.weekly-chest-casino__meter {
+  position: relative;
+  z-index: 1;
+}
+
+.weekly-chest-casino__nums {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.weekly-chest-casino__count {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  background: linear-gradient(180deg, #fff 20%, #ffd98a 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.weekly-chest-casino__sep {
+  margin: 0 0.2em;
+  opacity: 0.45;
+  font-weight: 500;
+}
+
+.weekly-chest-casino__unit {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.weekly-chest-casino__bar {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.weekly-chest-casino__bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c9a227 0%, #ffe59a 45%, #5ce0a8 100%);
+  box-shadow: 0 0 14px rgba(255, 220, 120, 0.45);
+  transition: width 0.45s ease;
+}
+
+.weekly-chest-casino__bar-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.35) 48%,
+    transparent 52%
+  );
+  animation: weekly-chest-bar-shine 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.weekly-chest-casino__cta {
+  width: 100%;
+  margin-top: 2px;
+}
+
+.weekly-chest-casino__done {
+  margin: 0;
+  text-align: center;
+}
+
+.weekly-chest-casino__error {
+  margin: 0;
+  text-align: center;
+}
+
+@keyframes weekly-chest-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes weekly-chest-shake {
+  0%,
+  100% {
+    transform: rotate(-1.5deg) scale(1.03);
+  }
+  50% {
+    transform: rotate(1.5deg) scale(1.06);
+  }
+}
+
+@keyframes weekly-chest-card-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+      0 18px 40px rgba(0, 0, 0, 0.45),
+      0 0 24px rgba(255, 190, 80, 0.15);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(255, 235, 180, 0.12) inset,
+      0 18px 40px rgba(0, 0, 0, 0.45),
+      0 0 36px rgba(255, 200, 90, 0.28);
+  }
+}
+
+@keyframes weekly-chest-bar-shine {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}

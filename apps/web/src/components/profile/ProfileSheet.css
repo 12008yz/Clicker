@@ -13,8 +13,13 @@
   position: absolute;
   inset: 0;
   border: none;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.62);
   cursor: pointer;
+}
+
+.profile-sheet--casino .profile-sheet__backdrop {
+  background: rgba(4, 2, 12, 0.72);
+  backdrop-filter: blur(4px);
 }
 
 .profile-sheet--tall {
@@ -47,6 +52,35 @@
   border: 1px solid var(--stroke-strong);
   border-radius: var(--radius-xl);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+}
+
+.profile-sheet__panel--casino {
+  border: 1px solid rgba(212, 175, 90, 0.28);
+  background:
+    radial-gradient(90% 50% at 50% 0%, rgba(120, 70, 200, 0.2) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(28, 16, 48, 0.98) 0%, rgba(6, 8, 18, 0.99) 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 24px 56px rgba(0, 0, 0, 0.55),
+    0 0 40px rgba(90, 60, 180, 0.15);
+}
+
+.profile-sheet__panel--casino .profile-sheet__head {
+  border-bottom-color: rgba(212, 175, 90, 0.12);
+}
+
+.profile-sheet__panel--casino .profile-sheet__head h2 {
+  font-family: var(--font-display);
+  background: linear-gradient(90deg, #fff 10%, #ffd98a 55%, var(--brand-cyan) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.profile-sheet__panel--casino .profile-sheet__close {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e8d4a8;
 }
 
 .profile-sheet__head {
@@ -89,4 +123,8 @@
   padding: 0;
   display: flex;
   flex-direction: column;
+}
+
+.profile-sheet--tall.profile-sheet--casino .profile-sheet__body {
+  padding: 12px 16px 20px;
 }

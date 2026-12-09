@@ -7,7 +7,7 @@ export type LootCaseVariant = "welcome" | "standard";
 
 const CASE_ART: Record<LootCaseVariant, string> = {
   welcome: `${import.meta.env.BASE_URL}promo/case-welcome.png`,
-  standard: `${import.meta.env.BASE_URL}promo/case-premium.png`,
+  standard: `${import.meta.env.BASE_URL}promo/case-premium-nobg.png`,
 };
 
 export type LootCaseDisabledReason =

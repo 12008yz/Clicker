@@ -41,6 +41,7 @@ import {
 import { AdminBroadcastPanel } from "../components/profile/AdminBroadcastPanel";
 import { ProfileInvitePanel } from "../components/profile/ProfileInvitePanel";
 import { ProfileSheet } from "../components/profile/ProfileSheet";
+import { WeeklyChestPanel } from "../components/profile/WeeklyChestPanel";
 import { CoinIcon } from "../components/CoinIcon";
 import { CaseOpenRoulette } from "../components/CaseOpenRoulette";
 import { LootPrizeReveal } from "../components/LootPrizeReveal";
@@ -48,8 +49,6 @@ import { rankLabel } from "../lib/rankLabel";
 import { stopAllSfx } from "../lib/sfx";
 import { resolveMyPhotoUrl } from "../lib/userPhoto";
 import "./ProfileScreen.css";
-
-const WEEKLY_CHEST_ART = `${import.meta.env.BASE_URL}promo/case-weekly.png`;
 
 function formatChestClicks(n: number): string {
   return n.toLocaleString("ru-RU");
@@ -309,44 +308,55 @@ export function ProfileScreen({ token, me, onMe }: Props) {
 
   return (
     <>
-      <div className="profile-page">
+      <div className="profile-page profile-page--casino">
+        <p className="profile-page__eyebrow">VIP-зал</p>
         <h1 className="profile-page__title">Профиль</h1>
 
         <div
           className={[
-            "profile-page__hero",
-            frameCosmetic ? `profile-page__hero--frame-${frameCosmetic.id}` : "",
+            "profile-page__vip",
+            frameCosmetic ? `profile-page__vip--frame-${frameCosmetic.id}` : "",
           ]
             .filter(Boolean)
             .join(" ")}
         >
-          <ProfileAvatar
-            name={displayName}
-            level={me.profile.level}
-            photoUrl={photoUrl}
-          />
-          <p className="profile-page__name">{displayName}</p>
-          {titleCosmetic ? (
-            <p className="profile-page__title-badge">{titleCosmetic.title}</p>
-          ) : null}
-          <p className="profile-page__rank">
-            {rankLabel(rank.tier)} · ур. {me.profile.level}
-          </p>
-        </div>
-
-        <div className="profile-page__stats">
-          <div className="profile-page__stat">
-            <span className="profile-page__stat-value profile-page__stat-value--coins">
-              <CoinIcon size="sm" />
-              {coinsFmt}
-            </span>
-            <span className="profile-page__stat-label">золото</span>
+          <div className="profile-page__vip-glow" aria-hidden />
+          <div
+            className={[
+              "profile-page__hero",
+              frameCosmetic ? `profile-page__hero--frame-${frameCosmetic.id}` : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          >
+            <ProfileAvatar
+              name={displayName}
+              level={me.profile.level}
+              photoUrl={photoUrl}
+            />
+            <p className="profile-page__name">{displayName}</p>
+            {titleCosmetic ? (
+              <p className="profile-page__title-badge">{titleCosmetic.title}</p>
+            ) : null}
+            <p className="profile-page__rank">
+              {rankLabel(rank.tier)} · ур. {me.profile.level}
+            </p>
           </div>
-          <div className="profile-page__stat">
-            <span className="profile-page__stat-value">
-              {me.profile.streakDays > 0 ? `🔥 ${me.profile.streakDays}` : "—"}
-            </span>
-            <span className="profile-page__stat-label">серия дней</span>
+
+          <div className="profile-page__stats">
+            <div className="profile-page__stat">
+              <span className="profile-page__stat-value profile-page__stat-value--coins">
+                <CoinIcon size="sm" />
+                {coinsFmt}
+              </span>
+              <span className="profile-page__stat-label">золото</span>
+            </div>
+            <div className="profile-page__stat">
+              <span className="profile-page__stat-value">
+                {me.profile.streakDays > 0 ? `🔥 ${me.profile.streakDays}` : "—"}
+              </span>
+              <span className="profile-page__stat-label">серия дней</span>
+            </div>
           </div>
         </div>
 
@@ -447,9 +457,10 @@ export function ProfileScreen({ token, me, onMe }: Props) {
         title="Мой клан"
         onClose={() => setSheet(null)}
       >
+        <div className="profile-casino-pane">
         {clan?.clan ? (
           <>
-            <p>
+            <p className="profile-casino-pane__lead">
               <strong>{clan.clan.title}</strong>
             </p>
             <div className="profile-clan-code-row">
@@ -527,6 +538,7 @@ export function ProfileScreen({ token, me, onMe }: Props) {
             {clanError}
           </p>
         ) : null}
+        </div>
       </ProfileSheet>
 
       <ProfileSheet
@@ -537,45 +549,18 @@ export function ProfileScreen({ token, me, onMe }: Props) {
           setChestError(null);
         }}
       >
-        <div
-          className={`weekly-chest-art${chestShake ? " weekly-chest-art--shake" : ""}${chest.canClaim && !chest.claimed ? " weekly-chest-art--ready" : ""}`}
-        >
-          <img
-            src={WEEKLY_CHEST_ART}
-            alt=""
-            className="weekly-chest-art__img"
-            width={168}
-            height={168}
-            decoding="async"
-          />
-        </div>
-        <p className="profile-sheet__metric">
-          {formatChestClicks(chest.progress)} / {formatChestClicks(chest.target)}{" "}
-          кликов
-        </p>
-        <div className="game-bar profile-sheet__bar">
-          <div
-            className="game-bar__fill"
-            style={{ width: `${chestPct}%` }}
-          />
-        </div>
-        {chestError ? (
-          <p className="error small" role="alert">
-            {chestError}
-          </p>
-        ) : null}
-        {chest.claimed ? (
-          <p className="muted small">Сундук этой недели уже открыт.</p>
-        ) : (
-          <button
-            type="button"
-            className="btn-game profile-sheet__cta"
-            disabled={!chest.canClaim || chestBusy}
-            onClick={() => void onChest()}
-          >
-            {chestBusy ? "Открываем…" : "Открыть сундук"}
-          </button>
-        )}
+        <WeeklyChestPanel
+          progress={chest.progress}
+          target={chest.target}
+          progressPct={chestPct}
+          canClaim={chest.canClaim}
+          claimed={chest.claimed}
+          busy={chestBusy}
+          shaking={chestShake}
+          error={chestError}
+          formatClicks={formatChestClicks}
+          onOpen={() => void onChest()}
+        />
       </ProfileSheet>
 
       {chestRoulette ? (
@@ -641,6 +626,7 @@ export function ProfileScreen({ token, me, onMe }: Props) {
         title="Правила и монеты"
         onClose={() => setSheet(null)}
       >
+        <div className="profile-casino-pane">
         <p className="small">
           TapForge — игра в Telegram Mini App. Золото не выводится и не
           является деньгами.
@@ -656,6 +642,7 @@ export function ProfileScreen({ token, me, onMe }: Props) {
           <button type="button" className="btn-ghost" onClick={() => openLegal("terms")}>
             Пользовательское соглашение
           </button>
+        </div>
         </div>
       </ProfileSheet>
     </>

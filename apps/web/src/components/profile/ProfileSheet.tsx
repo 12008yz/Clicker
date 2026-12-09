@@ -9,6 +9,7 @@ type Props = {
   children: ReactNode;
   /** Выше лист — для длинных форм (рассылка). */
   size?: "default" | "tall";
+  variant?: "default" | "casino";
 };
 
 export function ProfileSheet({
@@ -17,6 +18,7 @@ export function ProfileSheet({
   onClose,
   children,
   size = "default",
+  variant = "casino",
 }: Props) {
   useEffect(() => {
     if (!open) return;
@@ -43,6 +45,7 @@ export function ProfileSheet({
       className={[
         "profile-sheet",
         size === "tall" ? "profile-sheet--tall" : "",
+        variant === "casino" ? "profile-sheet--casino" : "",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -56,7 +59,14 @@ export function ProfileSheet({
         onClick={onClose}
         aria-label="Закрыть"
       />
-      <div className="profile-sheet__panel">
+      <div
+        className={[
+          "profile-sheet__panel",
+          variant === "casino" ? "profile-sheet__panel--casino" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      >
         <header className="profile-sheet__head">
           <h2 id="profile-sheet-title">{title}</h2>
           <button type="button" className="profile-sheet__close" onClick={onClose}>
