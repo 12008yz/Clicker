@@ -19,6 +19,11 @@ pnpm --filter @tapforge/api build
 pnpm db:push
 
 pnpm --filter @tapforge/web build
+
+GIT_HEAD="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
+DIST_JS="$(grep -oE 'index-[^"]+\.js' apps/web/dist/index.html | head -n1 || true)"
+echo "Сборка: commit=${GIT_HEAD} bundle=${DIST_JS:-?}"
+
 mkdir -p /var/www/tapforge
 # --delete: иначе старые index-*.js и sfx/wheel-tick.mp3 остаются (Telegram/WebView кешируют старый бандл).
 if command -v rsync >/dev/null 2>&1; then
@@ -28,6 +33,13 @@ else
   cp -a apps/web/dist/. /var/www/tapforge/
   rm -f /var/www/tapforge/sfx/wheel-tick.mp3 /var/www/tapforge/sfx/case-win.mp3
 fi
+
+LIVE_JS="$(grep -oE 'index-[^"]+\.js' /var/www/tapforge/index.html | head -n1 || true)"
+if [[ -n "$DIST_JS" && "$DIST_JS" != "$LIVE_JS" ]]; then
+  echo "ERROR: /var/www/tapforge/index.html ($LIVE_JS) != dist ($DIST_JS)" >&2
+  exit 1
+fi
+echo "Статика: /var/www/tapforge → ${LIVE_JS:-index.html}"
 
 if [[ -f "$ROOT/deploy/tapforge-api.service" ]]; then
   cp "$ROOT/deploy/tapforge-api.service" /etc/systemd/system/tapforge-api.service
@@ -42,7 +54,11 @@ API_PORT="$(grep -E '^PORT=' "$ROOT/.env" | cut -d= -f2 || true)"
 API_PORT="${API_PORT:-3001}"
 
 echo "API health:"
-curl -s "http://127.0.0.1:${API_PORT}/health"
+if ! curl -fsS --max-time 15 "http://127.0.0.1:${API_PORT}/health"; then
+  echo ""
+  echo "WARN: /health не ответил — API мог не подняться; статика уже скопирована." >&2
+fi
+echo ""
 
 NGINX_SITE="/etc/nginx/sites-enabled/loveapp"
 
@@ -78,4 +94,8 @@ else
   echo "OK: wheel-tick / case-win в статике не найдены."
 fi
 
-echo "Готово. Webhook с ПК: scripts/set-webhook.ps1 (с VPS api.telegram.org часто недоступен)."
+echo "Проверка на сервере:"
+echo "  grep index- /var/www/tapforge/index.html"
+echo "  curl -fsS https://novayaglava.space/tapforge/index.html | grep index-"
+echo "Если URL другой — сравни с /var/www. При Cloudflare: Purge Cache для /tapforge/*."
+echo "Готово (commit ${GIT_HEAD}). Webhook с ПК: scripts/set-webhook.ps1."
