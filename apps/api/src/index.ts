@@ -91,18 +91,6 @@ if (env.TELEGRAM_PROXY?.trim()) {
 
 if (bot) {
   registerBotHandlers(bot);
-  try {
-    await syncBotWebAppMenuButton(bot);
-    app.log.info(
-      { webAppUrl: env.WEBAPP_URL },
-      "Telegram menu button → Mini App (список чатов «Открыть» — Enable Mini App в @BotFather)",
-    );
-  } catch (err) {
-    app.log.warn(
-      { err, webAppUrl: env.WEBAPP_URL },
-      "Не удалось setChatMenuButton — проверь WEBAPP_URL (https) и /setdomain",
-    );
-  }
 
   if (env.USE_POLLING) {
     app.log.info("Telegram bot: long polling (dev)");
@@ -150,4 +138,20 @@ try {
 } catch (err) {
   app.log.error(err);
   process.exit(1);
+}
+
+if (bot) {
+  void syncBotWebAppMenuButton(bot)
+    .then(() => {
+      app.log.info(
+        { webAppUrl: env.WEBAPP_URL },
+        "Telegram menu button → Mini App",
+      );
+    })
+    .catch((err: unknown) => {
+      app.log.warn(
+        { err, webAppUrl: env.WEBAPP_URL },
+        "setChatMenuButton не удался (TELEGRAM_PROXY?) — API работает",
+      );
+    });
 }

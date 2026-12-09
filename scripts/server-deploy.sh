@@ -53,12 +53,20 @@ systemctl restart tapforge-api
 API_PORT="$(grep -E '^PORT=' "$ROOT/.env" | cut -d= -f2 || true)"
 API_PORT="${API_PORT:-3001}"
 
-echo "API health:"
-if ! curl -fsS --max-time 15 "http://127.0.0.1:${API_PORT}/health"; then
-  echo ""
-  echo "WARN: /health не ответил — API мог не подняться; статика уже скопирована." >&2
+echo "API health (ждём listen на :${API_PORT}, до ~45 с):"
+API_OK=0
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+  if curl -fsS --max-time 3 "http://127.0.0.1:${API_PORT}/health" >/tmp/tapforge-health.json 2>/dev/null; then
+    API_OK=1
+    cat /tmp/tapforge-health.json
+    echo ""
+    break
+  fi
+  sleep 3
+done
+if [[ "$API_OK" -ne 1 ]]; then
+  echo "ERROR: /health не ответил — смотри: systemctl status tapforge-api && journalctl -u tapforge-api -n 80 --no-pager" >&2
 fi
-echo ""
 
 NGINX_SITE="/etc/nginx/sites-enabled/loveapp"
 
