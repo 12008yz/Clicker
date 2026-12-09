@@ -25,6 +25,23 @@ type TelegramWebApp = {
 
 const ZERO_INSET: SafeAreaInset = { top: 0, bottom: 0, left: 0, right: 0 };
 
+const COMPOSITOR_SAFE_CLASS = "compositor-safe";
+
+/** iOS WebKit в Telegram Mini App: backdrop-filter даёт чёрные «плитки» при перерисовке. */
+export function isIosWebApp(): boolean {
+  const p = getTelegramWebApp()?.platform?.toLowerCase();
+  if (p === "ios") return true;
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  if (/iPad|iPhone|iPod/i.test(ua)) return true;
+  return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+}
+
+export function applyCompositorSafeClass(): void {
+  if (!isIosWebApp()) return;
+  document.documentElement.classList.add(COMPOSITOR_SAFE_CLASS);
+}
+
 /** Плашка Telegram (Закрыть / меню) — только телефон; на десктопе окно уже с заголовком. */
 const MOBILE_TELEGRAM_CHROME_EXTRA_PX = 45;
 
@@ -111,6 +128,8 @@ function tryRequestTelegramFullscreen(tg: TelegramWebApp): void {
 
 /** Один bootstrap для бота, ссылки, inline-кнопки — без разных веток. */
 export function bootstrapTelegramMiniApp(): void {
+  applyCompositorSafeClass();
+
   const tg = getTelegramWebApp();
   if (!tg) return;
 

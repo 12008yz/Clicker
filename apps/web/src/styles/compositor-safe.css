@@ -1,0 +1,30 @@
+/* iOS WebKit / Telegram: blur + fixed backgrounds → чёрные артефакты поверх UI */
+
+html.compositor-safe {
+  --game-panel-bg: var(--game-panel-bg-raised);
+  --bg-card: rgba(14, 18, 30, 0.94);
+}
+
+html.compositor-safe body {
+  background-attachment: scroll;
+}
+
+html.compositor-safe body::before,
+html.compositor-safe body::after {
+  background-attachment: scroll;
+}
+
+html.compositor-safe,
+html.compositor-safe * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.compositor-safe .bottom-nav__dock {
+  background: rgba(12, 12, 15, 0.97);
+}
+
+html.compositor-safe .casino-play__stage,
+html.compositor-safe .casino-chip-btn {
+  contain: none;
+}
