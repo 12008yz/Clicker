@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CLICK_BATCH_MAX,
   coinEarnStackMult,
-  comboMomentumMult,
+  comboMultForStreak,
   estimateProfitPerTap,
   type MeResponse,
 } from "@tapforge/shared";
@@ -246,7 +246,7 @@ export function useTapBurst({
       current.doubleDayActive,
       current.boosts,
     );
-    const estMult = comboMomentumMult(current.combo.streak + reserved + 1);
+    const estMult = comboMultForStreak(current.combo.streak + reserved + 1);
     const est = estimateProfitPerTap(current.profile.level) * estMult * coinStack;
     const estStr = formatTapProfit(est);
     pushFloat(estStr);

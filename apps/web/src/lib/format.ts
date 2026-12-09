@@ -1,4 +1,4 @@
-import { comboMomentumMult, tapValueMilli } from "@tapforge/shared";
+import { comboMultForStreak, settleClickEarn } from "@tapforge/shared";
 
 /** Короткое отображение ставки/тапа (+0.1, +1.2, не округлять 0.9 → 1). */
 export function formatTapProfit(n: number): string {
@@ -69,12 +69,10 @@ export function projectBalanceWithPendingTaps(
   const stack = Math.max(1, coinStackMult);
   const pending = Math.max(0, Math.floor(pendingTaps));
   for (let i = 0; i < pending; i++) {
-    const mult = comboMomentumMult(comboStreak + i + 1);
-    rem += Math.floor(tapValueMilli(level) * mult * stack);
-    if (rem >= 1000) {
-      whole += BigInt(Math.floor(rem / 1000));
-      rem %= 1000;
-    }
+    const mult = comboMultForStreak(comboStreak + i + 1) * stack;
+    const step = settleClickEarn(level, 1, mult, rem);
+    whole += step.coins;
+    rem = step.remainderMilli;
   }
   return { coins: whole, remainderMilli: rem };
 }
