@@ -40,6 +40,7 @@ import {
   SparklesIcon,
 } from "../components/profile/ProfileIcons";
 import { AdminBroadcastPanel } from "../components/profile/AdminBroadcastPanel";
+import { AdminVoucherQueuePanel } from "../components/profile/AdminVoucherQueuePanel";
 import { ProfileInvitePanel } from "../components/profile/ProfileInvitePanel";
 import { ProfileSheet } from "../components/profile/ProfileSheet";
 import { WeeklyChestPanel } from "../components/profile/WeeklyChestPanel";
@@ -68,6 +69,7 @@ type SheetId =
   | "cosmetics"
   | "about"
   | "broadcast"
+  | "voucher-queue"
   | null;
 
 export function ProfileScreen({ token, me, onMe }: Props) {
@@ -416,6 +418,12 @@ export function ProfileScreen({ token, me, onMe }: Props) {
                 hint="В личку от бота"
                 onClick={() => setSheet("broadcast")}
               />
+              <ProfileMenuRow
+                icon={<SparklesIcon />}
+                label="Очередь подарков"
+                hint="Telegram ID для выплат"
+                onClick={() => setSheet("voucher-queue")}
+              />
               <p className="profile-page__admin-id muted small">
                 Твой Telegram ID: <code>{me.user.telegramId}</code>
               </p>
@@ -629,6 +637,15 @@ export function ProfileScreen({ token, me, onMe }: Props) {
         onClose={() => setSheet(null)}
       >
         <AdminBroadcastPanel token={token} myTelegramId={me.user.telegramId} />
+      </ProfileSheet>
+
+      <ProfileSheet
+        open={sheet === "voucher-queue"}
+        title="Очередь подарков"
+        size="tall"
+        onClose={() => setSheet(null)}
+      >
+        <AdminVoucherQueuePanel token={token} />
       </ProfileSheet>
 
       <ProfileSheet

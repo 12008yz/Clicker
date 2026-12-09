@@ -27,7 +27,14 @@ export type MeProfile = GameProfile & {
   streakFireTier: number;
 };
 
+export type SignupMilestoneStatus = {
+  clicks: number;
+  target: number;
+  completed: boolean;
+};
+
 export type MeResponse = {
+  signupMilestone?: SignupMilestoneStatus;
   user: {
     id: string;
     telegramId: string;
@@ -60,6 +67,8 @@ export type ClickResponse = {
   streakDays: number;
   streakFireTier: number;
   chest: MeResponse["chest"];
+  /** Приз за 250 кликов — один раз, в этом ответе click. */
+  signupMilestoneReward?: import("./loot.js").LootReward | null;
 };
 
 export type SyncResponse = {
@@ -103,3 +112,5 @@ export * from "./loot.js";
 export * from "./player.js";
 export * from "./gold-packs.js";
 export * from "./slot.js";
+export * from "./signup-milestone.js";
+export * from "./admin-vouchers.js";

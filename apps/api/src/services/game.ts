@@ -34,6 +34,7 @@ import { toGameProfile } from "./profile-map.js";
 import { invalidateWeekLeaderboardCache } from "./leaderboard.js";
 import { recordQuestActivity } from "./quests.js";
 import { addSeasonXpFromCoins } from "./season.js";
+import { tryGrantSignupMilestoneBonus } from "./signup-milestone.js";
 import type { ClickResponse, SyncResponse } from "@tapforge/shared";
 
 /** Офлайн только если игрок не кликал столько миллисекунд. */
@@ -186,6 +187,8 @@ export async function processClick(
     const leveled = applyXpGain(profile.level, profile.xp, xpGain);
     const energySpent = processedClicks * ENERGY_PER_TAP;
 
+    const newTotalClicks = profile.totalClicks + processedClicks;
+
     const updated = await tx.profile.update({
       where: { userId },
       data: {
@@ -201,8 +204,14 @@ export async function processClick(
           comboNow.recentIntervalsMs,
         ),
         earnRemainderMilli: settled.remainderMilli,
+        totalClicks: newTotalClicks,
       },
     });
+
+    const signupMilestoneReward =
+      processedClicks > 0
+        ? await tryGrantSignupMilestoneBonus(tx, userId, newTotalClicks)
+        : null;
 
     await recordClickAggregate(tx, userId, processedClicks);
     await bumpChestProgress(tx, userId, processedClicks);
@@ -226,6 +235,7 @@ export async function processClick(
       rejected: count - processedClicks,
       combo: comboStateFromStreak(comboNow.streak),
       activityClicks: processedClicks,
+      signupMilestoneReward,
     };
   });
 
@@ -249,6 +259,9 @@ export async function processClick(
     streakDays,
     streakFireTier: streakFireTier(streakDays),
     chest: await getChestStatus(userId),
+    ...(result.signupMilestoneReward
+      ? { signupMilestoneReward: result.signupMilestoneReward }
+      : {}),
   };
 }
 

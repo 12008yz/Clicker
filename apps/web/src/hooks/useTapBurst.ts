@@ -4,6 +4,8 @@ import {
   coinEarnStackMult,
   comboMultForStreak,
   estimateProfitPerTap,
+  SIGNUP_MILESTONE_CLICKS,
+  type LootReward,
   type MeResponse,
 } from "@tapforge/shared";
 import { fetchMe, postClick } from "../api";
@@ -22,6 +24,7 @@ type Args = {
   comboTierRef: React.MutableRefObject<number>;
   /** Вкладка «Главная» — без фоновых ретраев кликов на других экранах. */
   gameActive?: boolean;
+  onSignupMilestoneReward?: (reward: LootReward) => void;
 };
 
 export function useTapBurst({
@@ -30,6 +33,7 @@ export function useTapBurst({
   setMe,
   comboTierRef,
   gameActive = true,
+  onSignupMilestoneReward,
 }: Args) {
   const queuedRef = useRef(0);
   const flushingRef = useRef(false);
@@ -49,6 +53,8 @@ export function useTapBurst({
   meRef.current = me;
   const lastTapAtRef = useRef(0);
   const lastClickApplyAtRef = useRef(0);
+  const onSignupMilestoneRef = useRef(onSignupMilestoneReward);
+  onSignupMilestoneRef.current = onSignupMilestoneReward;
 
   const FLUSH_FAIL_GIVE_UP = 12;
   const PENDING_TAP_CAP = 64;
@@ -121,9 +127,27 @@ export function useTapBurst({
               },
               combo: acceptedClicks > 0 ? res.combo : prev.combo,
               chest: acceptedClicks > 0 ? res.chest : prev.chest,
+              signupMilestone: res.signupMilestoneReward
+                ? {
+                    clicks: SIGNUP_MILESTONE_CLICKS,
+                    target: SIGNUP_MILESTONE_CLICKS,
+                    completed: true,
+                  }
+                : prev.signupMilestone && acceptedClicks > 0
+                  ? {
+                      ...prev.signupMilestone,
+                      clicks: Math.min(
+                        prev.signupMilestone.target,
+                        prev.signupMilestone.clicks + acceptedClicks,
+                      ),
+                    }
+                  : prev.signupMilestone,
             }
           : prev,
       );
+      if (res.signupMilestoneReward) {
+        onSignupMilestoneRef.current?.(res.signupMilestoneReward);
+      }
       if (acceptedClicks > 0 && res.combo.tier > comboTierRef.current) {
         window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("medium");
       }

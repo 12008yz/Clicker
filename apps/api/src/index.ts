@@ -11,6 +11,7 @@ import {
 import { authRoutes } from "./routes/auth.js";
 import { meRoutes } from "./routes/me.js";
 import { meAdminMessagingRoutes } from "./routes/me-admin-messaging.js";
+import { meAdminVoucherRoutes } from "./routes/me-admin-vouchers.js";
 import { broadcastMediaRoutes } from "./routes/broadcast-media.js";
 import { healthRoutes } from "./routes/health.js";
 import { gameRoutes } from "./routes/game.js";
@@ -56,6 +57,7 @@ await app.register(cors, {
 await healthRoutes(app);
 await meRoutes(app);
 await meAdminMessagingRoutes(app);
+await meAdminVoucherRoutes(app);
 await broadcastMediaRoutes(app);
 await authRoutes(app, env.BOT_TOKEN);
 await gameRoutes(app);

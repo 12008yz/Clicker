@@ -224,6 +224,10 @@
   opacity: 0.35;
 }
 
+.casino-wallet__xp-row--bonus {
+  margin-top: 8px;
+}
+
 .casino-wallet__xp-row {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -250,6 +254,11 @@
 .game-bar__fill--gold {
   background: linear-gradient(90deg, var(--money-dim) 0%, var(--money) 100%);
   box-shadow: 0 0 10px var(--money-soft);
+}
+
+.game-bar__fill--gems {
+  background: linear-gradient(90deg, #4a7fd4 0%, #8eb9ff 100%);
+  box-shadow: 0 0 10px rgba(120, 170, 255, 0.45);
 }
 
 .casino-wallet__stats {

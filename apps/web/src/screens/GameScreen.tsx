@@ -273,6 +273,33 @@ export function GameScreen({
           </div>
           <span className="casino-wallet__xp-pct">{Math.floor(levelPct)}%</span>
         </div>
+        {me.signupMilestone && !me.signupMilestone.completed ? (
+          <div className="casino-wallet__xp-row casino-wallet__xp-row--bonus">
+            <span className="casino-wallet__xp-label">0.1 GRAM</span>
+            <div
+              className="casino-wallet__xp game-bar"
+              role="progressbar"
+              aria-valuenow={me.signupMilestone.clicks}
+              aria-valuemin={0}
+              aria-valuemax={me.signupMilestone.target}
+              aria-label="Клики до бонуса GRAM"
+            >
+              <div
+                className="game-bar__fill game-bar__fill--gems"
+                style={{
+                  width: `${Math.min(
+                    100,
+                    (me.signupMilestone.clicks / me.signupMilestone.target) *
+                      100,
+                  )}%`,
+                }}
+              />
+            </div>
+            <span className="casino-wallet__xp-pct">
+              {me.signupMilestone.clicks}/{me.signupMilestone.target}
+            </span>
+          </div>
+        ) : null}
         <ul className="casino-wallet__stats" aria-label="Статистика">
           <li>
             <span className="casino-wallet__stat-k">за тап</span>

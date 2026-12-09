@@ -636,6 +636,7 @@ const LOOT_SOURCE_LABELS: Record<string, string> = {
   case_standard: "Клубный кейс",
   chest_weekly: "Сундук недели",
   slot_spin: "Слот",
+  signup_milestone: "Бонус за 250 кликов",
 };
 
 export function lootWinSourceLabel(source: string): string {

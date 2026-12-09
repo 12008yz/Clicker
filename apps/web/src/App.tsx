@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { LegalDocId } from "@tapforge/shared";
+import type { LegalDocId, LootReward } from "@tapforge/shared";
 import { LegalOverlay } from "./components/LegalOverlay";
 import { BottomNav, type Tab } from "./components/BottomNav";
 import { SplashScreen } from "./components/SplashScreen";
@@ -21,6 +21,7 @@ import { ProfileScreen } from "./screens/ProfileScreen";
 import { TabPane } from "./components/TabPane";
 import { WalletHeader } from "./components/WalletHeader";
 import { HomeOnboardingTour } from "./components/HomeOnboardingTour";
+import { LootPrizeReveal } from "./components/LootPrizeReveal";
 import { SLOTS_TAB_ENABLED } from "./lib/features";
 import { isHomeTourCompleted } from "./lib/homeTour";
 import { bootstrapAppSession } from "./lib/appBoot";
@@ -93,6 +94,8 @@ export function App() {
     null,
   );
   const [casesAwaitOpen, setCasesAwaitOpen] = useState(false);
+  const [signupMilestoneReveal, setSignupMilestoneReveal] =
+    useState<LootReward | null>(null);
   const skippedInitialSyncRef = useRef(false);
   const skipNextQuestsFetchRef = useRef(false);
 
@@ -114,6 +117,7 @@ export function App() {
     setMe,
     comboTierRef,
     gameActive: tab === "game",
+    onSignupMilestoneReward: (reward) => setSignupMilestoneReveal(reward),
   });
 
   useEffect(() => {
@@ -511,6 +515,14 @@ export function App() {
         <WithdrawModal
           token={token}
           onClose={() => setWithdrawOpen(false)}
+        />
+      )}
+
+      {signupMilestoneReveal && (
+        <LootPrizeReveal
+          reward={signupMilestoneReveal}
+          sfxOnShow="questComplete"
+          onClose={() => setSignupMilestoneReveal(null)}
         />
       )}
 

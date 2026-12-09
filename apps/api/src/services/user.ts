@@ -13,6 +13,7 @@ import { isDoubleDayActive } from "./game-config-runtime.js";
 import { recordDailyLogin } from "./quests.js";
 import { processPendingStartParam } from "./referral.js";
 import { isAppAdminTelegramId } from "./app-admin.js";
+import { signupMilestoneStatus } from "./signup-milestone.js";
 
 function toMeResponse(
   user: {
@@ -39,6 +40,7 @@ function toMeResponse(
   boosts: MeResponse["boosts"],
   extras: Pick<MeResponse, "doubleDayActive" | "chest" | "equippedCosmetics">,
   energyMods = energyBoostMods(boosts),
+  signupMilestone?: MeResponse["signupMilestone"],
 ): MeResponse {
   return {
     user: {
@@ -71,6 +73,7 @@ function toMeResponse(
       user.profile.lastClickRequestAt?.getTime() ?? null,
     ),
     ...extras,
+    ...(signupMilestone ? { signupMilestone } : {}),
   };
 }
 
@@ -135,7 +138,18 @@ export async function upsertUserFromTelegram(
 export async function getMeByUserId(userId: string): Promise<MeResponse | null> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    include: { profile: true },
+    select: {
+      id: true,
+      telegramId: true,
+      username: true,
+      firstName: true,
+      photoUrl: true,
+      bannedAt: true,
+      fraudSuspect: true,
+      pendingStartParam: true,
+      signupGramBonusGrantedAt: true,
+      profile: true,
+    },
   });
   if (!user || user.bannedAt || !user.profile) return null;
   if (user.pendingStartParam) {
@@ -144,7 +158,22 @@ export async function getMeByUserId(userId: string): Promise<MeResponse | null> 
   await recordDailyLogin(userId);
   const boosts = await getActiveBoosts(userId);
   const extras = await loadMeExtras(userId);
-  return toMeResponse({ ...user, profile: user.profile }, boosts, extras);
+  let milestone: MeResponse["signupMilestone"];
+  if (user.signupGramBonusGrantedAt) {
+    milestone = signupMilestoneStatus(
+      user.profile.totalClicks,
+      user.signupGramBonusGrantedAt,
+    );
+  } else if (!user.fraudSuspect) {
+    milestone = signupMilestoneStatus(user.profile.totalClicks, null);
+  }
+  return toMeResponse(
+    { ...user, profile: user.profile },
+    boosts,
+    extras,
+    energyBoostMods(boosts),
+    milestone,
+  );
 }
 
 export async function ensureMockUser(): Promise<MeResponse> {
@@ -158,9 +187,20 @@ export async function ensureMockUser(): Promise<MeResponse> {
     null,
   );
   if (!user.profile) throw new Error("profile_missing");
+  const userFull = await prisma.user.findUniqueOrThrow({
+    where: { id: user.id },
+    select: {
+      signupGramBonusGrantedAt: true,
+      profile: { select: { totalClicks: true } },
+    },
+  });
   await recordDailyLogin(user.id);
   const boosts = await getActiveBoosts(user.id);
   const extras = await loadMeExtras(user.id);
+  const milestone = signupMilestoneStatus(
+    userFull.profile?.totalClicks ?? 0,
+    userFull.signupGramBonusGrantedAt,
+  );
   return toMeResponse(
     {
       id: user.id,
@@ -172,5 +212,7 @@ export async function ensureMockUser(): Promise<MeResponse> {
     },
     boosts,
     extras,
+    energyBoostMods(boosts),
+    milestone,
   );
 }

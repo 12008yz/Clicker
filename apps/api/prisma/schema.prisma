@@ -16,6 +16,7 @@ model User {
   createdAt         DateTime  @default(now()) @map("created_at")
   bannedAt          DateTime? @map("banned_at")
   fraudSuspect      Boolean   @default(false) @map("fraud_suspect")
+  signupGramBonusGrantedAt DateTime? @map("signup_gram_bonus_granted_at")
   comboAnomalyHits  Int       @default(0) @map("combo_anomaly_hits")
   pendingStartParam String?   @map("pending_start_param")
   profile           Profile?
@@ -61,6 +62,8 @@ model Profile {
   exchangeMintWeekStart DateTime? @db.Date @map("exchange_mint_week_start")
   diamondsMintedThisWeek Int      @default(0) @map("diamonds_minted_this_week")
   welcomeCaseOpenedAt  DateTime? @map("welcome_case_opened_at")
+  /** Успешные тапы через POST /game/click (для бонуса 250 кликов). */
+  totalClicks          Int       @default(0) @map("total_clicks")
 
   @@map("profiles")
 }

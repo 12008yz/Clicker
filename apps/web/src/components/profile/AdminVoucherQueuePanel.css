@@ -1,0 +1,150 @@
+.admin-vouchers {
+  padding: 0 4px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-vouchers__lead {
+  line-height: 1.45;
+  margin: 0;
+}
+
+.admin-vouchers__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-vouchers__refresh {
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.12));
+  background: transparent;
+  color: inherit;
+}
+
+.admin-vouchers__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-vouchers__filter {
+  font-size: 0.75rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.12));
+  background: transparent;
+  color: inherit;
+}
+
+.admin-vouchers__filter.is-on {
+  border-color: var(--accent, #6cb4ff);
+  background: rgba(108, 180, 255, 0.12);
+}
+
+.admin-vouchers__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-vouchers__row {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--panel-elevated, rgba(0, 0, 0, 0.25));
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.08));
+}
+
+.admin-vouchers__row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.admin-vouchers__prize {
+  font-weight: 600;
+}
+
+.admin-vouchers__identity {
+  margin: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-vouchers__line {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.admin-vouchers__label {
+  min-width: 5.5rem;
+}
+
+.admin-vouchers__at {
+  font-size: 0.9rem;
+}
+
+.admin-vouchers__tg-id {
+  font-size: 0.85rem;
+  word-break: break-all;
+}
+
+.admin-vouchers__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.admin-vouchers__btn {
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft, rgba(255, 255, 255, 0.12));
+  background: transparent;
+  color: inherit;
+}
+
+.admin-vouchers__btn--primary {
+  border-color: var(--accent, #6cb4ff);
+  background: rgba(108, 180, 255, 0.16);
+}
+
+.admin-vouchers__skel {
+  height: 120px;
+  border-radius: 12px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: admin-vouchers-shimmer 1.2s infinite linear;
+}
+
+@keyframes admin-vouchers-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+.admin-vouchers__error {
+  margin: 0;
+}

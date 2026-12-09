@@ -454,6 +454,12 @@ export type AdminMessagingSendResult = {
   queued?: boolean;
 };
 
+export async function fetchAdminVoucherQueue(
+  token: string,
+): Promise<import("@tapforge/shared").AdminVoucherQueueResponse> {
+  return api("/me/admin/voucher-queue", { token });
+}
+
 export async function fetchAdminMessagingStats(
   token: string,
 ): Promise<AdminMessagingStats> {

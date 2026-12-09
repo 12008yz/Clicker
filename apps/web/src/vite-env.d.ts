@@ -24,6 +24,7 @@ interface Window {
         };
       };
       openInvoice: (url: string, callback?: (status: string) => void) => void;
+      openTelegramLink?: (url: string) => void;
       HapticFeedback?: {
         impactOccurred: (style: "light" | "medium" | "heavy") => void;
       };
