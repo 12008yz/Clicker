@@ -3,7 +3,9 @@ import {
   REFERRAL_REWARD_STREAK_DAYS,
   REFERRAL_REWARDS_MAX_PER_MONTH,
   REFERRAL_START_PREFIX,
+  type ReferralInviteStatus,
   type ReferralLinkResponse,
+  type ReferralMeResponse,
 } from "@tapforge/shared";
 import { gameDateFromKey, gameDateKey } from "@tapforge/shared";
 import { env } from "../config/env.js";
@@ -13,6 +15,71 @@ import { ensureCosmeticsSeeded } from "./cosmetics-seed.js";
 
 const REFERRAL_HINT =
   "Приведи друга — получите косметику, когда друг будет играть несколько дней подряд.";
+
+function refereeDisplayName(user: {
+  firstName: string | null;
+  username: string | null;
+}): string {
+  const name = user.firstName?.trim();
+  if (name) return name;
+  if (user.username) return `@${user.username}`;
+  return "Игрок";
+}
+
+function inviteStatus(
+  rewardedAt: Date | null,
+  streakDays: number,
+): ReferralInviteStatus {
+  if (rewardedAt) return "rewarded";
+  if (streakDays >= REFERRAL_REWARD_STREAK_DAYS) return "qualified";
+  return "pending";
+}
+
+export async function getReferralMe(userId: string): Promise<ReferralMeResponse> {
+  await ensureCosmeticsSeeded();
+  const cosmetic = await prisma.cosmetic.findUnique({
+    where: { id: REFERRAL_REWARD_COSMETIC_ID },
+    select: { title: true },
+  });
+
+  const [rows, invitedTotal, rewardsThisMonth] = await Promise.all([
+    prisma.referral.findMany({
+      where: { referrerId: userId },
+      orderBy: { createdAt: "desc" },
+      take: 60,
+      include: {
+        referee: {
+          select: {
+            firstName: true,
+            username: true,
+            profile: { select: { streakDays: true } },
+          },
+        },
+      },
+    }),
+    prisma.referral.count({ where: { referrerId: userId } }),
+    referrerRewardsThisMonth(userId),
+  ]);
+
+  return {
+    invitedTotal,
+    rewardsThisMonth,
+    rewardsMaxPerMonth: REFERRAL_REWARDS_MAX_PER_MONTH,
+    rewardStreakDays: REFERRAL_REWARD_STREAK_DAYS,
+    rewardTitle: cosmetic?.title ?? "Рамка: Союзник",
+    invites: rows.map((r) => {
+      const streakDays = r.referee.profile?.streakDays ?? 0;
+      return {
+        id: r.id,
+        displayName: refereeDisplayName(r.referee),
+        joinedAt: r.createdAt.toISOString(),
+        streakDays,
+        status: inviteStatus(r.rewardedAt, streakDays),
+        rewardedAt: r.rewardedAt?.toISOString() ?? null,
+      };
+    }),
+  };
+}
 
 export async function getReferralLink(userId: string): Promise<ReferralLinkResponse> {
   const startParam = `${REFERRAL_START_PREFIX}${userId}`;

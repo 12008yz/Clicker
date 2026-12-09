@@ -10,6 +10,7 @@ import type {
   LeaderboardWeekResponse,
   CosmeticItem,
   ReferralLinkResponse,
+  ReferralMeResponse,
   ShareInvitePreparedResponse,
   ClanMeResponse,
   ClanLeaderboardResponse,
@@ -273,6 +274,10 @@ export async function patchCosmeticEquipped(
 
 export async function fetchReferralLink(token: string): Promise<ReferralLinkResponse> {
   return api<ReferralLinkResponse>("/referral/link", { token });
+}
+
+export async function fetchReferralMe(token: string): Promise<ReferralMeResponse> {
+  return api<ReferralMeResponse>("/referral/me", { token });
 }
 
 export async function fetchShareInvitePrepared(

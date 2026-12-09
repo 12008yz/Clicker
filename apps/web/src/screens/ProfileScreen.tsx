@@ -6,6 +6,7 @@ import type {
   LootReward,
   MeResponse,
   ReferralLinkResponse,
+  ReferralMeResponse,
 } from "@tapforge/shared";
 import {
   buildCaseRouletteSequence,
@@ -18,6 +19,7 @@ import {
   fetchCosmetics,
   fetchMe,
   fetchReferralLink,
+  fetchReferralMe,
   fetchShareInvitePrepared,
   joinClan,
   leaveClan,
@@ -37,7 +39,9 @@ import {
   SparklesIcon,
 } from "../components/profile/ProfileIcons";
 import { AdminBroadcastPanel } from "../components/profile/AdminBroadcastPanel";
+import { ProfileInvitePanel } from "../components/profile/ProfileInvitePanel";
 import { ProfileSheet } from "../components/profile/ProfileSheet";
+import { CoinIcon } from "../components/CoinIcon";
 import { CaseOpenRoulette } from "../components/CaseOpenRoulette";
 import { LootPrizeReveal } from "../components/LootPrizeReveal";
 import { rankLabel } from "../lib/rankLabel";
@@ -82,6 +86,11 @@ export function ProfileScreen({ token, me, onMe }: Props) {
   );
   const pendingChestRef = useRef<ChestClaimResponse | null>(null);
   const [referral, setReferral] = useState<ReferralLinkResponse | null>(null);
+  const [referralMe, setReferralMe] = useState<ReferralMeResponse | null>(
+    null,
+  );
+  const [copyHint, setCopyHint] = useState<string | null>(null);
+  const [clanCopyHint, setClanCopyHint] = useState<string | null>(null);
   const [clan, setClan] = useState<ClanMeResponse | null>(null);
   const [clanCode, setClanCode] = useState("");
   const [clanBusy, setClanBusy] = useState(false);
@@ -102,6 +111,11 @@ export function ProfileScreen({ token, me, onMe }: Props) {
       setClan(clanMe);
     } finally {
       setLoading(false);
+    }
+    try {
+      setReferralMe(await fetchReferralMe(token));
+    } catch {
+      setReferralMe(null);
     }
   }, [token]);
 
@@ -145,6 +159,26 @@ export function ProfileScreen({ token, me, onMe }: Props) {
     : equippedOwned > 0
       ? `${equippedOwned} надето`
       : "Рамки и титулы";
+
+  const inviteHint =
+    referralMe == null
+      ? "Ссылка для друзей"
+      : referralMe.invitedTotal > 0
+        ? `${referralMe.invitedTotal} пригл.`
+        : "Получи рамку за друга";
+
+  const frameCosmetics = useMemo(
+    () => catalog.filter((c) => c.kind === "frame"),
+    [catalog],
+  );
+  const titleCosmetics = useMemo(
+    () => catalog.filter((c) => c.kind === "title"),
+    [catalog],
+  );
+  const otherCosmetics = useMemo(
+    () => catalog.filter((c) => c.kind !== "frame" && c.kind !== "title"),
+    [catalog],
+  );
 
   const onEquip = async (cosmeticId: string, equipped: boolean) => {
     setBusy(cosmeticId);
@@ -222,6 +256,28 @@ export function ProfileScreen({ token, me, onMe }: Props) {
     window.location.hash = `#legal/${kind}`;
   };
 
+  const copyInviteLink = useCallback(async () => {
+    if (!referral) return;
+    const url = referral.botStartUrl ?? referral.webAppUrl;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopyHint("Ссылка скопирована");
+    } catch {
+      setCopyHint("Не удалось скопировать — зажми ссылку вручную");
+    }
+    window.setTimeout(() => setCopyHint(null), 2800);
+  }, [referral]);
+
+  const copyClanCode = useCallback(async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setClanCopyHint("Код скопирован");
+    } catch {
+      setClanCopyHint("Не удалось скопировать");
+    }
+    window.setTimeout(() => setClanCopyHint(null), 2800);
+  }, []);
+
   const shareInvite = async () => {
     const tg = window.Telegram?.WebApp;
     const canShare =
@@ -279,8 +335,11 @@ export function ProfileScreen({ token, me, onMe }: Props) {
         </div>
 
         <div className="profile-page__stats">
-          <div className="profile-page__stat profile-page__stat--wide">
-            <span className="profile-page__stat-value">{coinsFmt}</span>
+          <div className="profile-page__stat">
+            <span className="profile-page__stat-value profile-page__stat-value--coins">
+              <CoinIcon size="sm" />
+              {coinsFmt}
+            </span>
             <span className="profile-page__stat-label">золото</span>
           </div>
           <div className="profile-page__stat">
@@ -311,7 +370,7 @@ export function ProfileScreen({ token, me, onMe }: Props) {
             <ProfileMenuRow
               icon={<ShareIcon />}
               label="Пригласить друга"
-              hint={referral ? "Карточка в чат Telegram" : "Ссылка бота"}
+              hint={inviteHint}
               onClick={() => {
                 setShareError(null);
                 setSheet("invite");
@@ -366,39 +425,21 @@ export function ProfileScreen({ token, me, onMe }: Props) {
       <ProfileSheet
         open={sheet === "invite"}
         title="Пригласить друга"
-        onClose={() => setSheet(null)}
+        size="tall"
+        onClose={() => {
+          setSheet(null);
+          setCopyHint(null);
+        }}
       >
-        {referral ? (
-          <>
-            <p className="muted small">{referral.hint}</p>
-            {referral.botStartUrl ? (
-              <p className="profile-sheet__link-row small">
-                <a href={referral.botStartUrl} target="_blank" rel="noreferrer">
-                  Ссылка для Telegram
-                </a>
-              </p>
-            ) : (
-              <p className="muted small">
-                Параметр: <code>{referral.startParam}</code>
-              </p>
-            )}
-            <button
-              type="button"
-              className="btn-primary profile-sheet__cta"
-              disabled={shareBusy}
-              onClick={() => void shareInvite()}
-            >
-              {shareBusy ? "Готовим…" : "Поделиться карточкой в чат"}
-            </button>
-            {shareError ? (
-              <p className="error small" role="alert">
-                {shareError}
-              </p>
-            ) : null}
-          </>
-        ) : (
-          <p className="muted small">Загрузка ссылки…</p>
-        )}
+        <ProfileInvitePanel
+          link={referral}
+          stats={referralMe}
+          shareBusy={shareBusy}
+          shareError={shareError}
+          copyHint={copyHint}
+          onShare={() => void shareInvite()}
+          onCopyLink={() => void copyInviteLink()}
+        />
       </ProfileSheet>
 
       <ProfileSheet
@@ -411,9 +452,24 @@ export function ProfileScreen({ token, me, onMe }: Props) {
             <p>
               <strong>{clan.clan.title}</strong>
             </p>
-            <p className="muted small">
-              Код {clan.clan.code} · {clan.clan.memberCount} участников
-            </p>
+            <div className="profile-clan-code-row">
+              <p className="muted small">
+                Код <strong>{clan.clan.code}</strong> · {clan.clan.memberCount}{" "}
+                участников
+              </p>
+              <button
+                type="button"
+                className="btn-ghost profile-clan-code-row__copy"
+                onClick={() => void copyClanCode(clan.clan!.code)}
+              >
+                Копировать
+              </button>
+            </div>
+            {clanCopyHint ? (
+              <p className="profile-invite__copy-hint small" role="status">
+                {clanCopyHint}
+              </p>
+            ) : null}
             <button
               type="button"
               className="btn-ghost profile-sheet__cta"
@@ -436,8 +492,7 @@ export function ProfileScreen({ token, me, onMe }: Props) {
         ) : (
           <>
             <p className="muted small">
-              Вступи по коду (тест: FORGE1 / FORGE2) или через{" "}
-              <code>chat_test1</code> в start.
+              Попроси код у друзей в клане или вступи по ссылке из чата.
             </p>
             <div className="profile-join-row">
               <input
@@ -547,28 +602,28 @@ export function ProfileScreen({ token, me, onMe }: Props) {
         ) : catalog.length === 0 ? (
           <p className="muted small">Пока ничего нет — забирай награды в игре.</p>
         ) : (
-          <ul className="profile-cosmetics">
-            {catalog.map((c) => (
-              <li key={c.id} className="profile-cosmetics__item glass-card">
-                <div className="profile-cosmetics__copy">
-                  <strong>{c.title}</strong>
-                  <p className="muted small">{c.description}</p>
-                </div>
-                {c.owned ? (
-                  <button
-                    type="button"
-                    className="profile-cosmetics__action"
-                    disabled={busy === c.id}
-                    onClick={() => void onEquip(c.id, !c.equipped)}
-                  >
-                    {c.equipped ? "Снять" : "Надеть"}
-                  </button>
-                ) : (
-                  <span className="muted small">Не получено</span>
-                )}
-              </li>
-            ))}
-          </ul>
+          <div className="profile-cosmetics-groups">
+            <CosmeticGroup
+              title="Рамки"
+              items={frameCosmetics}
+              busy={busy}
+              onEquip={onEquip}
+            />
+            <CosmeticGroup
+              title="Титулы"
+              items={titleCosmetics}
+              busy={busy}
+              onEquip={onEquip}
+            />
+            {otherCosmetics.length > 0 ? (
+              <CosmeticGroup
+                title="Другое"
+                items={otherCosmetics}
+                busy={busy}
+                onEquip={onEquip}
+              />
+            ) : null}
+          </div>
         )}
       </ProfileSheet>
 
@@ -604,5 +659,53 @@ export function ProfileScreen({ token, me, onMe }: Props) {
         </div>
       </ProfileSheet>
     </>
+  );
+}
+
+function CosmeticGroup({
+  title,
+  items,
+  busy,
+  onEquip,
+}: {
+  title: string;
+  items: CosmeticItem[];
+  busy: string | null;
+  onEquip: (id: string, equipped: boolean) => void;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <section className="profile-cosmetics-group">
+      <h3 className="profile-cosmetics-group__title">{title}</h3>
+      <ul className="profile-cosmetics">
+        {items.map((c) => (
+          <li key={c.id} className="profile-cosmetics__item glass-card">
+            <div className="profile-cosmetics__copy">
+              <strong>{c.title}</strong>
+              <p className="muted small">{c.description}</p>
+            </div>
+            {c.owned ? (
+              <button
+                type="button"
+                className={[
+                  "profile-cosmetics__action",
+                  c.equipped ? "profile-cosmetics__action--on" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                disabled={busy === c.id}
+                onClick={() => void onEquip(c.id, !c.equipped)}
+              >
+                {c.equipped ? "Надето" : "Надеть"}
+              </button>
+            ) : (
+              <span className="profile-cosmetics__locked muted small">
+                Не получено
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

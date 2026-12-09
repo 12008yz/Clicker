@@ -11,6 +11,26 @@ export type ReferralLinkResponse = {
   hint: string;
 };
 
+export type ReferralInviteStatus = "pending" | "qualified" | "rewarded";
+
+export type ReferralInviteEntry = {
+  id: string;
+  displayName: string;
+  joinedAt: string;
+  streakDays: number;
+  status: ReferralInviteStatus;
+  rewardedAt: string | null;
+};
+
+export type ReferralMeResponse = {
+  invitedTotal: number;
+  rewardsThisMonth: number;
+  rewardsMaxPerMonth: number;
+  rewardStreakDays: number;
+  rewardTitle: string;
+  invites: ReferralInviteEntry[];
+};
+
 export type ClanSummary = {
   id: string;
   title: string;
