@@ -148,12 +148,22 @@ export function comboBadgeColor(mult: number): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
-/** CSS-переменные для кнопки тапа и свечения сцены (в такт бейджу combo). */
+const CHIP_BASE_RED = { r: 248, g: 113, b: 113 };
+const CHIP_COMBO_PURPLE = { r: 124, g: 58, b: 237 };
+
+/** Цвет фишки: красный → фиолетовый к пику комбо (бейдж combo — отдельная палитра). */
+function comboChipColorRgb(mult: number): { r: number; g: number; b: number } {
+  const t = Math.max(0, Math.min(1, (mult - 1) / (COMBO_MAX_MULT - 1)));
+  const eased = t * t;
+  return mixRgb(CHIP_BASE_RED, CHIP_COMBO_PURPLE, eased);
+}
+
+/** CSS-переменные для кнопки тапа и свечения сцены. */
 export function comboTapChipCssVars(
   displayMult: number,
 ): Record<string, string> | undefined {
   if (displayMult <= 1.001) return undefined;
-  const c = comboColorRgb(displayMult);
+  const c = comboChipColorRgb(displayMult);
   const light = mixRgb(c, { r: 255, g: 255, b: 255 }, 0.38);
   const dark = mixRgb(c, { r: 0, g: 0, b: 0 }, 0.42);
   return {
