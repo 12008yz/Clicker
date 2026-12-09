@@ -22,11 +22,14 @@
 
 .loot-prize-card {
   position: relative;
+  z-index: 1;
   width: min(100%, 320px);
   padding: 20px 16px 16px;
-  overflow: hidden;
+  /* overflow: hidden обрезало __shine и drop-shadow на 1–2 кадра при входе (iOS WebView) */
+  overflow: visible;
   text-align: center;
   border-radius: var(--radius-lg);
+  isolation: isolate;
   background: linear-gradient(
     165deg,
     rgba(40, 62, 110, 0.98) 0%,
@@ -50,6 +53,16 @@
 .loot-prize-overlay--visible .loot-prize-card {
   opacity: 1;
   transform: translateY(0) scale(1);
+}
+
+.loot-prize-card__kicker,
+.loot-prize-card__icon,
+.loot-prize-card__title,
+.loot-prize-card__hint,
+.loot-withdraw,
+.loot-prize-card__actions {
+  position: relative;
+  z-index: 1;
 }
 
 .loot-prize-card__kicker {
@@ -84,14 +97,22 @@
 
 .loot-prize-card__shine {
   position: absolute;
-  inset: -40% -20% auto;
-  height: 55%;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
   background: radial-gradient(
-    ellipse at 50% 0%,
-    rgba(120, 200, 255, 0.22) 0%,
-    transparent 68%
+    ellipse 95% 72% at 50% 8%,
+    rgba(120, 200, 255, 0.26) 0%,
+    rgba(120, 200, 255, 0.08) 42%,
+    transparent 72%
   );
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.55s ease 0.18s;
+}
+
+.loot-prize-overlay--visible .loot-prize-card__shine {
+  opacity: 1;
 }
 
 .loot-prize-card__coin {

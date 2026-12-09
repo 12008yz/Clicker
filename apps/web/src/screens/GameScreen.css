@@ -511,14 +511,35 @@
 }
 
 .casino-play {
+  position: relative;
+  z-index: 2;
   flex-shrink: 0;
+  overflow: visible;
+}
+
+.game-screen--casino .casino-wallet--near-play {
+  position: relative;
+  z-index: 1;
 }
 
 .game-screen--casino .casino-wallet--near-play + .casino-play {
   margin-top: 0;
 }
 
+.casino-play__ambience {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1.25rem;
+  bottom: 4.25rem;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
 .casino-play__head {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -543,6 +564,7 @@
 
 .casino-play__stage {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -552,18 +574,16 @@
   border-radius: var(--radius-md);
   background: transparent;
   border: none;
-  isolation: isolate;
-  overflow: hidden;
-  contain: paint;
+  overflow: visible;
 }
 
 .casino-play__glow {
   position: absolute;
   left: 50%;
-  top: 48%;
+  top: 50%;
   transform: translate(-50%, -50%);
-  width: min(72vw, 220px);
-  height: min(72vw, 220px);
+  width: min(88vw, 280px);
+  height: min(88vw, 280px);
   border-radius: 50%;
   background: radial-gradient(
     circle,
@@ -575,7 +595,7 @@
   transition: background 0.5s ease;
 }
 
-.casino-play__stage--combo .casino-play__glow {
+.casino-play--combo .casino-play__glow {
   background: radial-gradient(
     circle,
     rgba(var(--chip-combo-rgb), 0.28) 0%,
@@ -601,7 +621,7 @@
     box-shadow 0.5s ease;
 }
 
-.casino-play__stage--combo .casino-play__pulse {
+.casino-play--combo .casino-play__pulse {
   border-color: rgba(var(--chip-combo-rgb), 0.45);
   box-shadow: 0 0 28px rgba(var(--chip-combo-rgb), 0.22);
 }
@@ -638,8 +658,7 @@
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  overflow: hidden;
-  contain: layout paint;
+  overflow: visible;
 }
 
 .casino-chip-btn:disabled {
@@ -671,7 +690,7 @@
     0 0 40px rgba(248, 113, 113, 0.2);
 }
 
-.casino-play__stage--combo .casino-chip-btn__face {
+.casino-play--combo .casino-chip-btn__face {
   background: linear-gradient(
     160deg,
     var(--chip-combo-light) 0%,
@@ -723,7 +742,7 @@
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.1);
 }
 
-.casino-play__stage:has(.casino-chip-btn--tired) .casino-play__pulse {
+.casino-play:has(.casino-chip-btn--tired) .casino-play__pulse {
   opacity: 0.15;
   animation: none;
 }
@@ -737,6 +756,8 @@
 }
 
 .casino-play__actions {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;

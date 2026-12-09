@@ -287,22 +287,25 @@ export function GameScreen({
         </ul>
       </div>
 
-      <section className="casino-play game-panel" aria-label="Быстрая игра">
+      <section
+        className={[
+          "casino-play game-panel",
+          comboChipStyle ? "casino-play--combo" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        style={comboChipStyle}
+        aria-label="Быстрая игра"
+      >
         <div className="casino-play__head">
           <p className="casino-play__label">Быстрый тап</p>
           <span className="casino-play__hint muted small">{tapHint}</span>
         </div>
-        <div
-          className={[
-            "casino-play__stage",
-            comboChipStyle ? "casino-play__stage--combo" : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          style={comboChipStyle}
-        >
-          <div className="casino-play__glow" aria-hidden />
-          <div className="casino-play__pulse" aria-hidden />
+        <div className="casino-play__ambience" aria-hidden>
+          <div className="casino-play__glow" />
+          <div className="casino-play__pulse" />
+        </div>
+        <div className="casino-play__stage">
           {tapFloats.map((f, i) => (
             <p
               key={f.id}
