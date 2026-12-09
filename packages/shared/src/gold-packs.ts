@@ -29,6 +29,7 @@ export const VOUCHER_LIABILITY_STARS: Record<LootVoucherId, number> = {
   stars_voucher: 20,
   gift_voucher: 45,
   gram_voucher: 65,
+  premium_voucher: 280,
 };
 
 /** Доля купленного золота, уходящая в колесо (остальное — кейсы). */

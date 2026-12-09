@@ -9,12 +9,14 @@ import {
   LOOT_CASE_COINS_LOW,
   LOOT_CASE_STANDARD_COST_COINS,
   LOOT_CASE_STANDARD_ID,
+  LOOT_CASE_VOUCHER_IDS,
   LOOT_CASE_WELCOME_ID,
   LOOT_STANDARD_CASE_TIERS,
   LOOT_WELCOME_CASE_COINS_HIGH,
   LOOT_WELCOME_CASE_COINS_LOW,
   LOOT_WHEEL_COST_COINS,
   LOOT_WHEEL_SEGMENTS,
+  LOOT_WHEEL_VOUCHER_IDS,
   LOOT_WELCOME_CASE_TIERS,
   lootCaseCoinsExpected,
   lootWheelCoinsExpected,
@@ -24,7 +26,26 @@ import {
   wheelSegmentIndex,
   isLootRewardWithdrawable,
   lootWithdrawUi,
+  lootWinToReward,
+  lootVoucherEmoji,
 } from "./loot.js";
+
+describe("lootWinToReward", () => {
+  it("maps voucher emoji including Premium", () => {
+    assert.equal(lootVoucherEmoji("premium_voucher"), "👑");
+    const reward = lootWinToReward({
+      id: "1",
+      rewardKind: "voucher",
+      rewardTitle: "Premium 1 мес",
+      voucherId: "premium_voucher",
+      coinsAwarded: null,
+      source: "wheel_spin",
+      createdAt: new Date().toISOString(),
+    });
+    assert.equal(reward.emoji, "👑");
+    assert.equal(reward.voucherId, "premium_voucher");
+  });
+});
 
 describe("loot withdraw rules", () => {
   it("only vouchers are withdrawable", () => {
@@ -114,6 +135,38 @@ describe("rollCase", () => {
       const v = Number(t.reward.coins);
       assert.ok(v >= min && v <= max, t.id);
     }
+  });
+});
+
+function voucherIdsInCaseTiers(
+  tiers: typeof LOOT_STANDARD_CASE_TIERS,
+): Set<string> {
+  const ids = new Set<string>();
+  for (const t of tiers) {
+    if (t.reward.kind === "voucher" && t.reward.voucherId) {
+      ids.add(t.reward.voucherId);
+    }
+  }
+  return ids;
+}
+
+describe("loot voucher pools", () => {
+  it("club case includes every voucher type", () => {
+    const ids = voucherIdsInCaseTiers(LOOT_STANDARD_CASE_TIERS);
+    for (const id of LOOT_CASE_VOUCHER_IDS) {
+      assert.ok(ids.has(id), id);
+    }
+  });
+
+  it("wheel has Stars, GRAM, Premium only (no gift)", () => {
+    const wheelVouchers = LOOT_WHEEL_SEGMENTS.filter(
+      (s) => s.kind === "voucher",
+    ).map((s) => s.voucherId);
+    assert.deepEqual(
+      [...new Set(wheelVouchers)].sort(),
+      [...LOOT_WHEEL_VOUCHER_IDS].sort(),
+    );
+    assert.equal(wheelVouchers.includes("gift_voucher"), false);
   });
 });
 

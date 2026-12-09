@@ -20,7 +20,26 @@ export const LOOT_WELCOME_CASE_COINS_HIGH = "720";
 
 export type LootRewardKind = "coins" | "voucher";
 
-export type LootVoucherId = "stars_voucher" | "gift_voucher" | "gram_voucher";
+export type LootVoucherId =
+  | "stars_voucher"
+  | "gift_voucher"
+  | "gram_voucher"
+  | "premium_voucher";
+
+/** Все ваучеры, которые могут выпасть в клубном кейсе. */
+export const LOOT_CASE_VOUCHER_IDS: LootVoucherId[] = [
+  "stars_voucher",
+  "gift_voucher",
+  "gram_voucher",
+  "premium_voucher",
+];
+
+/** Ваучеры на колесе (без подарка — только Stars, GRAM, Premium). */
+export const LOOT_WHEEL_VOUCHER_IDS: LootVoucherId[] = [
+  "stars_voucher",
+  "gram_voucher",
+  "premium_voucher",
+];
 
 export type LootReward = {
   kind: LootRewardKind;
@@ -35,6 +54,7 @@ const LOOT_REDEEMABLE_VOUCHERS: LootVoucherId[] = [
   "stars_voucher",
   "gift_voucher",
   "gram_voucher",
+  "premium_voucher",
 ];
 
 export function isLootVoucherRedeemable(reward: LootReward): boolean {
@@ -50,6 +70,21 @@ export function isLootRewardWithdrawable(reward: LootReward): boolean {
   return reward.kind === "voucher";
 }
 
+export function lootVoucherEmoji(voucherId: LootVoucherId): string {
+  switch (voucherId) {
+    case "stars_voucher":
+      return "⭐";
+    case "gift_voucher":
+      return "🎁";
+    case "gram_voucher":
+      return "💎";
+    case "premium_voucher":
+      return "👑";
+    default:
+      return "🎁";
+  }
+}
+
 export function lootVoucherWithdrawLabel(voucherId: LootVoucherId): string {
   switch (voucherId) {
     case "stars_voucher":
@@ -58,6 +93,8 @@ export function lootVoucherWithdrawLabel(voucherId: LootVoucherId): string {
       return "Вывести подарок";
     case "gram_voucher":
       return "Вывести GRAM";
+    case "premium_voucher":
+      return "Оформить Premium";
     default:
       return "Вывести";
   }
@@ -109,12 +146,14 @@ export type LootWheelSegment = LootReward & {
 
 /**
  * Сегменты колеса. Средний возврат монет ≪ цены спина (см. lootWheelCoinsExpected).
- * Ваучеры без монет в балансе — «мечта», основа экономики на монетных проигрышах.
+ * Премиум-ваучеры: Stars, GRAM, Premium (1 мес) — редко; подарок только в кейсах.
  */
+const WHEEL_COIN_WEIGHT_SCALE = 4;
+
 export const LOOT_WHEEL_SEGMENTS: LootWheelSegment[] = [
   {
     id: "w_coins_15",
-    weight: 26,
+    weight: 26 * WHEEL_COIN_WEIGHT_SCALE,
     kind: "coins",
     title: "15 монет",
     emoji: "🪙",
@@ -122,7 +161,7 @@ export const LOOT_WHEEL_SEGMENTS: LootWheelSegment[] = [
   },
   {
     id: "w_coins_30",
-    weight: 22,
+    weight: 22 * WHEEL_COIN_WEIGHT_SCALE,
     kind: "coins",
     title: "30 монет",
     emoji: "🪙",
@@ -130,7 +169,7 @@ export const LOOT_WHEEL_SEGMENTS: LootWheelSegment[] = [
   },
   {
     id: "w_coins_55",
-    weight: 18,
+    weight: 18 * WHEEL_COIN_WEIGHT_SCALE,
     kind: "coins",
     title: "55 монет",
     emoji: "💰",
@@ -138,7 +177,7 @@ export const LOOT_WHEEL_SEGMENTS: LootWheelSegment[] = [
   },
   {
     id: "w_coins_95",
-    weight: 14,
+    weight: 14 * WHEEL_COIN_WEIGHT_SCALE,
     kind: "coins",
     title: "95 монет",
     emoji: "💰",
@@ -146,7 +185,7 @@ export const LOOT_WHEEL_SEGMENTS: LootWheelSegment[] = [
   },
   {
     id: "w_coins_140",
-    weight: 9,
+    weight: 9 * WHEEL_COIN_WEIGHT_SCALE,
     kind: "coins",
     title: "140 монет",
     emoji: "✨",
@@ -154,7 +193,7 @@ export const LOOT_WHEEL_SEGMENTS: LootWheelSegment[] = [
   },
   {
     id: "w_coins_220",
-    weight: 5,
+    weight: 5 * WHEEL_COIN_WEIGHT_SCALE,
     kind: "coins",
     title: "220 монет",
     emoji: "✨",
@@ -162,7 +201,7 @@ export const LOOT_WHEEL_SEGMENTS: LootWheelSegment[] = [
   },
   {
     id: "w_coins_400",
-    weight: 2,
+    weight: 2 * WHEEL_COIN_WEIGHT_SCALE,
     kind: "coins",
     title: "400 монет",
     emoji: "💎",
@@ -170,19 +209,27 @@ export const LOOT_WHEEL_SEGMENTS: LootWheelSegment[] = [
   },
   {
     id: "w_stars_ticket",
-    weight: 3,
+    weight: 2,
     kind: "voucher",
-    title: "Заявка: Stars",
+    title: "Telegram Stars",
     emoji: "⭐",
     voucherId: "stars_voucher",
   },
   {
-    id: "w_gift_ticket",
+    id: "w_gram_ticket",
     weight: 1,
     kind: "voucher",
-    title: "Заявка: подарок",
-    emoji: "🎁",
-    voucherId: "gift_voucher",
+    title: "GRAM",
+    emoji: "💎",
+    voucherId: "gram_voucher",
+  },
+  {
+    id: "w_premium_ticket",
+    weight: 1,
+    kind: "voucher",
+    title: "Premium 1 мес",
+    emoji: "👑",
+    voucherId: "premium_voucher",
   },
 ];
 
@@ -192,11 +239,14 @@ export type LootCaseTier = {
   reward: LootReward;
 };
 
+const WELCOME_COIN_WEIGHT_SCALE = 3;
+const STANDARD_COIN_WEIGHT_SCALE = 4;
+
 /** Ежедневный стартовый кейс (раз в сутки MSK). */
 export const LOOT_WELCOME_CASE_TIERS: LootCaseTier[] = [
   {
     id: "welcome_coins_90",
-    weight: 32,
+    weight: 32 * WELCOME_COIN_WEIGHT_SCALE,
     reward: {
       kind: "coins",
       title: "90 золота",
@@ -206,7 +256,7 @@ export const LOOT_WELCOME_CASE_TIERS: LootCaseTier[] = [
   },
   {
     id: "welcome_coins_160",
-    weight: 26,
+    weight: 26 * WELCOME_COIN_WEIGHT_SCALE,
     reward: {
       kind: "coins",
       title: "160 золота",
@@ -216,7 +266,7 @@ export const LOOT_WELCOME_CASE_TIERS: LootCaseTier[] = [
   },
   {
     id: "welcome_coins_280",
-    weight: 20,
+    weight: 20 * WELCOME_COIN_WEIGHT_SCALE,
     reward: {
       kind: "coins",
       title: "280 золота",
@@ -226,7 +276,7 @@ export const LOOT_WELCOME_CASE_TIERS: LootCaseTier[] = [
   },
   {
     id: "welcome_coins_450",
-    weight: 12,
+    weight: 12 * WELCOME_COIN_WEIGHT_SCALE,
     reward: {
       kind: "coins",
       title: "450 золота",
@@ -236,7 +286,7 @@ export const LOOT_WELCOME_CASE_TIERS: LootCaseTier[] = [
   },
   {
     id: "welcome_coins_720",
-    weight: 6,
+    weight: 6 * WELCOME_COIN_WEIGHT_SCALE,
     reward: {
       kind: "coins",
       title: "720 золота",
@@ -249,7 +299,7 @@ export const LOOT_WELCOME_CASE_TIERS: LootCaseTier[] = [
     weight: 2,
     reward: {
       kind: "voucher",
-      title: "Заявка: Stars",
+      title: "Telegram Stars",
       emoji: "⭐",
       voucherId: "stars_voucher",
     },
@@ -259,7 +309,7 @@ export const LOOT_WELCOME_CASE_TIERS: LootCaseTier[] = [
     weight: 1,
     reward: {
       kind: "voucher",
-      title: "Заявка: подарок",
+      title: "Подарок Telegram",
       emoji: "🎁",
       voucherId: "gift_voucher",
     },
@@ -269,18 +319,28 @@ export const LOOT_WELCOME_CASE_TIERS: LootCaseTier[] = [
     weight: 1,
     reward: {
       kind: "voucher",
-      title: "Заявка: GRAM",
+      title: "GRAM",
       emoji: "💎",
       voucherId: "gram_voucher",
     },
   },
+  {
+    id: "welcome_premium",
+    weight: 1,
+    reward: {
+      kind: "voucher",
+      title: "Premium 1 мес",
+      emoji: "👑",
+      voucherId: "premium_voucher",
+    },
+  },
 ];
 
-/** Платный клубный кейс (цена LOOT_CASE_STANDARD_COST_COINS). RTP монет ~62%. */
+/** Платный клубный кейс — полный пул (монеты + все ваучеры). RTP монет ~62%. */
 export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
   {
     id: "std_coins_90",
-    weight: 28,
+    weight: 28 * STANDARD_COIN_WEIGHT_SCALE,
     reward: {
       kind: "coins",
       title: "90 золота",
@@ -290,7 +350,7 @@ export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
   },
   {
     id: "std_coins_180",
-    weight: 22,
+    weight: 22 * STANDARD_COIN_WEIGHT_SCALE,
     reward: {
       kind: "coins",
       title: "180 золота",
@@ -300,7 +360,7 @@ export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
   },
   {
     id: "std_coins_350",
-    weight: 18,
+    weight: 18 * STANDARD_COIN_WEIGHT_SCALE,
     reward: {
       kind: "coins",
       title: "350 золота",
@@ -310,7 +370,7 @@ export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
   },
   {
     id: "std_coins_720",
-    weight: 12,
+    weight: 12 * STANDARD_COIN_WEIGHT_SCALE,
     reward: {
       kind: "coins",
       title: "720 золота",
@@ -320,7 +380,7 @@ export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
   },
   {
     id: "std_coins_1400",
-    weight: 8,
+    weight: 8 * STANDARD_COIN_WEIGHT_SCALE,
     reward: {
       kind: "coins",
       title: "1 400 золота",
@@ -330,7 +390,7 @@ export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
   },
   {
     id: "std_coins_2800",
-    weight: 4,
+    weight: 4 * STANDARD_COIN_WEIGHT_SCALE,
     reward: {
       kind: "coins",
       title: "2 800 золота",
@@ -340,7 +400,7 @@ export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
   },
   {
     id: "std_coins_5600",
-    weight: 1,
+    weight: 1 * STANDARD_COIN_WEIGHT_SCALE,
     reward: {
       kind: "coins",
       title: "5 600 золота",
@@ -350,10 +410,10 @@ export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
   },
   {
     id: "std_stars",
-    weight: 4,
+    weight: 3,
     reward: {
       kind: "voucher",
-      title: "Заявка: Stars",
+      title: "Telegram Stars",
       emoji: "⭐",
       voucherId: "stars_voucher",
     },
@@ -363,7 +423,7 @@ export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
     weight: 2,
     reward: {
       kind: "voucher",
-      title: "Заявка: подарок",
+      title: "Подарок Telegram",
       emoji: "🎁",
       voucherId: "gift_voucher",
     },
@@ -373,9 +433,19 @@ export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
     weight: 1,
     reward: {
       kind: "voucher",
-      title: "Заявка: GRAM",
+      title: "GRAM",
       emoji: "💎",
       voucherId: "gram_voucher",
+    },
+  },
+  {
+    id: "std_premium",
+    weight: 1,
+    reward: {
+      kind: "voucher",
+      title: "Premium 1 мес",
+      emoji: "👑",
+      voucherId: "premium_voucher",
     },
   },
 ];
@@ -450,13 +520,12 @@ export function lootWheelCoinsExpected(): number {
 }
 
 /** Только для UI горизонтальной рулетки (не таблица дропа). */
+/** Декор горизонтальной рулетки (реальный дроп — только из tierPool). */
 export const LOOT_CASE_ROULETTE_STUBS: LootReward[] = [
-  { kind: "coins", title: "Буст ×2", emoji: "⚡" },
-  { kind: "coins", title: "Энергия +10", emoji: "🔋" },
-  { kind: "coins", title: "Скин курсора", emoji: "🖱️" },
-  { kind: "voucher", title: "NFT (скоро)", emoji: "🎭" },
-  { kind: "coins", title: "Удача +5%", emoji: "🍀" },
-  { kind: "coins", title: "Секрет", emoji: "❓" },
+  { kind: "voucher", title: "Telegram Stars", emoji: "⭐", voucherId: "stars_voucher" },
+  { kind: "voucher", title: "Подарок Telegram", emoji: "🎁", voucherId: "gift_voucher" },
+  { kind: "voucher", title: "GRAM", emoji: "💎", voucherId: "gram_voucher" },
+  { kind: "voucher", title: "Premium 1 мес", emoji: "👑", voucherId: "premium_voucher" },
 ];
 
 export const LOOT_CASE_ROULETTE_WIN_INDEX = 36;
@@ -587,10 +656,12 @@ export function lootWinToReward(row: LootWinRecord): LootReward {
       coins,
     };
   }
+  const voucherId = row.voucherId as LootVoucherId | null;
   return {
     kind: "voucher",
     title: row.rewardTitle,
-    emoji: row.voucherId === "stars_voucher" ? "⭐" : row.voucherId === "gram_voucher" ? "💎" : "🎁",
-    voucherId: row.voucherId ?? undefined,
+    emoji:
+      voucherId != null ? lootVoucherEmoji(voucherId) : "🎁",
+    voucherId: voucherId ?? undefined,
   };
 }
