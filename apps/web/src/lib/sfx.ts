@@ -3,8 +3,6 @@ import { publicUrl } from "./publicUrl";
 const SFX_PATHS = {
   questComplete: "sfx/quest-complete.ogg",
   caseOpen: "sfx/case-open.mp3",
-  caseWin: "sfx/case-win.mp3",
-  wheelTick: "sfx/wheel-tick.mp3",
   wheelWin: "sfx/wheel-win.mp3",
 } as const;
 
@@ -15,15 +13,9 @@ export function sfxAssetPaths(): readonly string[] {
   return Object.values(SFX_PATHS);
 }
 
-type PlaySfxOptions = {
-  /** Несколько коротких звуков подряд (тики колеса). */
-  allowOverlap?: boolean;
-};
-
-const cache = new Map<string, HTMLAudioElement>();
-const wheelTickPool: HTMLAudioElement[] = [];
-let wheelTickPoolCursor = 0;
-const WHEEL_TICK_POOL_SIZE = 8;
+const POOL_SIZE = 4;
+const pools = new Map<string, HTMLAudioElement[]>();
+const poolCursors = new Map<string, number>();
 
 function sfxUrl(id: SfxId): string {
   return publicUrl(SFX_PATHS[id]);
@@ -33,20 +25,32 @@ function allSfxUrls(): string[] {
   return [...new Set((Object.keys(SFX_PATHS) as SfxId[]).map(sfxUrl))];
 }
 
-function audioFor(url: string): HTMLAudioElement {
-  let el = cache.get(url);
-  if (!el) {
-    el = new Audio(url);
-    el.preload = "auto";
-    cache.set(url, el);
+function ensurePool(url: string): HTMLAudioElement[] {
+  let pool = pools.get(url);
+  if (!pool) {
+    pool = Array.from({ length: POOL_SIZE }, () => {
+      const el = new Audio(url);
+      el.preload = "auto";
+      return el;
+    });
+    pools.set(url, pool);
+    poolCursors.set(url, 0);
   }
-  return el;
+  return pool;
 }
 
-function borrowWheelTick(url: string): HTMLAudioElement {
-  if (wheelTickPool.length === 0) return new Audio(url);
-  const el = wheelTickPool[wheelTickPoolCursor % wheelTickPool.length]!;
-  wheelTickPoolCursor += 1;
+/** Один инстанс из пула — повторные play() на одном Audio в WebView часто ломаются. */
+function borrowAudio(url: string): HTMLAudioElement {
+  const pool = ensurePool(url);
+  const cursor = poolCursors.get(url) ?? 0;
+  const el = pool[cursor % pool.length]!;
+  poolCursors.set(url, cursor + 1);
+  try {
+    el.pause();
+    el.currentTime = 0;
+  } catch {
+    /* seek while not ready */
+  }
   return el;
 }
 
@@ -80,18 +84,8 @@ let preloadPromise: Promise<void> | null = null;
 async function preloadAllSfxOnce(): Promise<void> {
   const urls = allSfxUrls();
   await Promise.all(urls.map((url) => preloadOne(url)));
-
-  for (const id of Object.keys(SFX_PATHS) as SfxId[]) {
-    audioFor(sfxUrl(id));
-  }
-
-  const wheelUrl = sfxUrl("wheelTick");
-  if (wheelTickPool.length === 0) {
-    for (let i = 0; i < WHEEL_TICK_POOL_SIZE; i += 1) {
-      const el = new Audio(wheelUrl);
-      el.preload = "auto";
-      wheelTickPool.push(el);
-    }
+  for (const url of urls) {
+    ensurePool(url);
   }
 }
 
@@ -106,21 +100,11 @@ export function preloadAllSfx(): Promise<void> {
 }
 
 /** Короткий UI-звук (жест пользователя должен быть недавним). */
-export function playSfx(
-  id: SfxId,
-  volume = 0.85,
-  options?: PlaySfxOptions,
-): void {
+export function playSfx(id: SfxId, volume = 0.85): void {
   try {
     const url = sfxUrl(id);
-    const el =
-      options?.allowOverlap && id === "wheelTick"
-        ? borrowWheelTick(url)
-        : options?.allowOverlap
-          ? new Audio(url)
-          : audioFor(url);
+    const el = borrowAudio(url);
     el.volume = Math.min(1, Math.max(0, volume));
-    el.currentTime = 0;
     void el.play().catch(() => {});
   } catch {
     /* WebView / autoplay */

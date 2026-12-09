@@ -151,7 +151,6 @@ export function LootPlayPanel({
     pendingCaseRef.current = null;
     setCaseRoulette(null);
     setCasePrizeReveal(pending.reward);
-    playSfx("caseWin");
   }, [onProfile, patchStatus]);
 
   const closeCasePrizeReveal = useCallback(() => {

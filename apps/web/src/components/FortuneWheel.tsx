@@ -1,12 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LOOT_WHEEL_SEGMENTS } from "@tapforge/shared";
-import { playSfx } from "../lib/sfx";
 import { LootRewardGlyph } from "./LootRewardGlyph";
 import "./FortuneWheel.css";
-
-const WHEEL_SPIN_MS = 4200;
-const WHEEL_TICK_START_MS = 260;
-const WHEEL_TICK_END_MS = 520;
 
 const SEGMENTS = LOOT_WHEEL_SEGMENTS;
 
@@ -70,36 +65,10 @@ export function FortuneWheel({
     const from = rotationRef.current;
     const target = spinTargetRotation(from, spinRequest.index);
     let finished = false;
-    let tickTimer: ReturnType<typeof setTimeout> | null = null;
-
-    const stopTicks = () => {
-      if (tickTimer != null) {
-        window.clearTimeout(tickTimer);
-        tickTimer = null;
-      }
-    };
-
-    const scheduleTicks = (delayMs: number, spinStartedAt: number) => {
-      tickTimer = window.setTimeout(() => {
-        if (finished) return;
-        const elapsed = performance.now() - spinStartedAt;
-        const t = Math.min(1, elapsed / WHEEL_SPIN_MS);
-        const ease = t * t;
-        const interval =
-          WHEEL_TICK_START_MS +
-          (WHEEL_TICK_END_MS - WHEEL_TICK_START_MS) * ease;
-        playSfx("wheelTick", 0.5 + (1 - t) * 0.25, { allowOverlap: true });
-        if (elapsed < WHEEL_SPIN_MS - 80) {
-          scheduleTicks(interval, spinStartedAt);
-        }
-      }, delayMs);
-    };
 
     const finish = () => {
       if (finished) return;
       finished = true;
-      stopTicks();
-      playSfx("wheelTick", 0.9, { allowOverlap: true });
       rotationRef.current = target;
       setRotation(target);
       setIsAnimating(false);
@@ -113,15 +82,11 @@ export function FortuneWheel({
     disc.style.transform = `rotate(${from}deg)`;
 
     let raf = 0;
-    let spinStartedAt = 0;
     raf = requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         disc.style.transition =
           "transform 4.2s cubic-bezier(0.12, 0.75, 0.08, 1)";
         disc.style.transform = `rotate(${target}deg)`;
-        spinStartedAt = performance.now();
-        playSfx("wheelTick", 0.65, { allowOverlap: true });
-        scheduleTicks(WHEEL_TICK_START_MS, spinStartedAt);
       });
     });
 
@@ -134,7 +99,6 @@ export function FortuneWheel({
 
     return () => {
       cancelAnimationFrame(raf);
-      stopTicks();
       disc.removeEventListener("transitionend", onEnd);
       window.clearTimeout(fallbackTimer);
     };
