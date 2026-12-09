@@ -494,10 +494,6 @@ export function ProfileScreen({ token, me, onMe }: Props) {
             decoding="async"
           />
         </div>
-        <p className="muted small">
-          Неделя с {chest.weekStart}. Накопи {formatChestClicks(chest.target)}{" "}
-          кликов за неделю — призы как у клубного кейса (790 золота).
-        </p>
         <p className="profile-sheet__metric">
           {formatChestClicks(chest.progress)} / {formatChestClicks(chest.target)}{" "}
           кликов

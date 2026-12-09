@@ -316,6 +316,7 @@
   margin: 12px 0 8px;
   font-weight: 700;
   font-size: 1.05rem;
+  text-align: center;
 }
 
 .profile-sheet__bar {
@@ -325,15 +326,19 @@
 .weekly-chest-art {
   display: flex;
   justify-content: center;
-  margin: 4px 0 14px;
+  margin: 0 0 10px;
   perspective: 640px;
+  background: transparent;
 }
 
 .weekly-chest-art__img {
-  width: min(168px, 46vw);
+  display: block;
+  width: min(176px, 48vw);
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 12px 28px rgba(91, 140, 255, 0.35));
+  background: transparent;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.45))
+    drop-shadow(0 0 20px rgba(91, 160, 255, 0.25));
   transform-origin: 50% 85%;
 }
 
