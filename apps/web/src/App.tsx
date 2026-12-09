@@ -323,10 +323,15 @@ export function App() {
     return <SplashScreen progress={splashProgress} />;
   }
 
+  const buildStamp = import.meta.env.VITE_BUILD_SHA ?? "dev";
+
   if (error || !token || !me) {
     return (
       <div className="app-shell app-shell--in">
         <p className="error center">{authErrorMessage(error)}</p>
+        <p className="muted small center" style={{ marginTop: 8 }}>
+          Сборка фронта: {buildStamp}
+        </p>
         {import.meta.env.DEV && (
           <div className="center" style={{ marginTop: 16, padding: "0 16px" }}>
             <p className="muted small" style={{ marginBottom: 12 }}>

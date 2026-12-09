@@ -6,7 +6,11 @@ import {
   type MeResponse,
 } from "@tapforge/shared";
 import { fetchMe, postClick } from "../api";
-import { formatCoinBalanceLive, formatTapProfit } from "../lib/format";
+import {
+  formatCoinBalance,
+  formatCoinBalanceLive,
+  formatTapProfit,
+} from "../lib/format";
 
 export type TapFloat = { id: number; amount: string };
 
@@ -255,15 +259,20 @@ export function useTapBurst({
   const effectiveEnergy = me ? me.profile.energy - queueLen : 0;
   const canTap = effectiveEnergy >= 1;
 
-  const displayBalance = me
-    ? formatCoinBalanceLive(
-        me.profile.coins,
+  const displayBalance = (() => {
+    try {
+      if (!me?.profile) return formatCoinBalance("0", 0);
+      return formatCoinBalanceLive(
+        me.profile.coins ?? "0",
         me.profile.earnRemainderMilli ?? 0,
-        me.profile.level,
-        me.combo.streak,
+        me.profile.level ?? 1,
+        me.combo?.streak ?? 0,
         queueLen,
-      )
-    : formatCoinBalanceLive("0", 0, 1, 0, 0);
+      );
+    } catch {
+      return formatCoinBalance(me?.profile?.coins ?? "0", 0);
+    }
+  })();
 
   const canTapNow = useCallback(() => {
     const current = meRef.current;

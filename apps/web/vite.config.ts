@@ -14,7 +14,13 @@ export default defineConfig({
     {
       name: "strip-crossorigin",
       transformIndexHtml(html) {
-        return html.replace(/\s+crossorigin(="[^"]*")?/g, "");
+        const sha = process.env.VITE_BUILD_SHA ?? "dev";
+        return html
+          .replace(/\s+crossorigin(="[^"]*")?/g, "")
+          .replace(
+            "</head>",
+            `    <meta name="tapforge-build" content="${sha}" />\n  </head>`,
+          );
       },
     },
   ],

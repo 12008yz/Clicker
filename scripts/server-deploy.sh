@@ -11,6 +11,8 @@ fi
 
 export VITE_BASE_PATH="${VITE_BASE_PATH:-/tapforge/}"
 export VITE_API_URL="${VITE_API_URL:-https://novayaglava.space}"
+export BUILD_GIT_SHA="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
+export VITE_BUILD_SHA="$BUILD_GIT_SHA"
 
 docker compose up -d postgres redis
 pnpm install --frozen-lockfile
@@ -18,7 +20,7 @@ pnpm --filter @tapforge/shared build
 pnpm --filter @tapforge/api build
 pnpm db:push
 
-pnpm --filter @tapforge/web build
+VITE_BUILD_SHA="$BUILD_GIT_SHA" pnpm --filter @tapforge/web build
 
 GIT_HEAD="$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
 DIST_JS="$(grep -oE 'index-[^"]+\.js' apps/web/dist/index.html | head -n1 || true)"
@@ -47,6 +49,12 @@ if [[ -f "$ROOT/deploy/tapforge-api.service" ]]; then
   systemctl daemon-reload
 fi
 
+mkdir -p /etc/systemd/system/tapforge-api.service.d
+cat > /etc/systemd/system/tapforge-api.service.d/build.conf <<EOF
+[Service]
+Environment=BUILD_GIT_SHA=${BUILD_GIT_SHA}
+EOF
+systemctl daemon-reload
 systemctl enable tapforge-api
 systemctl restart tapforge-api
 
@@ -66,7 +74,11 @@ for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
 done
 if [[ "$API_OK" -ne 1 ]]; then
   echo "ERROR: /health не ответил — смотри: systemctl status tapforge-api && journalctl -u tapforge-api -n 80 --no-pager" >&2
+  exit 1
 fi
+
+HEALTH_ECONOMY="$(node -e "const u='http://127.0.0.1:${API_PORT}/health';fetch(u).then(r=>r.json()).then(j=>console.log(JSON.stringify(j.economy))).catch(()=>process.exit(1))" 2>/dev/null || true)"
+echo "API economy: ${HEALTH_ECONOMY:-?} (ожидай tapBaseCoins=0.1 energyRegenMs=9000)"
 
 NGINX_SITE="/etc/nginx/sites-enabled/loveapp"
 
