@@ -99,6 +99,20 @@ export function preloadAllSfx(): Promise<void> {
   return preloadPromise;
 }
 
+/** Остановить все звуки из пула (новый спин / закрытие оверлея). */
+export function stopAllSfx(): void {
+  for (const pool of pools.values()) {
+    for (const el of pool) {
+      try {
+        el.pause();
+        el.currentTime = 0;
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+}
+
 /** Короткий UI-звук (жест пользователя должен быть недавним). */
 export function playSfx(id: SfxId, volume = 0.85): void {
   try {

@@ -24,7 +24,7 @@ import { LootCaseCard } from "./LootCaseCard";
 import { GoldPriceInline } from "./GoldPriceInline";
 import { LootRewardGlyph } from "./LootRewardGlyph";
 import { formatApiError } from "../lib/apiErrors";
-import { playSfx } from "../lib/sfx";
+import { stopAllSfx } from "../lib/sfx";
 import {
   balanceAfterBet,
   balanceAfterFee,
@@ -185,7 +185,6 @@ export function LootPlayPanel({
     }
     wheelRevealTimerRef.current = window.setTimeout(() => {
       setWheelPrizeReveal(res.reward);
-      playSfx("wheelWin");
       wheelRevealTimerRef.current = null;
     }, 520);
   }, [onProfile, patchStatus]);
@@ -203,6 +202,7 @@ export function LootPlayPanel({
     setWheelError(null);
     setWheelPrizeReveal(null);
     setWheelSpinRequest(null);
+    stopAllSfx();
     if (wheelRevealTimerRef.current != null) {
       window.clearTimeout(wheelRevealTimerRef.current);
       wheelRevealTimerRef.current = null;
@@ -423,6 +423,7 @@ export function LootPlayPanel({
         <LootPrizeReveal
           reward={wheelPrizeReveal}
           onClose={closeWheelPrizeReveal}
+          sfxOnShow="wheelWin"
         />
       )}
     </div>

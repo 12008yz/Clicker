@@ -3,6 +3,8 @@ import { LOOT_WHEEL_SEGMENTS } from "@tapforge/shared";
 import { LootRewardGlyph } from "./LootRewardGlyph";
 import "./FortuneWheel.css";
 
+const WHEEL_SPIN_MS = 4200;
+
 const SEGMENTS = LOOT_WHEEL_SEGMENTS;
 
 export type WheelSpinRequest = {
@@ -65,9 +67,18 @@ export function FortuneWheel({
     const from = rotationRef.current;
     const target = spinTargetRotation(from, spinRequest.index);
     let finished = false;
+    let spinStartedAt = 0;
+    let fallbackTimer = 0;
+    let listenerAttached = false;
 
     const finish = () => {
       if (finished) return;
+      if (
+        spinStartedAt > 0 &&
+        performance.now() - spinStartedAt < WHEEL_SPIN_MS - 250
+      ) {
+        return;
+      }
       finished = true;
       rotationRef.current = target;
       setRotation(target);
@@ -77,29 +88,38 @@ export function FortuneWheel({
       onSettledRef.current?.();
     };
 
-    setIsAnimating(true);
-    disc.style.transition = "none";
-    disc.style.transform = `rotate(${from}deg)`;
-
-    let raf = 0;
-    raf = requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        disc.style.transition =
-          "transform 4.2s cubic-bezier(0.12, 0.75, 0.08, 1)";
-        disc.style.transform = `rotate(${target}deg)`;
-      });
-    });
-
     const onEnd = (ev: TransitionEvent) => {
+      if (ev.target !== disc) return;
       if (ev.propertyName !== "transform") return;
       finish();
     };
-    disc.addEventListener("transitionend", onEnd);
-    const fallbackTimer = window.setTimeout(finish, 4600);
+
+    const attachSpin = () => {
+      if (listenerAttached) return;
+      listenerAttached = true;
+      disc.addEventListener("transitionend", onEnd);
+      spinStartedAt = performance.now();
+      disc.style.transition =
+        `transform ${WHEEL_SPIN_MS}ms cubic-bezier(0.12, 0.75, 0.08, 1)`;
+      disc.style.transform = `rotate(${target}deg)`;
+      fallbackTimer = window.setTimeout(finish, WHEEL_SPIN_MS + 400);
+    };
+
+    setIsAnimating(true);
+    disc.style.transition = "none";
+    disc.style.transform = `rotate(${from}deg)`;
+    void disc.offsetHeight;
+
+    let raf = 0;
+    raf = requestAnimationFrame(() => {
+      requestAnimationFrame(attachSpin);
+    });
 
     return () => {
       cancelAnimationFrame(raf);
-      disc.removeEventListener("transitionend", onEnd);
+      if (listenerAttached) {
+        disc.removeEventListener("transitionend", onEnd);
+      }
       window.clearTimeout(fallbackTimer);
     };
   }, [spinRequest]);

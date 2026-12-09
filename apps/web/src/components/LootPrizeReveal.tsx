@@ -4,6 +4,7 @@ import type { LootReward } from "@tapforge/shared";
 import { lootWithdrawUi } from "@tapforge/shared";
 import { CoinIcon } from "./CoinIcon";
 import { LootRewardGlyph } from "./LootRewardGlyph";
+import { playSfx, type SfxId } from "../lib/sfx";
 import "./LootPrizeReveal.css";
 
 function formatCoinGrant(coins: string): string {
@@ -13,11 +14,13 @@ function formatCoinGrant(coins: string): string {
 type Props = {
   reward: LootReward;
   onClose: () => void;
+  /** Звук только когда карточка приза реально показана (не при старте анимации колеса). */
+  sfxOnShow?: SfxId;
 };
 
 type WithdrawPhase = "idle" | "pending" | "done";
 
-export function LootPrizeReveal({ reward, onClose }: Props) {
+export function LootPrizeReveal({ reward, onClose, sfxOnShow }: Props) {
   const [entered, setEntered] = useState(false);
   const [withdrawPhase, setWithdrawPhase] = useState<WithdrawPhase>("idle");
   const withdraw = useMemo(() => lootWithdrawUi(reward), [reward]);
@@ -38,6 +41,11 @@ export function LootPrizeReveal({ reward, onClose }: Props) {
       window.clearTimeout(timer);
     };
   }, []);
+
+  useEffect(() => {
+    if (!entered || !sfxOnShow) return;
+    playSfx(sfxOnShow);
+  }, [entered, sfxOnShow]);
 
   const onWithdrawStub = () => {
     setWithdrawPhase("pending");
