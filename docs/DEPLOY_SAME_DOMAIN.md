@@ -53,7 +53,8 @@ VITE_BASE_PATH=/tapforge/ \
 VITE_API_URL=https://novayaglava.space \
 pnpm --filter @tapforge/web build
 sudo mkdir -p /var/www/tapforge
-sudo cp -r apps/web/dist/* /var/www/tapforge/
+# `server-deploy.sh` делает rsync --delete; вручную тоже без старых assets:
+# rsync -a --delete apps/web/dist/ /var/www/tapforge/
 ```
 
 ## Nginx
@@ -79,7 +80,8 @@ bash scripts/verify-tapforge-proxy.sh https://novayaglava.space
 
 ## BotFather (бот TapForge)
 
-- **Menu Button** → `https://novayaglava.space/tapforge`
+- **Bot Settings → Configure Mini App → Enable Mini App** → `https://novayaglava.space/tapforge` — кнопка **«Открыть»** в списке чатов на телефоне
+- **Menu Button** → тот же URL (кнопка у поля ввода внутри чата; API тоже вызывает `setChatMenuButton` при старте)
 - **/setdomain** → `novayaglava.space` (домен один; у pyBot и TapForge он общий, пути разные)
 - Описание — TapForge / COPY_GUIDE, не путать с DocBot
 

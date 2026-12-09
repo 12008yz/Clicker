@@ -164,8 +164,9 @@ curl -X POST "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
 
 BotFather:
 
-1. **Menu Button** → URL = `WEBAPP_URL`
-2. **/setdomain** → домен Mini App (без пути)
+1. **Bot Settings → Configure Mini App → Enable Mini App** → URL = `WEBAPP_URL` (кнопка «Открыть» в списке чатов)
+2. **Menu Button** → тот же `WEBAPP_URL` (внутри чата; API вызывает `setChatMenuButton` при старте)
+3. **/setdomain** → домен Mini App (без пути)
 3. Stars / payments — по гайду Telegram
 
 Проверка webhook:

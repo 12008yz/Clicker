@@ -20,7 +20,14 @@ pnpm db:push
 
 pnpm --filter @tapforge/web build
 mkdir -p /var/www/tapforge
-cp -r apps/web/dist/* /var/www/tapforge/
+# --delete: иначе старые index-*.js и sfx/wheel-tick.mp3 остаются (Telegram/WebView кешируют старый бандл).
+if command -v rsync >/dev/null 2>&1; then
+  rsync -a --delete apps/web/dist/ /var/www/tapforge/
+else
+  rm -rf /var/www/tapforge/assets
+  cp -a apps/web/dist/. /var/www/tapforge/
+  rm -f /var/www/tapforge/sfx/wheel-tick.mp3 /var/www/tapforge/sfx/case-win.mp3
+fi
 
 if [[ -f "$ROOT/deploy/tapforge-api.service" ]]; then
   cp "$ROOT/deploy/tapforge-api.service" /etc/systemd/system/tapforge-api.service
@@ -63,6 +70,12 @@ if [[ -f "$ROOT/scripts/verify-tapforge-proxy.sh" ]]; then
     echo "Проверка через публичный URL (${PUBLIC_BASE}):"
     bash "$ROOT/scripts/verify-tapforge-proxy.sh" "${PUBLIC_BASE%/}" || true
   fi
+fi
+
+if grep -rq "wheel-tick\|wheelTick\|case-win\|caseWin" /var/www/tapforge 2>/dev/null; then
+  echo "WARN: в /var/www/tapforge ещё есть старые звуки/бандл — проверь rsync --delete или закрой Mini App в Telegram и открой снова."
+else
+  echo "OK: wheel-tick / case-win в статике не найдены."
 fi
 
 echo "Готово. Webhook с ПК: scripts/set-webhook.ps1 (с VPS api.telegram.org часто недоступен)."

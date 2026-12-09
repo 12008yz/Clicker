@@ -46,6 +46,18 @@ export function formatTelegramApiError(e: unknown): string {
   return redactTelegramSecrets(raw);
 }
 
+/** Кнопка «Играть» у поля ввода в личке с ботом (не путать с «Открыть» в списке чатов — та в BotFather → Configure Mini App). */
+export async function syncBotWebAppMenuButton(bot: Bot): Promise<void> {
+  if (!env.WEBAPP_URL.startsWith("https://")) return;
+  await bot.api.setChatMenuButton({
+    menu_button: {
+      type: "web_app",
+      text: "Играть",
+      web_app: { url: env.WEBAPP_URL },
+    },
+  });
+}
+
 export async function probeTelegramBotApi(): Promise<{
   ok: boolean;
   botUsername?: string;

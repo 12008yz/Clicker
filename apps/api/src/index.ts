@@ -2,7 +2,11 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { webhookCallback } from "grammy";
 import { env } from "./config/env.js";
-import { createBot, registerBotHandlers } from "./bot/telegram.js";
+import {
+  createBot,
+  registerBotHandlers,
+  syncBotWebAppMenuButton,
+} from "./bot/telegram.js";
 import { authRoutes } from "./routes/auth.js";
 import { meRoutes } from "./routes/me.js";
 import { meAdminMessagingRoutes } from "./routes/me-admin-messaging.js";
@@ -87,6 +91,18 @@ if (env.TELEGRAM_PROXY?.trim()) {
 
 if (bot) {
   registerBotHandlers(bot);
+  try {
+    await syncBotWebAppMenuButton(bot);
+    app.log.info(
+      { webAppUrl: env.WEBAPP_URL },
+      "Telegram menu button → Mini App (список чатов «Открыть» — Enable Mini App в @BotFather)",
+    );
+  } catch (err) {
+    app.log.warn(
+      { err, webAppUrl: env.WEBAPP_URL },
+      "Не удалось setChatMenuButton — проверь WEBAPP_URL (https) и /setdomain",
+    );
+  }
 
   if (env.USE_POLLING) {
     app.log.info("Telegram bot: long polling (dev)");
