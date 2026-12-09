@@ -1,3 +1,10 @@
+/** Надетая косметика в публичных списках (топ, профиль). */
+export type EquippedCosmeticView = {
+  id: string;
+  title: string;
+  kind: string;
+};
+
 export type PublicPlayerProfile = {
   userId: string;
   displayName: string;
@@ -6,7 +13,7 @@ export type PublicPlayerProfile = {
   level: number;
   streakDays: number;
   streakFireTier: number;
-  equippedCosmetics: { id: string; title: string; kind: string }[];
+  equippedCosmetics: EquippedCosmeticView[];
   clan: { title: string; code: string } | null;
   weekActivity: {
     weekStart: string;

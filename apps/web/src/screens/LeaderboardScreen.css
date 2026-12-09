@@ -91,7 +91,7 @@
 
 .leaderboard-row {
   display: grid;
-  grid-template-columns: 36px 40px 1fr auto;
+  grid-template-columns: 36px 44px 1fr auto;
   align-items: center;
   gap: 10px;
   background: var(--bg-card);
@@ -123,9 +123,17 @@
   color: var(--text-muted);
 }
 
+.leaderboard-row__avatar-slot {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .leaderboard-row__avatar {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: rgba(0, 100, 200, 0.25);
   border: 1px solid var(--stroke);
@@ -133,11 +141,27 @@
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.82rem;
+}
+
+.leaderboard-row__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .leaderboard-row__name {
   font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboard-row__title {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: rgba(255, 200, 120, 0.92);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

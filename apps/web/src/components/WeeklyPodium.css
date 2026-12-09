@@ -41,10 +41,23 @@
   font-size: 2.2rem;
 }
 
-.weekly-podium__avatar {
-  width: 42px;
-  height: 42px;
+.weekly-podium__avatar-slot {
+  width: 52px;
+  height: 52px;
   margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.weekly-podium__col--gold .weekly-podium__avatar-slot {
+  width: 58px;
+  height: 58px;
+}
+
+.weekly-podium__avatar {
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -56,8 +69,8 @@
 }
 
 .weekly-podium__col--gold .weekly-podium__avatar {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-color: rgba(255, 215, 120, 0.55);
   box-shadow: 0 0 18px rgba(255, 200, 80, 0.25);
 }
@@ -73,6 +86,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text);
+}
+
+.weekly-podium__title {
+  display: block;
+  margin: 0 0 4px;
+  width: 100%;
+  font-size: 0.58rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgba(255, 200, 120, 0.92);
 }
 
 .weekly-podium__score {

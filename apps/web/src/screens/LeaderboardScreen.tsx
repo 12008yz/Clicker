@@ -8,6 +8,7 @@ import { fetchClanLeaderboard, fetchLeaderboardWeek } from "../api";
 import { PlayerProfileSheet } from "../components/profile/PlayerProfileSheet";
 import { UserPhotoAvatar } from "../components/UserPhotoAvatar";
 import { LeaderboardMeCard } from "../components/LeaderboardMeCard";
+import { equippedCosmeticByKind } from "../lib/equippedCosmetics";
 import { WeeklyPodium } from "../components/WeeklyPodium";
 import "./LeaderboardScreen.css";
 
@@ -187,6 +188,9 @@ function LeaderboardRow({
   entry: LeaderboardWeekEntry;
   onOpen: () => void;
 }) {
+  const frame = equippedCosmeticByKind(e.equippedCosmetics, "frame");
+  const title = equippedCosmeticByKind(e.equippedCosmetics, "title");
+
   return (
     <li>
       <button
@@ -196,12 +200,20 @@ function LeaderboardRow({
         aria-label={`Профиль: ${e.displayName}`}
       >
         <span className="leaderboard-row__rank">{e.rank}</span>
-        <UserPhotoAvatar
-          className="leaderboard-row__avatar"
-          name={e.displayName}
-          photoUrl={e.photoUrl}
-        />
-        <span className="leaderboard-row__name">{e.displayName}</span>
+        <span className="leaderboard-row__avatar-slot">
+          <UserPhotoAvatar
+            className="leaderboard-row__avatar"
+            name={e.displayName}
+            photoUrl={e.photoUrl}
+            frameId={frame?.id}
+          />
+        </span>
+        <span className="leaderboard-row__meta">
+          <span className="leaderboard-row__name">{e.displayName}</span>
+          {title ? (
+            <span className="leaderboard-row__title">{title.title}</span>
+          ) : null}
+        </span>
         <span className="leaderboard-row__score">
           {e.score.toLocaleString("ru-RU")}
         </span>

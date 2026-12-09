@@ -1,4 +1,5 @@
 import { gameDateFromKey, gameDateKey } from "./game-day.js";
+import type { EquippedCosmeticView } from "./player.js";
 
 /** Пн=0 … Вс=6. Ключ `YYYY-MM-DD` (полдень UTC в хранилище). */
 export function gameWeekdayIndex(key: string): number {
@@ -40,6 +41,7 @@ export type LeaderboardWeekEntry = {
   score: number;
   badge: "gold" | "silver" | "bronze" | null;
   photoUrl?: string | null;
+  equippedCosmetics?: EquippedCosmeticView[];
 };
 
 export type LeaderboardWeekResponse = {

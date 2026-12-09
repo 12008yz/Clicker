@@ -5,6 +5,7 @@ import {
 } from "@tapforge/shared";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
+import { equippedCosmeticsByUserIds } from "./cosmetics-equipped.js";
 import { loadGameConfigWeights } from "./game-config.js";
 import {
   displayName,
@@ -40,10 +41,8 @@ export async function getPublicPlayerProfile(
     weekItem?.score ??
     (rawWeek ? scoreFromRow(rawWeek, weights, { forPrize: false }) : 0);
 
-  const equipped = await prisma.userCosmetic.findMany({
-    where: { userId: targetUserId, equipped: true },
-    include: { cosmetic: true },
-  });
+  const cosmeticsMap = await equippedCosmeticsByUserIds([targetUserId]);
+  const equipped = cosmeticsMap.get(targetUserId) ?? [];
 
   return {
     userId: user.id,
@@ -53,11 +52,7 @@ export async function getPublicPlayerProfile(
     level,
     streakDays,
     streakFireTier: streakFireTier(streakDays),
-    equippedCosmetics: equipped.map((e) => ({
-      id: e.cosmetic.id,
-      title: e.cosmetic.title,
-      kind: e.cosmetic.kind,
-    })),
+    equippedCosmetics: equipped,
     clan: user.clanMember
       ? { title: user.clanMember.clan.title, code: user.clanMember.clan.code }
       : null,

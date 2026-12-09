@@ -1,4 +1,5 @@
 import type { LeaderboardWeekEntry } from "@tapforge/shared";
+import { equippedCosmeticByKind } from "../lib/equippedCosmetics";
 import { UserPhotoAvatar } from "./UserPhotoAvatar";
 import "./WeeklyPodium.css";
 
@@ -22,17 +23,22 @@ function PodiumSlot({
   onPlayerClick?: (userId: string) => void;
 }) {
   const e = slot.entry;
+  const frame = e ? equippedCosmeticByKind(e.equippedCosmetics, "frame") : null;
+  const title = e ? equippedCosmeticByKind(e.equippedCosmetics, "title") : null;
   const body = (
     <>
       <span className="weekly-podium__cup" aria-hidden>
         {slot.cup}
       </span>
       {e ? (
-        <UserPhotoAvatar
-          className="weekly-podium__avatar"
-          name={e.displayName}
-          photoUrl={e.photoUrl}
-        />
+        <span className="weekly-podium__avatar-slot">
+          <UserPhotoAvatar
+            className="weekly-podium__avatar"
+            name={e.displayName}
+            photoUrl={e.photoUrl}
+            frameId={frame?.id}
+          />
+        </span>
       ) : (
         <div className="weekly-podium__avatar" aria-hidden>
           —
@@ -41,6 +47,9 @@ function PodiumSlot({
       <span className="weekly-podium__name">
         {e ? e.displayName : "Свободно"}
       </span>
+      {title ? (
+        <span className="weekly-podium__title">{title.title}</span>
+      ) : null}
       <span className="weekly-podium__score">
         {e ? e.score.toLocaleString("ru-RU") : "0"}
       </span>

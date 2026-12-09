@@ -1,0 +1,167 @@
+.cases-await-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 112;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  padding-bottom: max(20px, var(--app-safe-bottom));
+  background: rgba(4, 8, 18, 0.78);
+  animation: cases-await-fade 0.28s ease-out;
+}
+
+@keyframes cases-await-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.cases-await-card {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  padding: 22px 18px 16px;
+  text-align: center;
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(255, 198, 92, 0.35);
+  background:
+    radial-gradient(120% 80% at 50% -20%, rgba(255, 198, 92, 0.22), transparent 55%),
+    var(--bg-1);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  animation: cases-await-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cases-await-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.cases-await-card__halo {
+  pointer-events: none;
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 48px rgba(255, 180, 60, 0.15);
+}
+
+.cases-await-card__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--stroke);
+  background: var(--game-chip-bg);
+  color: var(--text);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cases-await-card__eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 198, 92, 0.9);
+}
+
+.cases-await-card__title {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.cases-await-card__lead {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.cases-await-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cases-await-item {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  grid-template-rows: auto auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 12px;
+  text-align: left;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.cases-await-item--daily {
+  border-color: rgba(120, 220, 255, 0.25);
+}
+
+.cases-await-item--weekly {
+  border-color: rgba(255, 198, 92, 0.28);
+}
+
+.cases-await-item__art {
+  grid-row: 1 / span 2;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+}
+
+.cases-await-item__art--weekly {
+  border-radius: 12px;
+}
+
+.cases-await-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cases-await-item__tag {
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.cases-await-item__where {
+  display: block;
+}
+
+.cases-await-item__cta {
+  grid-column: 2;
+  justify-self: start;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  min-height: 0;
+}
+
+.cases-await-card__dismiss {
+  margin-top: 14px;
+  width: 100%;
+  font-size: 0.9rem;
+}

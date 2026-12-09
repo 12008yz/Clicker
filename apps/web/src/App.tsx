@@ -4,10 +4,11 @@ import { LegalOverlay } from "./components/LegalOverlay";
 import { BottomNav, type Tab } from "./components/BottomNav";
 import { SplashScreen } from "./components/SplashScreen";
 import { SummaryModal } from "./components/SummaryModal";
+import { CasesAwaitModal } from "./components/CasesAwaitModal";
 import { useAuth } from "./hooks/useAuth";
 import { useComboDisplay } from "./hooks/useComboDisplay";
 import { useTapBurst } from "./hooks/useTapBurst";
-import { fetchMe, postSync } from "./api";
+import { fetchLootStatus, fetchMe, postSync } from "./api";
 import { GameScreen } from "./screens/GameScreen";
 import { CashierModal } from "./components/CashierModal";
 import { WithdrawModal } from "./components/WithdrawModal";
@@ -23,6 +24,12 @@ import { HomeOnboardingTour } from "./components/HomeOnboardingTour";
 import { SLOTS_TAB_ENABLED } from "./lib/features";
 import { isHomeTourCompleted } from "./lib/homeTour";
 import { bootstrapAppSession } from "./lib/appBoot";
+import {
+  markCasesAwaitPromptShown,
+  pickCasesAwaitAvailability,
+  shouldShowCasesAwaitPrompt,
+  type CasesAwaitAvailability,
+} from "./lib/casesAwaitPrompt";
 import {
   ensureAppAssetsPreloaded,
   subscribeAppPreloadProgress,
@@ -82,6 +89,10 @@ export function App() {
     undefined,
   );
   const [shellEntered, setShellEntered] = useState(false);
+  const [casesAwait, setCasesAwait] = useState<CasesAwaitAvailability | null>(
+    null,
+  );
+  const [casesAwaitOpen, setCasesAwaitOpen] = useState(false);
   const skippedInitialSyncRef = useRef(false);
   const skipNextQuestsFetchRef = useRef(false);
 
@@ -165,6 +176,8 @@ export function App() {
     if (loading) {
       setBootState("idle");
       setShellEntered(false);
+      setCasesAwait(null);
+      setCasesAwaitOpen(false);
       skipNextQuestsFetchRef.current = false;
       return;
     }
@@ -198,6 +211,17 @@ export function App() {
         setQuestsBadge(boot.questsClaimable);
         skipNextQuestsFetchRef.current = true;
         skippedInitialSyncRef.current = true;
+        if (
+          boot.casesAwait &&
+          boot.me &&
+          shouldShowCasesAwaitPrompt(boot.me.user.id)
+        ) {
+          setCasesAwait(boot.casesAwait);
+          setCasesAwaitOpen(true);
+        } else {
+          setCasesAwait(null);
+          setCasesAwaitOpen(false);
+        }
         finishBoot();
       })
       .catch(() => {
@@ -243,6 +267,39 @@ export function App() {
   useEffect(() => {
     if (homeTourOpen && tab !== "game") setTab("game");
   }, [homeTourOpen, tab]);
+
+  useEffect(() => {
+    if (!token || !casesAwaitOpen || !me || summary) return;
+    let cancelled = false;
+    void fetchLootStatus(token)
+      .then((loot) => {
+        if (cancelled) return;
+        const next = pickCasesAwaitAvailability(
+          loot.welcomeCaseAvailable,
+          me.chest,
+        );
+        if (!next) {
+          markCasesAwaitPromptShown(me.user.id);
+          setCasesAwait(null);
+          setCasesAwaitOpen(false);
+          return;
+        }
+        setCasesAwait(next);
+      })
+      .catch(() => {
+        /* keep boot snapshot */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    token,
+    casesAwaitOpen,
+    me?.chest.canClaim,
+    me?.chest.claimed,
+    me?.user.id,
+    summary,
+  ]);
 
   useEffect(() => {
     if (!token || bootState !== "ready") return;
@@ -316,6 +373,28 @@ export function App() {
 
   const comboDisplay = useComboDisplay(me?.combo ?? { streak: 0, tier: 0, mult: 1 }, tapSeq);
 
+  const closeCasesAwait = useCallback(() => {
+    if (me) markCasesAwaitPromptShown(me.user.id);
+    setCasesAwaitOpen(false);
+  }, [me]);
+
+  const goCasesAwaitShop = useCallback(() => {
+    closeCasesAwait();
+    onTab("rewards");
+  }, [closeCasesAwait, onTab]);
+
+  const goCasesAwaitProfile = useCallback(() => {
+    closeCasesAwait();
+    onTab("mine");
+  }, [closeCasesAwait, onTab]);
+
+  const summaryBlocksUi = summary != null;
+  const casesAwaitVisible =
+    casesAwaitOpen &&
+    casesAwait != null &&
+    (casesAwait.daily || casesAwait.weekly) &&
+    !summaryBlocksUi;
+
   const awaitingBoot =
     !loading && !error && Boolean(token && me) && bootState !== "ready";
 
@@ -356,10 +435,19 @@ export function App() {
           onClose={() => setSummary(null)}
         />
       )}
+      {casesAwaitVisible && casesAwait && (
+        <CasesAwaitModal
+          availability={casesAwait}
+          onClose={closeCasesAwait}
+          onGoShop={goCasesAwaitShop}
+          onGoProfile={goCasesAwaitProfile}
+        />
+      )}
       {homeTourOpen &&
         me &&
         tab === "game" &&
         !summary &&
+        !casesAwaitVisible &&
         !slotInGame &&
         !questsOpen &&
         !cashierOpen &&

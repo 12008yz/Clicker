@@ -1,5 +1,9 @@
 import type { MeResponse } from "@tapforge/shared";
-import { fetchMe, fetchQuestsToday, postSync } from "../api";
+import { fetchLootStatus, fetchMe, fetchQuestsToday, postSync } from "../api";
+import {
+  pickCasesAwaitAvailability,
+  type CasesAwaitAvailability,
+} from "./casesAwaitPrompt";
 import { ensureAppAssetsPreloaded } from "./preloadAssets";
 
 const MIN_SPLASH_MS = 520;
@@ -8,6 +12,7 @@ export type AppBootstrapResult = {
   me: MeResponse | null;
   summary: { offline: string; autoclick: string } | null;
   questsClaimable: boolean;
+  casesAwait: CasesAwaitAvailability | null;
 };
 
 function waitPaint(): Promise<void> {
@@ -29,6 +34,8 @@ export async function bootstrapAppSession(
   let syncSummary: AppBootstrapResult["summary"] = null;
   let me: MeResponse | null = null;
   let questsClaimable = false;
+  let welcomeCaseAvailable = false;
+  let lootStatusOk = false;
 
   const syncTask = postSync(token)
     .then((data) => {
@@ -51,9 +58,19 @@ export async function bootstrapAppSession(
       /* ignore */
     });
 
+  const lootTask = fetchLootStatus(token)
+    .then((data) => {
+      welcomeCaseAvailable = data.welcomeCaseAvailable;
+      lootStatusOk = true;
+    })
+    .catch(() => {
+      /* ignore */
+    });
+
   await Promise.all([
     syncTask,
     questsTask,
+    lootTask,
     ensureAppAssetsPreloaded(),
     minSplashHold(startedAt),
   ]);
@@ -66,5 +83,12 @@ export async function bootstrapAppSession(
 
   await waitPaint();
 
-  return { me, summary: syncSummary, questsClaimable };
+  const casesAwait =
+    me && lootStatusOk
+      ? pickCasesAwaitAvailability(welcomeCaseAvailable, me.chest)
+      : me
+        ? pickCasesAwaitAvailability(false, me.chest)
+        : null;
+
+  return { me, summary: syncSummary, questsClaimable, casesAwait };
 }

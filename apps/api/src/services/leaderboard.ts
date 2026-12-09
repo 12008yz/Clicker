@@ -10,6 +10,7 @@ import {
 } from "@tapforge/shared";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
+import { equippedCosmeticsByUserIds } from "./cosmetics-equipped.js";
 import { loadGameConfigWeights } from "./game-config.js";
 
 /** COPY_GUIDE — экран «Топ / приз». */
@@ -246,21 +247,31 @@ export async function getLeaderboardWeek(
     !viewerFlags.fraudSuspect;
 
   let viewer: LeaderboardWeekResponse["me"] = null;
+  const entrySlice = ranked.slice(0, limit);
+  const cosmeticsMap = await equippedCosmeticsByUserIds(
+    entrySlice.map((item) => item.row.userId),
+  );
   const entries: LeaderboardWeekEntry[] = [];
 
-  for (const item of ranked) {
+  for (const item of entrySlice) {
     if (item.row.userId === viewerUserId) {
       viewer = { rank: item.rank, score: item.score };
     }
-    if (entries.length < limit) {
-      entries.push({
-        userId: item.row.userId,
-        rank: item.rank,
-        displayName: displayName(item.row),
-        score: item.score,
-        badge: rankBadge(item.rank),
-        photoUrl: item.row.photoUrl,
-      });
+    entries.push({
+      userId: item.row.userId,
+      rank: item.rank,
+      displayName: displayName(item.row),
+      score: item.score,
+      badge: rankBadge(item.rank),
+      photoUrl: item.row.photoUrl,
+      equippedCosmetics: cosmeticsMap.get(item.row.userId) ?? [],
+    });
+  }
+
+  for (const item of ranked.slice(limit)) {
+    if (item.row.userId === viewerUserId) {
+      viewer = { rank: item.rank, score: item.score };
+      break;
     }
   }
 
