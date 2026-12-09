@@ -1,6 +1,6 @@
 export const STREAK_MIN_CLICKS = 25;
 export const STREAK_MILESTONES = [3, 7, 14, 30] as const;
-export const CHEST_CLICKS_TARGET = 150;
+export const CHEST_CLICKS_TARGET = 15_000;
 
 /** Визуальный «огонь» на кнопке (0 = нет). */
 export function streakFireTier(streakDays: number): number {

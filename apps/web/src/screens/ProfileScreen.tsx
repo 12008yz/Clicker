@@ -1,11 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
+  ChestClaimResponse,
   ClanMeResponse,
   CosmeticItem,
+  LootReward,
   MeResponse,
   ReferralLinkResponse,
 } from "@tapforge/shared";
-import { rankForLevel } from "@tapforge/shared";
+import {
+  buildCaseRouletteSequence,
+  LOOT_CASE_STANDARD_ID,
+  rankForLevel,
+} from "@tapforge/shared";
 import {
   claimChest,
   fetchClanMe,
@@ -32,9 +38,18 @@ import {
 } from "../components/profile/ProfileIcons";
 import { AdminBroadcastPanel } from "../components/profile/AdminBroadcastPanel";
 import { ProfileSheet } from "../components/profile/ProfileSheet";
+import { CaseOpenRoulette } from "../components/CaseOpenRoulette";
+import { LootPrizeReveal } from "../components/LootPrizeReveal";
 import { rankLabel } from "../lib/rankLabel";
+import { stopAllSfx } from "../lib/sfx";
 import { resolveMyPhotoUrl } from "../lib/userPhoto";
 import "./ProfileScreen.css";
+
+const WEEKLY_CHEST_ART = `${import.meta.env.BASE_URL}promo/case-weekly.png`;
+
+function formatChestClicks(n: number): string {
+  return n.toLocaleString("ru-RU");
+}
 
 type Props = {
   token: string;
@@ -56,6 +71,16 @@ export function ProfileScreen({ token, me, onMe }: Props) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [chestBusy, setChestBusy] = useState(false);
+  const [chestShake, setChestShake] = useState(false);
+  const [chestError, setChestError] = useState<string | null>(null);
+  const [chestRoulette, setChestRoulette] = useState<{
+    items: LootReward[];
+    winIndex: number;
+  } | null>(null);
+  const [chestPrizeReveal, setChestPrizeReveal] = useState<LootReward | null>(
+    null,
+  );
+  const pendingChestRef = useRef<ChestClaimResponse | null>(null);
   const [referral, setReferral] = useState<ReferralLinkResponse | null>(null);
   const [clan, setClan] = useState<ClanMeResponse | null>(null);
   const [clanCode, setClanCode] = useState("");
@@ -109,7 +134,7 @@ export function ProfileScreen({ token, me, onMe }: Props) {
     ? "Открыт на этой неделе"
     : chest.canClaim
       ? "Можно открыть!"
-      : `${chest.progress} / ${chest.target} кликов`;
+      : `${formatChestClicks(chest.progress)} / ${formatChestClicks(chest.target)}`;
 
   const clanHint = clan?.clan
     ? `${clan.clan.title} · ${clan.clan.memberCount} чел.`
@@ -132,13 +157,63 @@ export function ProfileScreen({ token, me, onMe }: Props) {
     }
   };
 
+  const finishChestOpen = useCallback(() => {
+    const pending = pendingChestRef.current;
+    setChestRoulette(null);
+    setChestBusy(false);
+    setChestShake(false);
+    if (!pending) return;
+    pendingChestRef.current = null;
+    setChestPrizeReveal(pending.reward);
+    onMe({
+      ...me,
+      profile: { ...me.profile, ...pending.profile },
+      chest: {
+        weekStart: pending.weekStart,
+        progress: pending.progress,
+        target: pending.target,
+        claimed: pending.claimed,
+        canClaim: pending.canClaim,
+      },
+    });
+  }, [me, onMe]);
+
+  const closeChestPrizeReveal = useCallback(() => {
+    setChestPrizeReveal(null);
+    void fetchMe(token).then(onMe);
+  }, [onMe, token]);
+
   const onChest = async () => {
+    if (chestBusy || chestRoulette) return;
     setChestBusy(true);
+    setChestShake(true);
+    setChestError(null);
+    stopAllSfx();
     try {
-      await claimChest(token);
-      onMe(await fetchMe(token));
-    } finally {
+      const res = await claimChest(token);
+      pendingChestRef.current = res;
+      onMe({
+        ...me,
+        profile: { ...me.profile, coins: res.profile.coins },
+        chest: {
+          weekStart: res.weekStart,
+          progress: res.progress,
+          target: res.target,
+          claimed: res.claimed,
+          canClaim: res.canClaim,
+        },
+      });
+      const sequence = buildCaseRouletteSequence(
+        LOOT_CASE_STANDARD_ID,
+        res.reward,
+        () => Math.random(),
+      );
+      setSheet(null);
+      setChestRoulette(sequence);
+    } catch {
+      setChestError("Не удалось открыть сундук. Попробуй ещё раз.");
       setChestBusy(false);
+      setChestShake(false);
     }
   };
 
@@ -402,13 +477,30 @@ export function ProfileScreen({ token, me, onMe }: Props) {
       <ProfileSheet
         open={sheet === "chest"}
         title="Сундук недели"
-        onClose={() => setSheet(null)}
+        onClose={() => {
+          setSheet(null);
+          setChestError(null);
+        }}
       >
+        <div
+          className={`weekly-chest-art${chestShake ? " weekly-chest-art--shake" : ""}${chest.canClaim && !chest.claimed ? " weekly-chest-art--ready" : ""}`}
+        >
+          <img
+            src={WEEKLY_CHEST_ART}
+            alt=""
+            className="weekly-chest-art__img"
+            width={168}
+            height={168}
+            decoding="async"
+          />
+        </div>
         <p className="muted small">
-          Неделя с {chest.weekStart}. Накопи клики за неделю и открой сундук один раз.
+          Неделя с {chest.weekStart}. Накопи {formatChestClicks(chest.target)}{" "}
+          кликов за неделю — призы как у клубного кейса (790 золота).
         </p>
         <p className="profile-sheet__metric">
-          {chest.progress} / {chest.target} кликов
+          {formatChestClicks(chest.progress)} / {formatChestClicks(chest.target)}{" "}
+          кликов
         </p>
         <div className="game-bar profile-sheet__bar">
           <div
@@ -416,6 +508,11 @@ export function ProfileScreen({ token, me, onMe }: Props) {
             style={{ width: `${chestPct}%` }}
           />
         </div>
+        {chestError ? (
+          <p className="error small" role="alert">
+            {chestError}
+          </p>
+        ) : null}
         {chest.claimed ? (
           <p className="muted small">Сундук этой недели уже открыт.</p>
         ) : (
@@ -425,10 +522,24 @@ export function ProfileScreen({ token, me, onMe }: Props) {
             disabled={!chest.canClaim || chestBusy}
             onClick={() => void onChest()}
           >
-            {chestBusy ? "…" : "Открыть сундук"}
+            {chestBusy ? "Открываем…" : "Открыть сундук"}
           </button>
         )}
       </ProfileSheet>
+
+      {chestRoulette ? (
+        <CaseOpenRoulette
+          items={chestRoulette.items}
+          winIndex={chestRoulette.winIndex}
+          onSettled={finishChestOpen}
+        />
+      ) : null}
+      {chestPrizeReveal ? (
+        <LootPrizeReveal
+          reward={chestPrizeReveal}
+          onClose={closeChestPrizeReveal}
+        />
+      ) : null}
 
       <ProfileSheet
         open={sheet === "cosmetics"}

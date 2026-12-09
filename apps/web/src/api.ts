@@ -1,4 +1,5 @@
 import type {
+  ChestClaimResponse,
   ClickResponse,
   MeResponse,
   QuestClaimResponse,
@@ -315,8 +316,8 @@ export async function fetchClanLeaderboard(
 
 export async function claimChest(
   token: string,
-): Promise<MeResponse["chest"]> {
-  return api<MeResponse["chest"]>("/game/chest/claim", {
+): Promise<ChestClaimResponse> {
+  return api<ChestClaimResponse>("/game/chest/claim", {
     method: "POST",
     token,
     body: JSON.stringify({}),

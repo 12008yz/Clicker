@@ -537,6 +537,16 @@ export type LootOpenCaseResponse = {
   profile: LootSpinResponse["profile"];
 };
 
+export type ChestClaimResponse = {
+  weekStart: string;
+  progress: number;
+  target: number;
+  claimed: boolean;
+  canClaim: boolean;
+  reward: LootReward;
+  profile: LootSpinResponse["profile"];
+};
+
 export type LootWinRecord = {
   id: string;
   source: string;
@@ -555,6 +565,7 @@ const LOOT_SOURCE_LABELS: Record<string, string> = {
   wheel: "Колесо",
   case_welcome: "Стартовый сундук",
   case_standard: "Клубный кейс",
+  chest_weekly: "Сундук недели",
   slot_spin: "Слот",
 };
 

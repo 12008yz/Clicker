@@ -4,7 +4,7 @@ const COSMETIC_SEED = [
   {
     id: "frame_bronze",
     title: "Рамка: Бронза",
-    description: "За серию 3 дня или сундук недели",
+    description: "За серию 3 дня",
     kind: "frame",
   },
   {

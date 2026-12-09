@@ -83,7 +83,7 @@ export async function getLootStatus(userId: string): Promise<LootStatusResponse>
   };
 }
 
-async function applyReward(
+export async function applyLootReward(
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
   userId: string,
   source: string,
@@ -143,7 +143,7 @@ export async function spinWheel(
       },
     });
 
-    const gameProfile = await applyReward(
+    const gameProfile = await applyLootReward(
       tx,
       userId,
       "wheel",
@@ -210,7 +210,7 @@ export async function openCase(
       });
     }
 
-    const gameProfile = await applyReward(
+    const gameProfile = await applyLootReward(
       tx,
       userId,
       caseId === LOOT_CASE_WELCOME_ID ? "case_welcome" : "case_standard",

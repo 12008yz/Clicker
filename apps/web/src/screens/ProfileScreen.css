@@ -322,6 +322,55 @@
   margin-bottom: 14px;
 }
 
+.weekly-chest-art {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 14px;
+  perspective: 640px;
+}
+
+.weekly-chest-art__img {
+  width: min(168px, 46vw);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 28px rgba(91, 140, 255, 0.35));
+  transform-origin: 50% 85%;
+}
+
+.weekly-chest-art--ready .weekly-chest-art__img {
+  animation: weekly-chest-float 2.8s ease-in-out infinite;
+}
+
+.weekly-chest-art--shake .weekly-chest-art__img {
+  animation: weekly-chest-open-shake 0.55s ease-in-out infinite;
+}
+
+@keyframes weekly-chest-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.02);
+  }
+}
+
+@keyframes weekly-chest-open-shake {
+  0%,
+  100% {
+    transform: rotate(-2deg) scale(1.04);
+  }
+  25% {
+    transform: rotate(3deg) scale(1.08);
+  }
+  50% {
+    transform: rotate(-3deg) scale(1.06);
+  }
+  75% {
+    transform: rotate(2deg) scale(1.09);
+  }
+}
+
 .profile-sheet__legal-actions {
   display: flex;
   flex-direction: column;

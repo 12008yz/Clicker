@@ -1,11 +1,16 @@
+import { randomBytes } from "node:crypto";
 import {
   CHEST_CLICKS_TARGET,
+  LOOT_CASE_STANDARD_ID,
+  type ChestClaimResponse,
   gameDateFromKey,
+  rollCase,
   weekBoundsForNow,
 } from "@tapforge/shared";
 import type { Prisma } from "@prisma/client";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
+import { applyLootReward } from "./loot.js";
 
 export type ChestStatus = {
   weekStart: string;
@@ -15,14 +20,17 @@ export type ChestStatus = {
   canClaim: boolean;
 };
 
+function secureRnd(): number {
+  const buf = randomBytes(6);
+  return buf.readUIntBE(0, 6) / 2 ** 48;
+}
+
 export async function getChestStatus(userId: string): Promise<ChestStatus> {
   const { weekStart } = weekBoundsForNow(new Date(), env.GAME_TIMEZONE);
-  const weekDate = gameDateFromKey(weekStart);
 
   const row = await prisma.chestState.findUnique({ where: { userId } });
   const sameWeek =
-    row &&
-    row.weekStart.toISOString().slice(0, 10) === weekStart;
+    row && row.weekStart.toISOString().slice(0, 10) === weekStart;
   const progress = sameWeek ? row.clicksProgress : 0;
   const claimed = Boolean(sameWeek && row?.claimedAt);
   const canClaim = progress >= CHEST_CLICKS_TARGET && !claimed;
@@ -76,15 +84,20 @@ export async function bumpChestProgress(
 
 export async function claimChest(
   userId: string,
-): Promise<ChestStatus | { error: string }> {
+): Promise<ChestClaimResponse | { error: string }> {
   const status = await getChestStatus(userId);
   if (status.claimed) return { error: "already_claimed" };
   if (!status.canClaim) return { error: "chest_not_ready" };
 
   try {
-    await prisma.$transaction(async (tx) => {
+    const { profile, reward } = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT user_id FROM chest_state WHERE user_id = ${userId} FOR UPDATE`;
+
       const row = await tx.chestState.findUnique({ where: { userId } });
-      if (!row || row.weekStart.toISOString().slice(0, 10) !== status.weekStart) {
+      if (
+        !row ||
+        row.weekStart.toISOString().slice(0, 10) !== status.weekStart
+      ) {
         throw new Error("chest_state_mismatch");
       }
       if (row.claimedAt) throw new Error("already_claimed");
@@ -92,19 +105,31 @@ export async function claimChest(
         throw new Error("chest_not_ready");
       }
 
+      const reward = rollCase(LOOT_CASE_STANDARD_ID, secureRnd);
+
       await tx.chestState.update({
         where: { userId },
         data: { claimedAt: new Date() },
       });
 
-      await tx.userCosmetic.upsert({
-        where: {
-          userId_cosmeticId: { userId, cosmeticId: "frame_bronze" },
-        },
-        create: { userId, cosmeticId: "frame_bronze" },
-        update: {},
-      });
+      const profile = await applyLootReward(
+        tx,
+        userId,
+        "chest_weekly",
+        0,
+        reward,
+      );
+      return { profile, reward };
     });
+
+    return {
+      ...status,
+      progress: status.progress,
+      claimed: true,
+      canClaim: false,
+      reward,
+      profile,
+    };
   } catch (e) {
     const msg = e instanceof Error ? e.message : "";
     if (
@@ -116,6 +141,4 @@ export async function claimChest(
     }
     throw e;
   }
-
-  return getChestStatus(userId);
 }

@@ -8,6 +8,7 @@ const STATIC_IMAGE_PATHS = [
   "forge-hero.jpg",
   "promo/case-welcome.png",
   "promo/case-premium.png",
+  "promo/case-weekly.png",
 ] as const;
 
 function showcaseImagePaths(): string[] {
