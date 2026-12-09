@@ -435,7 +435,6 @@ export function ProfileScreen({ token, me, onMe }: Props) {
       <ProfileSheet
         open={sheet === "invite"}
         title="Пригласить друга"
-        size="tall"
         onClose={() => {
           setSheet(null);
           setCopyHint(null);
@@ -666,7 +665,7 @@ function CosmeticGroup({
       <h3 className="profile-cosmetics-group__title">{title}</h3>
       <ul className="profile-cosmetics">
         {items.map((c) => (
-          <li key={c.id} className="profile-cosmetics__item glass-card">
+          <li key={c.id} className="profile-cosmetics__item">
             <div className="profile-cosmetics__copy">
               <strong>{c.title}</strong>
               <p className="muted small">{c.description}</p>

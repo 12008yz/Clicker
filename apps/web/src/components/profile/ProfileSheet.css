@@ -1,12 +1,12 @@
 .profile-sheet {
   position: fixed;
   inset: 0;
-  z-index: 900;
+  z-index: 950;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 12px;
-  padding-bottom: max(12px, var(--app-safe-bottom));
+  padding: 0;
+  padding-bottom: max(0px, var(--app-safe-bottom));
 }
 
 .profile-sheet__backdrop {
@@ -18,91 +18,97 @@
 }
 
 .profile-sheet--casino .profile-sheet__backdrop {
-  background: rgba(4, 2, 12, 0.72);
+  background: rgba(4, 2, 12, 0.78);
   backdrop-filter: blur(4px);
-}
-
-.profile-sheet--tall {
-  padding: 0;
-  padding-bottom: var(--app-safe-bottom);
-  align-items: stretch;
-}
-
-.profile-sheet--tall .profile-sheet__panel {
-  max-width: none;
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  max-height: min(96dvh, 96vh);
-  height: min(96dvh, 96vh);
 }
 
 .profile-sheet__panel {
   position: relative;
   width: 100%;
   max-width: 480px;
-  max-height: min(85vh, 85dvh);
+  max-height: min(78vh, 560px);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  border: 1px solid var(--stroke-strong);
+  border-bottom: none;
   background: linear-gradient(
     180deg,
     rgba(0, 140, 255, 0.1) 0%,
     var(--bg-card-strong) 24%,
     rgba(8, 12, 22, 0.98) 100%
   );
-  border: 1px solid var(--stroke-strong);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.45);
+  animation: profile-sheet-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.profile-sheet--tall .profile-sheet__panel {
+  max-height: min(88dvh, calc(100dvh - var(--app-safe-top) - 24px));
+}
+
+@keyframes profile-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .profile-sheet__panel--casino {
   border: 1px solid rgba(212, 175, 90, 0.28);
+  border-bottom: none;
   background:
     radial-gradient(90% 50% at 50% 0%, rgba(120, 70, 200, 0.2) 0%, transparent 55%),
     linear-gradient(180deg, rgba(28, 16, 48, 0.98) 0%, rgba(6, 8, 18, 0.99) 100%);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.04) inset,
-    0 24px 56px rgba(0, 0, 0, 0.55),
-    0 0 40px rgba(90, 60, 180, 0.15);
+    0 -12px 48px rgba(0, 0, 0, 0.55),
+    0 0 40px rgba(90, 60, 180, 0.12);
+}
+
+.profile-sheet__grab {
+  flex-shrink: 0;
+  width: 40px;
+  height: 4px;
+  margin: 10px auto 4px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.profile-sheet__head {
+  position: relative;
+  flex-shrink: 0;
+  padding: 4px 48px 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .profile-sheet__panel--casino .profile-sheet__head {
   border-bottom-color: rgba(212, 175, 90, 0.12);
 }
 
-.profile-sheet__panel--casino .profile-sheet__head h2 {
-  font-family: var(--font-display);
-  background: linear-gradient(90deg, #fff 10%, #ffd98a 55%, var(--brand-cyan) 95%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.profile-sheet__panel--casino .profile-sheet__close {
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.05);
-  color: #e8d4a8;
-}
-
-.profile-sheet__head {
-  position: relative;
-  flex-shrink: 0;
-  padding: 16px 44px 12px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
 .profile-sheet__head h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.profile-sheet__panel--casino .profile-sheet__head h2 {
+  color: #f8ecd0;
 }
 
 .profile-sheet__close {
   position: absolute;
-  top: 12px;
+  top: 2px;
   right: 12px;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border: none;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.06);
@@ -111,20 +117,21 @@
   cursor: pointer;
 }
 
+.profile-sheet__panel--casino .profile-sheet__close {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e8d4a8;
+}
+
 .profile-sheet__body {
   flex: 1;
   min-height: 0;
-  overflow: auto;
-  padding: 12px 16px 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 14px 16px max(28px, calc(18px + var(--app-safe-bottom)));
   -webkit-overflow-scrolling: touch;
 }
 
 .profile-sheet--tall .profile-sheet__body {
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.profile-sheet--tall.profile-sheet--casino .profile-sheet__body {
-  padding: 12px 16px 20px;
+  padding-bottom: max(20px, calc(12px + var(--app-safe-bottom)));
 }

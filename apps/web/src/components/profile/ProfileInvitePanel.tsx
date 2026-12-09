@@ -51,7 +51,7 @@ export function ProfileInvitePanel({
 
   return (
     <div className="profile-invite">
-      <div className="profile-invite__reward glass-card">
+      <div className="profile-invite__reward">
         <p className="profile-invite__reward-title">{rewardTitle}</p>
         <p className="muted small">
           Когда друг наберёт серию {streakNeed} дня подряд. До{" "}
@@ -107,7 +107,7 @@ export function ProfileInvitePanel({
       ) : (
         <ul className="profile-invite__list">
           {stats.invites.map((entry) => (
-            <li key={entry.id} className="profile-invite__row glass-card">
+            <li key={entry.id} className="profile-invite__row">
               <div className="profile-invite__row-main">
                 <span className="profile-invite__name">{entry.displayName}</span>
                 <span className="muted small">

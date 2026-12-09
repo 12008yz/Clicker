@@ -67,6 +67,7 @@ export function ProfileSheet({
           .filter(Boolean)
           .join(" ")}
       >
+        <div className="profile-sheet__grab" aria-hidden />
         <header className="profile-sheet__head">
           <h2 id="profile-sheet-title">{title}</h2>
           <button type="button" className="profile-sheet__close" onClick={onClose}>
