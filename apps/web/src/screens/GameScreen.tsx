@@ -11,7 +11,7 @@ import {
 import { ActiveBoostStrip } from "../components/ActiveBoostStrip";
 import { ComboBadge } from "../components/ComboBadge";
 import { RewardsCarousel } from "../components/RewardsCarousel";
-import { formatCoins, formatTapProfit } from "../lib/format";
+import { formatTapProfit } from "../lib/format";
 import type { TapFloat } from "../hooks/useTapBurst";
 import { comboTapChipCssVars } from "../hooks/useComboDisplay";
 import type { Tab } from "../components/BottomNav";
@@ -310,7 +310,7 @@ export function GameScreen({
                 animationDelay: `${i * 0.04}s`,
               }}
             >
-              +{formatCoins(f.amount)}
+              +{f.amount}
             </p>
           ))}
           <ComboBadge displayMult={comboDisplayMult} visible={comboVisible} />

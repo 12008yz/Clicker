@@ -12,7 +12,7 @@ export type ActiveBoost = {
 export type GameProfile = {
   coins: string;
   /** Накопленные тысячные доли монеты (0–999), к целым coins при начислении. */
-  earnRemainderMilli: number;
+  earnRemainderMilli?: number;
   diamonds: string;
   level: number;
   xp: string;

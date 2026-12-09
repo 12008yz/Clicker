@@ -1,28 +1,30 @@
-import { formatCoinBalance } from "../lib/format";
 import { CoinIcon } from "./CoinIcon";
 import "./WalletHeader.css";
 
 type Props = {
-  coinsDisplay: string;
-  earnRemainderMilli?: number;
+  balanceDisplay: string;
   onTopUp: () => void;
   onWithdraw: () => void;
 };
 
 export function WalletHeader({
-  coinsDisplay,
-  earnRemainderMilli = 0,
+  balanceDisplay,
   onTopUp,
   onWithdraw,
 }: Props) {
-  const formatted = formatCoinBalance(coinsDisplay, earnRemainderMilli);
+  const dot = balanceDisplay.lastIndexOf(".");
+  const wholePart = dot >= 0 ? balanceDisplay.slice(0, dot) : balanceDisplay;
+  const fracPart = dot >= 0 ? balanceDisplay.slice(dot) : ".0";
 
   return (
     <header className="wallet-header" aria-label="Баланс" data-tour="wallet">
       <div className="wallet-header__balance">
         <CoinIcon size="xl" className="wallet-header__coin" />
         <div className="wallet-header__amounts">
-          <span className="wallet-header__value">{formatted}</span>
+          <span className="wallet-header__value">
+            {wholePart}
+            <span className="wallet-header__frac">{fracPart}</span>
+          </span>
           <span className="wallet-header__label">золото</span>
         </div>
       </div>

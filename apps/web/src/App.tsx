@@ -89,7 +89,7 @@ export function App() {
     onTap,
     punch,
     tapFloats,
-    displayCoins,
+    displayBalance,
     canTap,
     canTapNow,
     tired,
@@ -431,8 +431,7 @@ export function App() {
         className={`app-main${tab === "game" ? " app-main--home" : ""}${slotInGame ? " app-main--slot-game" : ""}`}
       >
         <WalletHeader
-          coinsDisplay={displayCoins}
-          earnRemainderMilli={me?.profile.earnRemainderMilli ?? 0}
+          balanceDisplay={displayBalance}
           onTopUp={() => {
             setWithdrawOpen(false);
             setCashierExpandBoosts(false);

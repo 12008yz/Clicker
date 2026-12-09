@@ -63,6 +63,11 @@
   text-overflow: ellipsis;
 }
 
+.wallet-header__frac {
+  color: #fde68a;
+  text-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+}
+
 .wallet-header__label {
   font-size: 0.58rem;
   font-weight: 600;

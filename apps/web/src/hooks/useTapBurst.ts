@@ -6,7 +6,7 @@ import {
   type MeResponse,
 } from "@tapforge/shared";
 import { fetchMe, postClick } from "../api";
-import { formatTapProfit } from "../lib/format";
+import { formatCoinBalanceLive, formatTapProfit } from "../lib/format";
 
 export type TapFloat = { id: number; amount: string };
 
@@ -34,7 +34,6 @@ export function useTapBurst({
   const [queueLen, setQueueLen] = useState(0);
   const [punch, setPunch] = useState(false);
   const [tapFloats, setTapFloats] = useState<TapFloat[]>([]);
-  const [optimisticCoins, setOptimisticCoins] = useState(0n);
   const [tapSeq, setTapSeq] = useState(0);
   const floatIdRef = useRef(0);
   const punchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -120,12 +119,6 @@ export function useTapBurst({
             }
           : prev,
       );
-      const remaining = queuedRef.current;
-      const earned = BigInt(res.earned);
-      setOptimisticCoins((prev) => {
-        if (remaining <= 0) return 0n;
-        return prev > earned ? prev - earned : 0n;
-      });
       if (acceptedClicks > 0 && res.combo.tier > comboTierRef.current) {
         window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("medium");
       }
@@ -153,7 +146,6 @@ export function useTapBurst({
             failStreakRef.current += 1;
             queuedRef.current = Math.max(0, queuedRef.current - batch);
             syncQueueState();
-            setOptimisticCoins((prev) => (queuedRef.current <= 0 ? 0n : prev));
             if (zeroAcceptStreakRef.current >= 3) {
               zeroAcceptStreakRef.current = 0;
               failStreakRef.current = 0;
@@ -171,15 +163,11 @@ export function useTapBurst({
           zeroAcceptStreakRef.current = 0;
           queuedRef.current = Math.max(0, queuedRef.current - accepted);
           syncQueueState();
-          if (queuedRef.current <= 0) {
-            setOptimisticCoins(0n);
-          }
         } catch {
           failStreakRef.current += 1;
           if (failStreakRef.current >= FLUSH_FAIL_GIVE_UP) {
             queuedRef.current = 0;
             syncQueueState();
-            setOptimisticCoins(0n);
             failStreakRef.current = 0;
             if (token) {
               void fetchMe(token)
@@ -253,9 +241,6 @@ export function useTapBurst({
     const est = estimateProfitPerTap(current.profile.level) * estMult;
     const estStr = formatTapProfit(est);
     pushFloat(estStr);
-    if (est >= 1) {
-      setOptimisticCoins((prev) => prev + BigInt(Math.floor(est)));
-    }
 
     void flush();
   }, [flush, pushFloat, syncQueueState, token]);
@@ -270,9 +255,15 @@ export function useTapBurst({
   const effectiveEnergy = me ? me.profile.energy - queueLen : 0;
   const canTap = effectiveEnergy >= 1;
 
-  const displayCoins = me
-    ? (BigInt(me.profile.coins) + optimisticCoins).toString()
-    : "0";
+  const displayBalance = me
+    ? formatCoinBalanceLive(
+        me.profile.coins,
+        me.profile.earnRemainderMilli ?? 0,
+        me.profile.level,
+        me.combo.streak,
+        queueLen,
+      )
+    : formatCoinBalanceLive("0", 0, 1, 0, 0);
 
   const canTapNow = useCallback(() => {
     const current = meRef.current;
@@ -284,7 +275,7 @@ export function useTapBurst({
     onTap,
     punch,
     tapFloats,
-    displayCoins,
+    displayBalance,
     canTap,
     canTapNow,
     queueLen,
