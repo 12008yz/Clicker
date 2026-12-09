@@ -107,8 +107,8 @@ export function LootPrizeReveal({ reward, onClose, sfxOnShow }: Props) {
                 <span className="loot-withdraw__label">Вывод приза</span>
                 <span className="loot-withdraw__status muted small">
                   {withdrawPhase === "idle" && "Готово к оформлению"}
-                  {withdrawPhase === "pending" && "Отправляем заявку…"}
-                  {withdrawPhase === "done" && "Заявка принята"}
+                  {withdrawPhase === "pending" && "Оформляем вывод…"}
+                  {withdrawPhase === "done" && "Выплата в работе"}
                 </span>
               </div>
             </div>

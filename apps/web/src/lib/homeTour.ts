@@ -28,8 +28,8 @@ export const HOME_TOUR_STEPS: HomeTourStep[] = [
   {
     kind: "spotlight",
     target: "wallet",
-    title: "Золото в шапке",
-    body: "Баланс на виду. «Пополнить» — золото за Stars. «Вывод» — только подарки и NFT, не монеты.",
+    title: "Баланс",
+    body: "Слева — баланс золота. Справа — «Пополнить» и «Вывод».",
     placement: "bottom",
     showRing: false,
     spotOutset: 0,

@@ -215,13 +215,15 @@ export function App() {
         setQuestsBadge(boot.questsClaimable);
         skipNextQuestsFetchRef.current = true;
         skippedInitialSyncRef.current = true;
+        const deferCasesForTour =
+          boot.me != null && !isHomeTourCompleted(boot.me.user.id);
         if (
           boot.casesAwait &&
           boot.me &&
           shouldShowCasesAwaitPrompt(boot.me.user.id)
         ) {
           setCasesAwait(boot.casesAwait);
-          setCasesAwaitOpen(true);
+          setCasesAwaitOpen(!deferCasesForTour);
         } else {
           setCasesAwait(null);
           setCasesAwaitOpen(false);
@@ -382,6 +384,18 @@ export function App() {
     setCasesAwaitOpen(false);
   }, [me]);
 
+  const finishHomeTour = useCallback(() => {
+    setHomeTourOpen(false);
+    if (!me) return;
+    if (
+      casesAwait != null &&
+      (casesAwait.daily || casesAwait.weekly) &&
+      shouldShowCasesAwaitPrompt(me.user.id)
+    ) {
+      setCasesAwaitOpen(true);
+    }
+  }, [me, casesAwait]);
+
   const goCasesAwaitShop = useCallback(() => {
     closeCasesAwait();
     onTab("rewards");
@@ -397,7 +411,8 @@ export function App() {
     casesAwaitOpen &&
     casesAwait != null &&
     (casesAwait.daily || casesAwait.weekly) &&
-    !summaryBlocksUi;
+    !summaryBlocksUi &&
+    !homeTourOpen;
 
   const awaitingBoot =
     !loading && !error && Boolean(token && me) && bootState !== "ready";
@@ -458,7 +473,7 @@ export function App() {
         !withdrawOpen && (
           <HomeOnboardingTour
             userId={me.user.id}
-            onDone={() => setHomeTourOpen(false)}
+            onDone={finishHomeTour}
           />
         )}
       {questsOpen && token && (

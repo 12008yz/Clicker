@@ -94,7 +94,8 @@ export function WithdrawModal({ token, onClose }: Props) {
 
         <p className="withdraw-modal__lead muted small">
           Только подарки, Stars, GRAM, NFT и другие не-монетные призы. Золото не
-          выводится — оно уже в балансе.
+          выводится — оно уже в балансе. Реальные выплаты в Telegram — обычно
+          быстро, максимум 12 часов.
         </p>
 
         <div className="withdraw-modal__body">
@@ -144,7 +145,7 @@ export function WithdrawModal({ token, onClose }: Props) {
                       disabled={done || pendingId !== null}
                       onClick={() => onWithdraw(win)}
                     >
-                      {pending ? "…" : done ? "В очереди" : ui.label}
+                      {pending ? "…" : done ? "Оформлено" : ui.label}
                     </button>
                   </li>
                 );

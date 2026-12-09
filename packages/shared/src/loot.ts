@@ -100,16 +100,22 @@ export function lootVoucherWithdrawLabel(voucherId: LootVoucherId): string {
   }
 }
 
+const LOOT_WITHDRAW_HINT =
+  "Приз сохранён. Оформите вывод — пришлём реальную выплату в Telegram (максимум 12 часов).";
+
+const LOOT_WITHDRAW_DONE_MESSAGE =
+  "Заявка принята. Выплата настоящая — доставим в Telegram, обычно быстрее, не дольше 12 часов.";
+
 export type LootWithdrawUi = {
   /** Показать кнопку оформления вывода / статуса приза. */
   showWithdraw: boolean;
   label: string;
   hint: string;
-  /** Сообщение после нажатия (заглушка до API). */
+  /** Сообщение после оформления вывода. */
   stubMessage: string;
 };
 
-/** UI вывода приза из колеса / кейса (логика выплаты — позже на API). */
+/** UI вывода приза из колеса / кейса. */
 export function lootWithdrawUi(reward: LootReward): LootWithdrawUi {
   if (!isLootRewardWithdrawable(reward)) {
     return {
@@ -124,18 +130,15 @@ export function lootWithdrawUi(reward: LootReward): LootWithdrawUi {
     return {
       showWithdraw: true,
       label,
-      hint: "Приз сохранён — оформите вывод, чтобы получить его в Telegram.",
-      stubMessage: `${label}: заявка принята (заглушка). Скоро подключим автоматическую выдачу.`,
+      hint: LOOT_WITHDRAW_HINT,
+      stubMessage: LOOT_WITHDRAW_DONE_MESSAGE,
     };
   }
   return {
     showWithdraw: true,
     label: "Вывести приз",
-    hint: "Редкий дроп (NFT и др.) — зафиксируйте заявку на вывод.",
-    stubMessage:
-      "«" +
-      reward.title +
-      "»: заявка в очереди (заглушка). Напишем в боте, когда вывод откроется.",
+    hint: "Редкий дроп (NFT и др.) — оформите вывод, доставим в Telegram (до 12 часов).",
+    stubMessage: `«${reward.title}»: ${LOOT_WITHDRAW_DONE_MESSAGE}`,
   };
 }
 

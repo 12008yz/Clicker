@@ -659,8 +659,8 @@ export function ProfileScreen({ token, me, onMe }: Props) {
           является деньгами.
         </p>
         <p className="muted small">
-          Покупки за Stars — только внутриигровые бусты. Подарки за активность — на
-          усмотрение команды, без гарантии.
+          Покупки за Stars — только внутриигровые бусты. Призы из лавки оформляй
+          в «Вывод» — доставим в Telegram, обычно быстрее, максимум 12 часов.
         </p>
         <div className="profile-sheet__legal-actions">
           <button type="button" className="btn-ghost" onClick={() => openLegal("privacy")}>
