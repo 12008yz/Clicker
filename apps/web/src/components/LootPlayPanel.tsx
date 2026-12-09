@@ -264,6 +264,7 @@ export function LootPlayPanel({
         return;
       }
       setCaseBusy(true);
+      stopAllSfx();
       setOpeningCase(caseId);
       setCaseError(null);
       setCaseReward(null);

@@ -23,10 +23,13 @@ export function CaseOpenRoulette({ items, winIndex, onSettled }: Props) {
   const [settled, setSettled] = useState(false);
   const [entered, setEntered] = useState(false);
   const settledOnce = useRef(false);
+  const openSoundPlayed = useRef(false);
   const onSettledRef = useRef(onSettled);
   onSettledRef.current = onSettled;
 
   useEffect(() => {
+    if (openSoundPlayed.current) return;
+    openSoundPlayed.current = true;
     playSfx("caseOpen");
     const raf = requestAnimationFrame(() => setEntered(true));
     return () => cancelAnimationFrame(raf);
