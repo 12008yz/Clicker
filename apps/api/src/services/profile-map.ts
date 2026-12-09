@@ -1,24 +1,33 @@
-import type { ActiveBoost, GameProfile } from "@tapforge/shared";
+import type { ActiveBoost, EnergyBoostMods, GameProfile } from "@tapforge/shared";
+import { effectiveEnergyMax } from "@tapforge/shared";
 
-export function toGameProfile(row: {
-  coins: bigint;
-  earnRemainderMilli: number;
-  diamonds: bigint;
-  level: number;
-  xp: bigint;
-  energy: number;
-  energyMax: number;
-  lastActiveAt: Date | null;
-  lastSyncAt: Date | null;
-}): GameProfile {
+export function toGameProfile(
+  row: {
+    coins: bigint;
+    earnRemainderMilli: number;
+    diamonds: bigint;
+    level: number;
+    xp: bigint;
+    energy: number;
+    energyMax: number;
+    lastActiveAt: Date | null;
+    lastSyncAt: Date | null;
+  },
+  opts?: { energyMods?: EnergyBoostMods },
+): GameProfile {
+  const energyMods = opts?.energyMods;
   return {
     coins: row.coins.toString(),
     earnRemainderMilli: row.earnRemainderMilli,
     diamonds: row.diamonds.toString(),
     level: row.level,
     xp: row.xp.toString(),
-    energy: row.energy,
-    energyMax: row.energyMax,
+    energy: energyMods
+      ? Math.min(row.energy, effectiveEnergyMax(row.energyMax, energyMods))
+      : row.energy,
+    energyMax: energyMods
+      ? effectiveEnergyMax(row.energyMax, energyMods)
+      : row.energyMax,
     lastActiveAt: row.lastActiveAt?.toISOString() ?? null,
     lastSyncAt: row.lastSyncAt?.toISOString() ?? null,
   };

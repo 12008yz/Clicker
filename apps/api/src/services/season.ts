@@ -13,7 +13,7 @@ import {
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { ensureCosmeticsSeeded } from "./cosmetics-seed.js";
-import { toGameProfile } from "./profile-map.js";
+import { toGameProfileForUser } from "./boost.js";
 
 const SEASON_TITLE = "Сезон Кузницы";
 
@@ -331,7 +331,7 @@ export async function claimSeasonTier(
     return {
       track,
       tier: tierIndex,
-      profile: toGameProfile(profile),
+      profile: await toGameProfileForUser(userId, profile, tx),
       progress: {
         seasonXp: progress.seasonXp,
         premiumUnlocked: progress.premiumUnlocked,

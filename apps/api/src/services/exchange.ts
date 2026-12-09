@@ -8,7 +8,8 @@ import {
 } from "@tapforge/shared";
 import type { ExchangeLimitsResponse } from "@tapforge/shared";
 import { prisma } from "../lib/prisma.js";
-import { toGameProfile } from "./profile-map.js";
+import { toGameProfileForUser } from "./boost.js";
+import type { GameProfile } from "@tapforge/shared";
 
 const GAME_TZ = process.env.GAME_TIMEZONE ?? "Europe/Moscow";
 
@@ -72,7 +73,7 @@ export async function exchangeCoinsForDiamonds(
       coinsSpent: string;
       weeklyMinted: number;
       weeklyCap: number;
-      profile: ReturnType<typeof toGameProfile>;
+      profile: GameProfile;
     }
   | { error: string }
 > {
@@ -127,7 +128,7 @@ export async function exchangeCoinsForDiamonds(
       coinsSpent: coinsSpent.toString(),
       weeklyMinted: mintedAfter,
       weeklyCap: EXCHANGE_DIAMONDS_WEEKLY_CAP,
-      profile: toGameProfile(updated),
+      profile: await toGameProfileForUser(userId, updated, tx),
     };
   });
 }

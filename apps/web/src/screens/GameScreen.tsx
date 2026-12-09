@@ -7,6 +7,8 @@ import {
   estimateProfitPerTap,
   rankForLevel,
   xpRequiredForNextLevel,
+  energyBoostMods,
+  secondsPerEnergyUnit,
   type MeResponse,
 } from "@tapforge/shared";
 import { ActiveBoostStrip } from "../components/ActiveBoostStrip";
@@ -140,15 +142,19 @@ export function GameScreen({
       ? Math.min(100, Number((xpNow * 10000n) / xpNeed) / 100)
       : 100;
   const displayEnergy = Math.max(0, me.profile.energy - pendingTaps);
+  const energyMods = energyBoostMods(me.boosts);
   const energyPct =
     me.profile.energyMax > 0
       ? (displayEnergy / me.profile.energyMax) * 100
       : 0;
+  const regenSecLabel = Math.ceil(secondsPerEnergyUnit(energyMods));
 
   const comboChipStyle = !tired ? comboTapChipCssVars(comboDisplayMult) : undefined;
 
   const tapHint = tired
-    ? "Нет энергии — отдохни"
+    ? energyMods.regenMult > 1
+      ? `Нет энергии — +1 через ~${regenSecLabel} с`
+      : "Нет энергии — отдохни"
     : !canTap
       ? "Подождите…"
       : "Нажми — быстрый тап";

@@ -87,6 +87,7 @@ export type ShopInvoiceResponse = {
 export const APP_NAME = "TapForge";
 
 export * from "./game.js";
+export * from "./energy-boost.js";
 export * from "./combo.js";
 export * from "./quests.js";
 export * from "./game-day.js";

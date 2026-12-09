@@ -1,6 +1,8 @@
 import type { ShopItem, ShopInvoiceResponse } from "@tapforge/shared";
 import {
   SKU_AUTOCLICK_2H,
+  SKU_ENERGY_CAP_X2_2H,
+  SKU_ENERGY_REGEN_X3_2H,
   SKU_MULT_X2_1H,
   SKU_OFFLINE_FULL_8H,
   applyXpGain,
@@ -37,6 +39,24 @@ const BOOST_CATALOG_SEED = [
     durationSec: 8 * 60 * 60,
     title: "Офлайн 100% (8 ч)",
     description: "Пока активен — офлайн капает как в игре, до 8 часов.",
+    coinsGrant: null,
+  },
+  {
+    sku: SKU_ENERGY_REGEN_X3_2H,
+    starsPrice: 39,
+    durationSec: 2 * 60 * 60,
+    title: "Быстрый заряд ×3",
+    description:
+      "Энергия восстанавливается в 3 раза быстрее (~3 с за единицу). Идеально для длинной серии тапов — 2 часа.",
+    coinsGrant: null,
+  },
+  {
+    sku: SKU_ENERGY_CAP_X2_2H,
+    starsPrice: 44,
+    durationSec: 2 * 60 * 60,
+    title: "Двойной запас",
+    description:
+      "Лимит энергии ×2 (до 2000) — вдвое больше тапов без ожидания. Сочетается с «Быстрый заряд». 2 часа.",
     coinsGrant: null,
   },
 ] as const;

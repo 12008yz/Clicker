@@ -1,6 +1,8 @@
 import type { ShopItem } from "@tapforge/shared";
 import {
   SKU_AUTOCLICK_2H,
+  SKU_ENERGY_CAP_X2_2H,
+  SKU_ENERGY_REGEN_X3_2H,
   SKU_MULT_X2_1H,
   SKU_OFFLINE_FULL_8H,
 } from "@tapforge/shared";
@@ -10,6 +12,8 @@ export const BOOST_DURATION_SEC: Record<string, number> = {
   [SKU_AUTOCLICK_2H]: 2 * 60 * 60,
   [SKU_MULT_X2_1H]: 60 * 60,
   [SKU_OFFLINE_FULL_8H]: 8 * 60 * 60,
+  [SKU_ENERGY_REGEN_X3_2H]: 2 * 60 * 60,
+  [SKU_ENERGY_CAP_X2_2H]: 2 * 60 * 60,
 };
 
 export function boostEffectHeadline(sku: string): string {
@@ -20,6 +24,10 @@ export function boostEffectHeadline(sku: string): string {
       return "×2 на всё · 1 ч";
     case SKU_OFFLINE_FULL_8H:
       return "100% офлайн · 8 ч";
+    case SKU_ENERGY_REGEN_X3_2H:
+      return "×3 реген · 2 ч";
+    case SKU_ENERGY_CAP_X2_2H:
+      return "×2 лимит · 2 ч";
     default:
       return "Буст";
   }
@@ -34,6 +42,10 @@ export function boostShortTitle(sku: string): string {
       return "Усилитель ×2";
     case SKU_OFFLINE_FULL_8H:
       return "Полный офлайн";
+    case SKU_ENERGY_REGEN_X3_2H:
+      return "Быстрый заряд";
+    case SKU_ENERGY_CAP_X2_2H:
+      return "Двойной запас";
     default:
       return "Усиление";
   }
@@ -47,6 +59,10 @@ export function boostChipLabel(sku: string): string {
       return "×2";
     case SKU_OFFLINE_FULL_8H:
       return "Офлайн";
+    case SKU_ENERGY_REGEN_X3_2H:
+      return "×3 Эн";
+    case SKU_ENERGY_CAP_X2_2H:
+      return "×2 Макс";
     default:
       return "Буст";
   }

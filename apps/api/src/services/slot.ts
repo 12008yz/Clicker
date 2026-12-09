@@ -6,7 +6,7 @@ import {
   type SlotSpinResponse,
 } from "@tapforge/shared";
 import { prisma } from "../lib/prisma.js";
-import { toGameProfile } from "./profile-map.js";
+import { toGameProfileForUser } from "./boost.js";
 
 function secureRnd(): number {
   const buf = randomBytes(6);
@@ -63,7 +63,7 @@ export async function spinSlotMachine(
       welcomeCaseAvailable: isWelcomeCaseAvailableToday(
         profile.welcomeCaseOpenedAt,
       ),
-      profile: toGameProfile(updated),
+      profile: await toGameProfileForUser(userId, updated, tx),
     };
   });
 }

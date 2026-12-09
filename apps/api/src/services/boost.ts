@@ -1,7 +1,18 @@
 import type { Prisma } from "@prisma/client";
-import { SKU_AUTOCLICK_2H, SKU_MULT_X2_1H, SKU_OFFLINE_FULL_8H } from "@tapforge/shared";
+import {
+  SKU_AUTOCLICK_2H,
+  SKU_MULT_X2_1H,
+  SKU_OFFLINE_FULL_8H,
+  ENERGY_REGEN_MS,
+  effectiveEnergyMax,
+  effectiveEnergyRegenMs,
+  energyBoostMods,
+  type EnergyBoostMods,
+  type GameProfile,
+} from "@tapforge/shared";
 import { prisma } from "../lib/prisma.js";
-import { toBoostDto } from "./profile-map.js";
+import { toBoostDto, toGameProfile } from "./profile-map.js";
+import { regenEnergy } from "./energy.js";
 
 type Db = Prisma.TransactionClient | typeof prisma;
 
@@ -57,6 +68,43 @@ export async function hasActiveAutoclick(
     orderBy: { expiresAt: "desc" },
   });
   return Boolean(row);
+}
+
+export async function loadEnergyBoostMods(
+  userId: string,
+  db: Db = prisma,
+): Promise<EnergyBoostMods> {
+  const now = new Date();
+  const rows = await db.userBoost.findMany({
+    where: { userId, expiresAt: { gt: now } },
+  });
+  return energyBoostMods(rows.map(toBoostDto));
+}
+
+type ProfileEnergyRow = Parameters<typeof toGameProfile>[0];
+
+export async function toGameProfileForUser(
+  userId: string,
+  row: ProfileEnergyRow,
+  db: Db = prisma,
+): Promise<GameProfile> {
+  const mods = await loadEnergyBoostMods(userId, db);
+  return toGameProfile(row, { energyMods: mods });
+}
+
+export function applyEnergyRegen(
+  profile: {
+    energy: number;
+    energyMax: number;
+    lastEnergyAt: Date | null;
+  },
+  now: Date,
+  mods: EnergyBoostMods,
+) {
+  const cap = effectiveEnergyMax(profile.energyMax, mods);
+  const regenMs = effectiveEnergyRegenMs(ENERGY_REGEN_MS, mods);
+  const energy = Math.min(profile.energy, cap);
+  return regenEnergy(energy, cap, profile.lastEnergyAt, now, regenMs);
 }
 
 export async function grantBoost(

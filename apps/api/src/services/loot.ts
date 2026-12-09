@@ -17,7 +17,8 @@ import type {
   LootWinsResponse,
 } from "@tapforge/shared";
 import { prisma } from "../lib/prisma.js";
-import { toGameProfile } from "./profile-map.js";
+import { toGameProfileForUser } from "./boost.js";
+import type { GameProfile } from "@tapforge/shared";
 
 function secureRnd(): number {
   const buf = randomBytes(6);
@@ -88,7 +89,7 @@ async function applyReward(
   source: string,
   entryFeeCoins: number,
   reward: LootReward,
-): Promise<ReturnType<typeof toGameProfile>> {
+): Promise<GameProfile> {
   const { coinsDelta, voucherId } = rewardToPayload(reward);
 
   const profile = await tx.profile.findUniqueOrThrow({ where: { userId } });
@@ -111,7 +112,7 @@ async function applyReward(
     },
   });
 
-  return toGameProfile(updated);
+  return toGameProfileForUser(userId, updated, tx);
 }
 
 export async function spinWheel(

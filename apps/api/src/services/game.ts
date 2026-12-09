@@ -17,13 +17,14 @@ import {
   serializeComboIntervals,
   activityClicksFromOfflineCoins,
 } from "@tapforge/shared";
-import { regenEnergy } from "./energy.js";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 import {
+  applyEnergyRegen,
   coinMultFromBoosts,
   hasActiveAutoclick,
   hasActiveOfflineFull,
+  loadEnergyBoostMods,
 } from "./boost.js";
 import { bumpChestProgress, getChestStatus } from "./chest.js";
 import { doubleDayCoinMult } from "./game-config-runtime.js";
@@ -77,12 +78,8 @@ export async function processClick(
     if (!profile) return null;
 
     const now = new Date();
-    const regen = regenEnergy(
-      profile.energy,
-      profile.energyMax,
-      profile.lastEnergyAt,
-      now,
-    );
+    const energyMods = await loadEnergyBoostMods(userId, tx);
+    const regen = applyEnergyRegen(profile, now, energyMods);
     const maxByEnergy = Math.floor(regen.energy / ENERGY_PER_TAP);
     const allowed = Math.min(rlAllowed, maxByEnergy);
 
@@ -95,7 +92,7 @@ export async function processClick(
         },
       });
       return {
-        profile: toGameProfile(rested),
+        profile: toGameProfile(rested, { energyMods }),
         earned: "0",
         rejected: count,
         combo: comboStateFromStreak(profile.comboStreak),
@@ -224,7 +221,7 @@ export async function processClick(
     }
 
     return {
-      profile: toGameProfile(updated),
+      profile: toGameProfile(updated, { energyMods }),
       earned: earned.toString(),
       rejected: count - processedClicks,
       combo: comboStateFromStreak(comboNow.streak),
@@ -263,12 +260,8 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
     if (!profile) return null;
 
     const now = new Date();
-    const regen = regenEnergy(
-      profile.energy,
-      profile.energyMax,
-      profile.lastEnergyAt,
-      now,
-    );
+    const energyMods = await loadEnergyBoostMods(userId, tx);
+    const regen = applyEnergyRegen(profile, now, energyMods);
     const lastSync = profile.lastSyncAt ?? profile.lastActiveAt ?? now;
     let offlineEarned = 0n;
     let autoclickEarned = 0n;
@@ -360,7 +353,7 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
     );
 
     return {
-      profile: toGameProfile(updated),
+      profile: toGameProfile(updated, { energyMods }),
       offlineEarned: offlineEarned.toString(),
       autoclickEarned: autoclickEarned.toString(),
       showSummary,

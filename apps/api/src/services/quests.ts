@@ -12,7 +12,7 @@ import {
 import type { Prisma } from "@prisma/client";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
-import { toGameProfile } from "./profile-map.js";
+import { toGameProfileForUser } from "./boost.js";
 import { ensureCosmeticsSeeded } from "./cosmetics-seed.js";
 import { addSeasonXpFromCoins } from "./season.js";
 
@@ -274,7 +274,7 @@ export async function claimQuest(
       rewardCoins: String(template.rewardCoins),
       rewardQuestPoints: template.rewardQuestPoints,
       questPointsToday: pointsAgg._sum.pointsAwarded ?? 0,
-      profile: toGameProfile(updated),
+      profile: await toGameProfileForUser(userId, updated, tx),
     };
   });
 }

@@ -14,7 +14,7 @@
   "scripts": {
     "build": "tsc",
     "lint": "tsc --noEmit",
-    "test": "pnpm build && node --test dist/combo.test.js dist/exchange.test.js dist/gold-packs.test.js dist/loot.test.js dist/slot.test.js dist/game.test.js dist/game-day.test.js dist/game-week.test.js dist/score.test.js dist/season.test.js"
+    "test": "pnpm build && node --test dist/combo.test.js dist/exchange.test.js dist/gold-packs.test.js dist/loot.test.js dist/slot.test.js dist/game.test.js dist/game-day.test.js dist/game-week.test.js dist/score.test.js dist/season.test.js dist/energy-boost.test.js"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

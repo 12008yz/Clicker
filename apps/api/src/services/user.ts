@@ -2,6 +2,8 @@ import type { TelegramWebAppUser } from "../auth/telegram-init-data.js";
 import { prisma } from "../lib/prisma.js";
 import {
   comboStateEffective,
+  effectiveEnergyMax,
+  energyBoostMods,
   streakFireTier,
   type MeResponse,
 } from "@tapforge/shared";
@@ -36,6 +38,7 @@ function toMeResponse(
   },
   boosts: MeResponse["boosts"],
   extras: Pick<MeResponse, "doubleDayActive" | "chest" | "equippedCosmetics">,
+  energyMods = energyBoostMods(boosts),
 ): MeResponse {
   return {
     user: {
@@ -52,8 +55,11 @@ function toMeResponse(
       diamonds: user.profile.diamonds.toString(),
       level: user.profile.level,
       xp: user.profile.xp.toString(),
-      energy: user.profile.energy,
-      energyMax: user.profile.energyMax,
+      energy: Math.min(
+        user.profile.energy,
+        effectiveEnergyMax(user.profile.energyMax, energyMods),
+      ),
+      energyMax: effectiveEnergyMax(user.profile.energyMax, energyMods),
       lastActiveAt: user.profile.lastActiveAt?.toISOString() ?? null,
       lastSyncAt: user.profile.lastSyncAt?.toISOString() ?? null,
       streakDays: user.profile.streakDays,
