@@ -526,12 +526,19 @@
   margin-top: 0;
 }
 
+.casino-play__tap-zone {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: min(calc(42vw + 36px), 200px);
+  margin: 2px 0 10px;
+  padding: 6px 0;
+}
+
 .casino-play__ambience {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: -1.25rem;
-  bottom: 4.25rem;
+  inset: -14px -10px -10px;
   z-index: 0;
   pointer-events: none;
   overflow: visible;
@@ -568,12 +575,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 168px;
-  margin: 4px 0 12px;
-  padding: 16px 0 12px;
-  border-radius: var(--radius-md);
-  background: transparent;
+  width: 100%;
+  min-height: min(42vw, 168px);
+  margin: 0;
+  padding: 0;
   border: none;
+  background: transparent;
   overflow: visible;
 }
 
@@ -607,7 +614,7 @@
 .casino-play__pulse {
   position: absolute;
   left: 50%;
-  top: 48%;
+  top: 50%;
   width: min(46vw, 176px);
   height: min(46vw, 176px);
   transform: translate(-50%, -50%);
@@ -984,8 +991,13 @@
     min-height: 120px;
   }
 
+  .casino-play__tap-zone {
+    min-height: min(calc(40vw + 32px), 184px);
+    margin-bottom: 8px;
+  }
+
   .casino-play__stage {
-    min-height: 148px;
+    min-height: min(40vw, 156px);
   }
 
   .casino-chip-btn {

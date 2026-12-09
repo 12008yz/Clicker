@@ -301,11 +301,12 @@ export function GameScreen({
           <p className="casino-play__label">Быстрый тап</p>
           <span className="casino-play__hint muted small">{tapHint}</span>
         </div>
-        <div className="casino-play__ambience" aria-hidden>
-          <div className="casino-play__glow" />
-          <div className="casino-play__pulse" />
-        </div>
-        <div className="casino-play__stage">
+        <div className="casino-play__tap-zone">
+          <div className="casino-play__ambience" aria-hidden>
+            <div className="casino-play__glow" />
+            <div className="casino-play__pulse" />
+          </div>
+          <div className="casino-play__stage">
           {tapFloats.map((f, i) => (
             <p
               key={f.id}
@@ -342,6 +343,7 @@ export function GameScreen({
               <span className="casino-chip-btn__text">Играть</span>
             </span>
           </button>
+          </div>
         </div>
         <div className="casino-play__actions">
           <button
