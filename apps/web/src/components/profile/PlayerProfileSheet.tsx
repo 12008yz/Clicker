@@ -5,6 +5,7 @@ import { fetchPublicPlayer } from "../../api";
 import { publicProfileErrorMessage } from "../../lib/apiErrors";
 import { rankLabel } from "../../lib/rankLabel";
 import { ProfileAvatar } from "./ProfileAvatar";
+import { cosmeticFrameAssetUrl } from "../../lib/cosmeticFrames";
 import { ProfileSheet } from "./ProfileSheet";
 import "./PlayerProfileSheet.css";
 
@@ -55,6 +56,7 @@ export function PlayerProfileSheet({
   }, [token, userId]);
 
   const frame = profile?.equippedCosmetics.find((c) => c.kind === "frame");
+  const frameArt = frame ? cosmeticFrameAssetUrl(frame.id) : null;
   const title = profile?.equippedCosmetics.find((c) => c.kind === "title");
   const rank = profile ? rankForLevel(profile.level) : null;
 
@@ -75,7 +77,8 @@ export function PlayerProfileSheet({
           <div
             className={[
               "player-profile__hero",
-              frame ? `player-profile__hero--frame-${frame.id}` : "",
+              frameArt ? "player-profile__hero--frame-art" : "",
+              !frameArt && frame ? `player-profile__hero--frame-${frame.id}` : "",
             ]
               .filter(Boolean)
               .join(" ")}
@@ -84,6 +87,7 @@ export function PlayerProfileSheet({
               name={profile.displayName}
               level={profile.level}
               photoUrl={profile.photoUrl}
+              frameId={frame?.id}
             />
             <p className="player-profile__name">{profile.displayName}</p>
             {title ? (

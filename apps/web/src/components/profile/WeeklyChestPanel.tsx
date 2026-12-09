@@ -1,7 +1,6 @@
 import "./WeeklyChestPanel.css";
 
-/** Прозрачный PNG (фон вырезан с case-premium). Не case-premium.png — там чёрная подложка. */
-const WEEKLY_CASE_ART = `${import.meta.env.BASE_URL}promo/case-weekly-nobg.png`;
+import { WEEKLY_CHEST_HERO_ASSET } from "../../lib/cosmeticFrames";
 
 type Props = {
   progress: number;
@@ -50,7 +49,7 @@ export function WeeklyChestPanel({
         <div className="weekly-chest-casino__stage">
           <img
             className="weekly-chest-casino__art"
-            src={WEEKLY_CASE_ART}
+            src={WEEKLY_CHEST_HERO_ASSET}
             alt=""
             width={200}
             height={200}

@@ -38,6 +38,18 @@ const COSMETIC_SEED = [
     kind: "frame",
   },
   {
+    id: "frame_weekly_vault",
+    title: "Рамка: Сейф недели",
+    description: "За открытие сундука недели",
+    kind: "frame",
+  },
+  {
+    id: "frame_gold",
+    title: "Рамка: VIP золото",
+    description: "За серию 60 дней",
+    kind: "frame",
+  },
+  {
     id: "title_season_champion",
     title: "Титул: Чемпион сезона",
     description: "Премиум-награда сезона",

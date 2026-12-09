@@ -119,6 +119,15 @@ export async function claimChest(
         0,
         reward,
       );
+
+      await tx.userCosmetic.upsert({
+        where: {
+          userId_cosmeticId: { userId, cosmeticId: "frame_weekly_vault" },
+        },
+        create: { userId, cosmeticId: "frame_weekly_vault" },
+        update: {},
+      });
+
       return { profile, reward };
     });
 

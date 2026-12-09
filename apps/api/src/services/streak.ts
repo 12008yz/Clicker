@@ -13,6 +13,7 @@ const MILESTONE_COSMETICS: Record<number, string> = {
   7: "title_apprentice",
   14: "frame_silver",
   30: "title_master",
+  60: "frame_gold",
 };
 
 function todayKey(now = new Date()): string {

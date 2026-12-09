@@ -26,6 +26,7 @@ import {
   patchCosmeticEquipped,
 } from "../api";
 import { ProfileAvatar } from "../components/profile/ProfileAvatar";
+import { cosmeticFrameAssetUrl, cosmeticPreviewAssetUrl } from "../lib/cosmeticFrames";
 import { ProfileMenuRow } from "../components/profile/ProfileMenuRow";
 import { ProfileMenuSection } from "../components/profile/ProfileMenuSection";
 import {
@@ -134,6 +135,7 @@ export function ProfileScreen({ token, me, onMe }: Props) {
   const rank = rankForLevel(me.profile.level);
   const titleCosmetic = me.equippedCosmetics.find((c) => c.kind === "title");
   const frameCosmetic = me.equippedCosmetics.find((c) => c.kind === "frame");
+  const frameArt = frameCosmetic ? cosmeticFrameAssetUrl(frameCosmetic.id) : null;
   const equippedOwned = catalog.filter((c) => c.owned && c.equipped).length;
   const chest = me.chest;
   const chestPct =
@@ -213,7 +215,12 @@ export function ProfileScreen({ token, me, onMe }: Props) {
 
   const closeChestPrizeReveal = useCallback(() => {
     setChestPrizeReveal(null);
-    void fetchMe(token).then(onMe);
+    void Promise.all([fetchMe(token), fetchCosmetics(token)]).then(
+      ([fresh, list]) => {
+        onMe(fresh);
+        setCatalog(list);
+      },
+    );
   }, [onMe, token]);
 
   const onChest = async () => {
@@ -324,7 +331,10 @@ export function ProfileScreen({ token, me, onMe }: Props) {
           <div
             className={[
               "profile-page__hero",
-              frameCosmetic ? `profile-page__hero--frame-${frameCosmetic.id}` : "",
+              frameArt ? "profile-page__hero--frame-art" : "",
+              !frameArt && frameCosmetic
+                ? `profile-page__hero--frame-${frameCosmetic.id}`
+                : "",
             ]
               .filter(Boolean)
               .join(" ")}
@@ -333,6 +343,7 @@ export function ProfileScreen({ token, me, onMe }: Props) {
               name={displayName}
               level={me.profile.level}
               photoUrl={photoUrl}
+              frameId={frameCosmetic?.id}
             />
             <p className="profile-page__name">{displayName}</p>
             {titleCosmetic ? (
@@ -664,8 +675,20 @@ function CosmeticGroup({
     <section className="profile-cosmetics-group">
       <h3 className="profile-cosmetics-group__title">{title}</h3>
       <ul className="profile-cosmetics">
-        {items.map((c) => (
+        {items.map((c) => {
+          const preview = cosmeticPreviewAssetUrl(c.id);
+          return (
           <li key={c.id} className="profile-cosmetics__item">
+            {preview ? (
+              <img
+                className="profile-cosmetics__thumb"
+                src={preview}
+                alt=""
+                width={48}
+                height={48}
+                decoding="async"
+              />
+            ) : null}
             <div className="profile-cosmetics__copy">
               <strong>{c.title}</strong>
               <p className="muted small">{c.description}</p>
@@ -690,7 +713,8 @@ function CosmeticGroup({
               </span>
             )}
           </li>
-        ))}
+        );
+        })}
       </ul>
     </section>
   );

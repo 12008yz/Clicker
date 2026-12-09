@@ -1,0 +1,21 @@
+.profile-avatar-frame {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(118 * var(--profile-s, 1px));
+  height: calc(118 * var(--profile-s, 1px));
+  flex-shrink: 0;
+}
+
+.profile-avatar-frame__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(118 * var(--profile-s, 1px));
+  height: calc(118 * var(--profile-s, 1px));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+  object-fit: contain;
+}

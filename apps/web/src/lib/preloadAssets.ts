@@ -1,4 +1,5 @@
 import { REWARD_SHOWCASE_SLIDES } from "@tapforge/shared";
+import { cosmeticPublicPreloadPaths } from "./cosmeticFrames";
 import { publicUrl } from "./publicUrl";
 import { preloadAllSfx, sfxAssetPaths } from "./sfx";
 
@@ -8,7 +9,7 @@ const STATIC_IMAGE_PATHS = [
   "forge-hero.jpg",
   "promo/case-welcome.png",
   "promo/case-premium-nobg.png",
-  "promo/case-weekly-nobg.png",
+  ...cosmeticPublicPreloadPaths(),
 ] as const;
 
 function showcaseImagePaths(): string[] {
@@ -51,7 +52,12 @@ function preloadImage(path: string): Promise<void> {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => resolve();
-    img.onerror = () => resolve();
+    img.onerror = () => {
+      if (import.meta.env.DEV) {
+        console.warn("[preload] image failed:", path, src);
+      }
+      resolve();
+    };
     img.src = src;
   });
 }
