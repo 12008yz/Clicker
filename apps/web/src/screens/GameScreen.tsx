@@ -1,4 +1,9 @@
-import { useState, type KeyboardEvent, type PointerEvent } from "react";
+import {
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import {
   REWARD_SHOWCASE_SLIDES,
   coinsToNextLevel,
@@ -17,6 +22,15 @@ import { comboTapChipCssVars } from "../hooks/useComboDisplay";
 import type { Tab } from "../components/BottomNav";
 import { rankLabel } from "../lib/rankLabel";
 import "./GameScreen.css";
+
+/** Маркер деплоя: inline бьёт .casino-play__stage--combo (комбо красит кнопку в зелёный). */
+const DEPLOY_CHIP_FACE_STYLE: CSSProperties = {
+  background: "linear-gradient(160deg, #fca5a5 0%, #ef4444 42%, #b91c1c 100%)",
+  boxShadow:
+    "inset 0 2px 0 rgba(255,255,255,0.28), inset 0 -4px 12px rgba(0,0,0,0.22), 0 12px 32px rgba(239,68,68,0.45), 0 0 40px rgba(248,113,113,0.2)",
+};
+
+const FRONT_BUILD_SHA = import.meta.env.VITE_BUILD_SHA ?? "dev";
 
 const LOBBY_GAMES: readonly {
   id: string;
@@ -288,7 +302,9 @@ export function GameScreen({
       <section className="casino-play game-panel" aria-label="Быстрая игра">
         <div className="casino-play__head">
           <p className="casino-play__label">Быстрый тап</p>
-          <span className="casino-play__hint muted small">{tapHint}</span>
+          <span className="casino-play__hint muted small">
+            {tapHint} · сборка {FRONT_BUILD_SHA}
+          </span>
         </div>
         <div
           className={[
@@ -330,7 +346,10 @@ export function GameScreen({
             aria-label={tapHint}
             data-tour="tap"
           >
-            <span className="casino-chip-btn__face">
+            <span
+              className="casino-chip-btn__face"
+              style={tired ? undefined : DEPLOY_CHIP_FACE_STYLE}
+            >
               <span className="casino-chip-btn__logo" aria-hidden>
                 ♠
               </span>
