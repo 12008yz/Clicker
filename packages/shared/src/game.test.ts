@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   baseClickValue,
+  coinEarnStackMult,
   coinsForClicks,
   settleClickEarn,
+  SKU_MULT_X2_1H,
 } from "./game.js";
 
 describe("coinsForClicks", () => {
@@ -18,6 +20,18 @@ describe("coinsForClicks", () => {
 
   it("uses full integer mult", () => {
     assert.equal(coinsForClicks(1, 10, 1), 1n);
+  });
+});
+
+describe("coinEarnStackMult", () => {
+  it("stacks double day and mult boost", () => {
+    const future = new Date(Date.now() + 60_000).toISOString();
+    assert.equal(coinEarnStackMult(false, []), 1);
+    assert.equal(coinEarnStackMult(true, []), 2);
+    assert.equal(
+      coinEarnStackMult(true, [{ sku: SKU_MULT_X2_1H, expiresAt: future }]),
+      4,
+    );
   });
 });
 

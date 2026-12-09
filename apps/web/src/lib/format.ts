@@ -38,6 +38,7 @@ export function formatCoinBalanceLive(
   level: number,
   comboStreak: number,
   pendingTaps: number,
+  coinStackMult = 1,
 ): string {
   const { coins: projected, remainderMilli: rem } = projectBalanceWithPendingTaps(
     coins,
@@ -45,6 +46,7 @@ export function formatCoinBalanceLive(
     level,
     comboStreak,
     pendingTaps,
+    coinStackMult,
   );
   return formatCoinBalance(projected, rem);
 }
@@ -55,6 +57,7 @@ export function projectBalanceWithPendingTaps(
   level: number,
   comboStreak: number,
   pendingTaps: number,
+  coinStackMult = 1,
 ): { coins: bigint; remainderMilli: number } {
   let rem = Math.max(0, Math.floor(remainderMilli));
   let whole: bigint;
@@ -63,10 +66,11 @@ export function projectBalanceWithPendingTaps(
   } catch {
     return { coins: 0n, remainderMilli: 0 };
   }
+  const stack = Math.max(1, coinStackMult);
   const pending = Math.max(0, Math.floor(pendingTaps));
   for (let i = 0; i < pending; i++) {
     const mult = comboMomentumMult(comboStreak + i + 1);
-    rem += Math.floor(tapValueMilli(level) * mult);
+    rem += Math.floor(tapValueMilli(level) * mult * stack);
     if (rem >= 1000) {
       whole += BigInt(Math.floor(rem / 1000));
       rem %= 1000;

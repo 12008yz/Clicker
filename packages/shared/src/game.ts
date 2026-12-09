@@ -68,6 +68,29 @@ export function estimateProfitPerTap(level: number): number {
   return baseClickValue(level);
 }
 
+export type CoinBoostRow = { sku: string; expiresAt: string };
+
+/** ×2 от активного SKU mult_x2_1h (как coinMultFromBoosts на API). */
+export function coinMultFromActiveBoosts(
+  boosts: readonly CoinBoostRow[],
+  nowMs = Date.now(),
+): number {
+  for (const b of boosts) {
+    if (b.sku === SKU_MULT_X2_1H && Date.parse(b.expiresAt) > nowMs) return 2;
+  }
+  return 1;
+}
+
+/** Стек множителей монет: буст ×2 × день ×2 (как multStack на сервере). */
+export function coinEarnStackMult(
+  doubleDayActive: boolean,
+  boosts: readonly CoinBoostRow[],
+  nowMs = Date.now(),
+): number {
+  const dayMult = doubleDayActive ? 2 : 1;
+  return coinMultFromActiveBoosts(boosts, nowMs) * dayMult;
+}
+
 /** Оценка пассивного дохода в час (офлайн 50% + автоклик если бы капал). */
 export function estimateProfitPerHour(
   level: number,

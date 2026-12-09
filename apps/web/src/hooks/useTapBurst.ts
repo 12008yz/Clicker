@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CLICK_BATCH_MAX,
+  coinEarnStackMult,
   comboMomentumMult,
   estimateProfitPerTap,
   type MeResponse,
@@ -241,8 +242,12 @@ export function useTapBurst({
 
     window.Telegram?.WebApp?.HapticFeedback?.impactOccurred("light");
 
+    const coinStack = coinEarnStackMult(
+      current.doubleDayActive,
+      current.boosts,
+    );
     const estMult = comboMomentumMult(current.combo.streak + reserved + 1);
-    const est = estimateProfitPerTap(current.profile.level) * estMult;
+    const est = estimateProfitPerTap(current.profile.level) * estMult * coinStack;
     const estStr = formatTapProfit(est);
     pushFloat(estStr);
 
@@ -262,12 +267,14 @@ export function useTapBurst({
   const displayBalance = (() => {
     try {
       if (!me?.profile) return formatCoinBalance("0", 0);
+      const coinStack = coinEarnStackMult(me.doubleDayActive, me.boosts);
       return formatCoinBalanceLive(
         me.profile.coins ?? "0",
         me.profile.earnRemainderMilli ?? 0,
         me.profile.level ?? 1,
         me.combo?.streak ?? 0,
         queueLen,
+        coinStack,
       );
     } catch {
       return formatCoinBalance(me?.profile?.coins ?? "0", 0);

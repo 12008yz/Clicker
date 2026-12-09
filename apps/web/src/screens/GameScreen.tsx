@@ -3,6 +3,7 @@ import {
   REWARD_SHOWCASE_SLIDES,
   coinsToNextLevel,
   estimateProfitPerHour,
+  coinEarnStackMult,
   estimateProfitPerTap,
   rankForLevel,
   xpRequiredForNextLevel,
@@ -127,9 +128,10 @@ export function GameScreen({
   const [slide, setSlide] = useState(0);
   const rank = rankForLevel(me.profile.level);
   const hasAutoclick = me.boosts.some((b) => b.sku === "autoclick_2h");
-  const perTap = estimateProfitPerTap(me.profile.level);
+  const coinStack = coinEarnStackMult(me.doubleDayActive, me.boosts);
+  const perTap = estimateProfitPerTap(me.profile.level) * coinStack;
   const perTapLabel = formatTapProfit(perTap);
-  const perHour = estimateProfitPerHour(me.profile.level, hasAutoclick);
+  const perHour = estimateProfitPerHour(me.profile.level, hasAutoclick) * coinStack;
   const toNext = coinsToNextLevel(me.profile.level, BigInt(me.profile.xp));
   const xpNeed = xpRequiredForNextLevel(me.profile.level);
   const xpNow = BigInt(me.profile.xp);
