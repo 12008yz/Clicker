@@ -1,5 +1,8 @@
 import type { LeaderboardWeekEntry } from "@tapforge/shared";
-import { equippedCosmeticByKind } from "../lib/equippedCosmetics";
+import {
+  cosmeticLabelShort,
+  equippedCosmeticByKind,
+} from "../lib/equippedCosmetics";
 import { UserPhotoAvatar } from "./UserPhotoAvatar";
 import "./WeeklyPodium.css";
 
@@ -48,7 +51,9 @@ function PodiumSlot({
         {e ? e.displayName : "Свободно"}
       </span>
       {title ? (
-        <span className="weekly-podium__title">{title.title}</span>
+        <span className="weekly-podium__title">
+          {cosmeticLabelShort(title.title)}
+        </span>
       ) : null}
       <span className="weekly-podium__score">
         {e ? e.score.toLocaleString("ru-RU") : "0"}

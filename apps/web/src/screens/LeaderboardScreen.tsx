@@ -8,7 +8,10 @@ import { fetchClanLeaderboard, fetchLeaderboardWeek } from "../api";
 import { PlayerProfileSheet } from "../components/profile/PlayerProfileSheet";
 import { UserPhotoAvatar } from "../components/UserPhotoAvatar";
 import { LeaderboardMeCard } from "../components/LeaderboardMeCard";
-import { equippedCosmeticByKind } from "../lib/equippedCosmetics";
+import {
+  cosmeticLabelShort,
+  equippedCosmeticByKind,
+} from "../lib/equippedCosmetics";
 import { WeeklyPodium } from "../components/WeeklyPodium";
 import "./LeaderboardScreen.css";
 
@@ -211,7 +214,9 @@ function LeaderboardRow({
         <span className="leaderboard-row__meta">
           <span className="leaderboard-row__name">{e.displayName}</span>
           {title ? (
-            <span className="leaderboard-row__title">{title.title}</span>
+            <span className="leaderboard-row__title">
+              {cosmeticLabelShort(title.title)}
+            </span>
           ) : null}
         </span>
         <span className="leaderboard-row__score">

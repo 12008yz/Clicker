@@ -91,7 +91,7 @@
 
 .leaderboard-row {
   display: grid;
-  grid-template-columns: 36px 44px 1fr auto;
+  grid-template-columns: 36px 40px 1fr auto;
   align-items: center;
   gap: 10px;
   background: var(--bg-card);
@@ -124,16 +124,21 @@
 }
 
 .leaderboard-row__avatar-slot {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.leaderboard-row__avatar-slot .user-photo-avatar-frame__ring {
+  width: 128%;
+  height: 128%;
+}
+
 .leaderboard-row__avatar {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: rgba(0, 100, 200, 0.25);
   border: 1px solid var(--stroke);
@@ -159,7 +164,7 @@
 }
 
 .leaderboard-row__title {
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 600;
   color: rgba(255, 200, 120, 0.92);
   overflow: hidden;

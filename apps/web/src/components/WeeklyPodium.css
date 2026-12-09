@@ -32,52 +32,60 @@
 }
 
 .weekly-podium__cup {
-  font-size: 1.85rem;
+  font-size: 1.55rem;
   line-height: 1;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
 }
 
 .weekly-podium__col--gold .weekly-podium__cup {
-  font-size: 2.2rem;
+  font-size: 1.85rem;
 }
 
 .weekly-podium__avatar-slot {
-  width: 52px;
-  height: 52px;
-  margin-top: 8px;
+  width: 40px;
+  height: 40px;
+  margin-top: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .weekly-podium__col--gold .weekly-podium__avatar-slot {
-  width: 58px;
-  height: 58px;
+  width: 44px;
+  height: 44px;
+}
+
+/* Рамки в топе компактнее, чем в профиле */
+.weekly-podium__avatar-slot .user-photo-avatar-frame__ring {
+  width: 128%;
+  height: 128%;
 }
 
 .weekly-podium__avatar {
-  width: 40px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 1rem;
+  font-size: 0.82rem;
   border: 2px solid rgba(255, 255, 255, 0.2);
   background: rgba(0, 80, 160, 0.35);
 }
 
 .weekly-podium__col--gold .weekly-podium__avatar {
-  width: 44px;
-  height: 44px;
+  width: 32px;
+  height: 32px;
+  font-size: 0.88rem;
   border-color: rgba(255, 215, 120, 0.55);
-  box-shadow: 0 0 18px rgba(255, 200, 80, 0.25);
+  box-shadow: 0 0 12px rgba(255, 200, 80, 0.2);
 }
 
 .weekly-podium__name {
   display: block;
-  margin: 8px 0 2px;
+  margin: 4px 0 1px;
   width: 100%;
   font-size: 0.72rem;
   font-weight: 700;
@@ -90,9 +98,9 @@
 
 .weekly-podium__title {
   display: block;
-  margin: 0 0 4px;
+  margin: 0 0 3px;
   width: 100%;
-  font-size: 0.58rem;
+  font-size: 0.52rem;
   font-weight: 600;
   line-height: 1.2;
   overflow: hidden;
