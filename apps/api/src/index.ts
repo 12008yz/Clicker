@@ -4,6 +4,7 @@ import { webhookCallback } from "grammy";
 import { env } from "./config/env.js";
 import {
   createBot,
+  formatTelegramApiError,
   registerBotHandlers,
   syncBotWebAppMenuButton,
 } from "./bot/telegram.js";
@@ -150,7 +151,7 @@ if (bot) {
     })
     .catch((err: unknown) => {
       app.log.warn(
-        { err, webAppUrl: env.WEBAPP_URL },
+        { error: formatTelegramApiError(err), webAppUrl: env.WEBAPP_URL },
         "setChatMenuButton не удался (TELEGRAM_PROXY?) — API работает",
       );
     });
