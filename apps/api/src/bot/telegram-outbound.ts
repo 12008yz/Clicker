@@ -45,15 +45,26 @@ export function telegramDispatcher(): unknown {
   return resolveDispatcher(proxy);
 }
 
+/**
+ * grammY passes an AbortSignal that undici rejects ("Expected signal … to be an
+ * instance of AbortSignal"). That breaks answerPreCheckoutQuery → Stars hang on
+ * «Подождите» and Telegram reports webhook 502.
+ */
+function initForUndici(init?: RequestInit): RequestInit {
+  if (!init) return {};
+  const { signal: _ignored, ...rest } = init;
+  return rest;
+}
+
 export function telegramFetch(
   input: string | URL,
   init?: RequestInit,
 ): ReturnType<typeof undiciFetch> {
   const d = telegramDispatcher();
   return undiciFetch(input, {
-    ...(init as Record<string, unknown>),
+    ...initForUndici(init),
     ...(d ? { dispatcher: d as never } : {}),
-  });
+  } as Parameters<typeof undiciFetch>[1]);
 }
 
 type BotApiResponse<T> = { ok: boolean; result?: T; description?: string };
