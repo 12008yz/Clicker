@@ -1,11 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { SeasonCurrentResponse } from "@tapforge/shared";
-import {
-  claimSeasonTier,
-  createInvoice,
-  fetchSeasonCurrent,
-} from "../api";
-import { shopInvoiceErrorFromUnknown } from "../lib/shopInvoiceError";
+import { claimSeasonTier, fetchSeasonCurrent } from "../api";
+import { buyStarsSku } from "../lib/openStarsInvoice";
 import "./SeasonPassPanel.css";
 
 type Props = {
@@ -80,23 +76,14 @@ export function SeasonPassPanel({
 
   const buyPremium = async () => {
     if (!data?.season) return;
-    try {
-      setError(null);
-      const { invoiceUrl } = await createInvoice(token, data.season.premiumSku);
-      const tg = window.Telegram?.WebApp;
-      if (tg?.openInvoice) {
-        tg.openInvoice(invoiceUrl, (status) => {
-          if (status === "paid") {
-            onPremiumPurchased?.();
-            void load();
-          }
-        });
-      } else {
-        window.open(invoiceUrl, "_blank", "noopener");
-      }
-    } catch (e) {
-      setError(shopInvoiceErrorFromUnknown(e));
+    setError(null);
+    const result = await buyStarsSku(token, data.season.premiumSku);
+    if (!result.ok) {
+      if (result.error) setError(result.error);
+      return;
     }
+    onPremiumPurchased?.();
+    void load();
   };
 
   if (loading) {

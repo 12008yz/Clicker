@@ -97,6 +97,8 @@ curl -s http://127.0.0.1:3000/shop
 
 | Симптом | Решение |
 |---------|---------|
+| Крутится «Подождите» на подтверждении Stars | Бот не ответил на `pre_checkout`: проверь webhook (`getWebhookInfo`), `USE_POLLING=0` на проде, `TELEGRAM_PROXY`, в логах API `pre_checkout ok` / `pre_checkout failed` |
+| После оплаты «Сессия устарела» | Закрой Mini App и открой снова из бота; убедись что `BOT_TOKEN` один на все сервисы; обнови web+api (re-login после Stars) |
 | `invoice_failed` / `bot_not_configured` | Нет `BOT_TOKEN` или API без бота |
 | Оплата прошла, золота нет | Нет webhook/polling → бот не получил `successful_payment` |
 | Timeout при покупке с VPS | `TELEGRAM_PROXY` в `.env`, restart API |

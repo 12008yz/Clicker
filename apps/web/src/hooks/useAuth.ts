@@ -191,6 +191,11 @@ export function useAuth() {
     return auth.token;
   }, []);
 
+  const applyToken = useCallback((t: string) => {
+    localStorage.setItem(TOKEN_KEY, t);
+    setToken(t);
+  }, []);
+
   return {
     token,
     me,
@@ -200,6 +205,7 @@ export function useAuth() {
     loading,
     refreshMe,
     reloginTelegram,
+    applyToken,
     loginMockDev,
   };
 }

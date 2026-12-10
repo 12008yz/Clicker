@@ -5,8 +5,8 @@ import {
   isGoldPackSku,
   parseSeasonPremiumSku,
 } from "@tapforge/shared";
-import { createInvoice, fetchShop } from "../api";
-import { shopInvoiceErrorFromUnknown } from "../lib/shopInvoiceError";
+import { fetchShop } from "../api";
+import { buyStarsSku } from "../lib/openStarsInvoice";
 import { BoostArtThumb } from "../components/BoostArtThumb";
 import { GoldPackCard } from "../components/GoldPackCard";
 import { ShopBoostBanner } from "../components/ShopBoostBanner";
@@ -80,23 +80,13 @@ export function ShopScreen({ token, me, onPurchased }: Props) {
   }, [boostItems]);
 
   const buy = async (sku: string) => {
-    try {
-      setError(null);
-      const { invoiceUrl } = await createInvoice(token, sku);
-      const tg = window.Telegram?.WebApp;
-      if (tg?.openInvoice) {
-        tg.openInvoice(invoiceUrl, (status) => {
-          if (status === "paid") onPurchased();
-        });
-      } else {
-        window.open(invoiceUrl, "_blank", "noopener");
-        alert(
-          "В браузере оплата Stars недоступна. Открой Mini App в Telegram или используй ссылку в новой вкладке.",
-        );
-      }
-    } catch (e) {
-      setError(shopInvoiceErrorFromUnknown(e));
+    setError(null);
+    const result = await buyStarsSku(token, sku);
+    if (!result.ok) {
+      if (result.error) setError(result.error);
+      return;
     }
+    onPurchased();
   };
 
   if (loading) {

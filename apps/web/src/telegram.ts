@@ -191,14 +191,23 @@ export function isTelegramMiniApp(): boolean {
   return false;
 }
 
-/** initData иногда приходит с небольшой задержкой после cold start. */
-export async function readTelegramInitData(): Promise<string> {
-  const waits = [0, 60, 120, 250, 400];
-  for (const ms of waits) {
+async function readInitDataWithWaits(waitsMs: number[]): Promise<string> {
+  for (const ms of waitsMs) {
     if (ms > 0) {
       await new Promise((resolve) => setTimeout(resolve, ms));
     }
     const data = getTelegramWebApp()?.initData ?? "";
+    if (data.length > 0) return data;
+  }
+  return getTelegramWebApp()?.initData ?? "";
+}
+
+/** initData иногда приходит с задержкой (cold start, возврат из окна Stars). */
+export async function readTelegramInitData(): Promise<string> {
+  let data = await readInitDataWithWaits([0, 60, 120, 250, 400]);
+  if (data.length > 0) return data;
+  if (isTelegramMiniApp()) {
+    data = await readInitDataWithWaits([700, 1200, 2000, 3000]);
     if (data.length > 0) return data;
   }
   return getTelegramWebApp()?.initData ?? "";

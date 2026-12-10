@@ -30,6 +30,7 @@ import { LootPrizeReveal } from "./components/LootPrizeReveal";
 import { SLOTS_TAB_ENABLED } from "./lib/features";
 import { isHomeTourCompleted } from "./lib/homeTour";
 import { bootstrapAppSession } from "./lib/appBoot";
+import { refreshMeAfterStarsPurchase } from "./lib/afterStarsPurchase";
 import {
   markCasesAwaitPromptShown,
   pickCasesAwaitAvailability,
@@ -70,7 +71,8 @@ function legalFromHash(): LegalDocId | null {
 }
 
 export function App() {
-  const { token, me, setMe, error, loading, refreshMe, loginMockDev } = useAuth();
+  const { token, me, setMe, error, loading, refreshMe, applyToken, loginMockDev } =
+    useAuth();
   const [tab, setTab] = useState<Tab>("game");
   const [slotInGame, setSlotInGame] = useState(false);
   const [cashierOpen, setCashierOpen] = useState(false);
@@ -548,7 +550,13 @@ export function App() {
             setCashierOpen(false);
             setCashierExpandBoosts(false);
           }}
-          onPurchased={() => void refreshMe(token)}
+          onPurchased={() =>
+            void refreshMeAfterStarsPurchase(token, setMe)
+              .then((nextToken) => {
+                if (nextToken !== token) applyToken(nextToken);
+              })
+              .catch(() => refreshMe(token).catch(() => undefined))
+          }
         />
       )}
 

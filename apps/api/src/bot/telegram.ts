@@ -72,7 +72,16 @@ export async function probeTelegramBotApi(): Promise<{
   }
 }
 
-export function registerBotHandlers(bot: Bot): void {
+type BotLog = {
+  info: (obj: Record<string, unknown>, msg?: string) => void;
+  warn: (obj: Record<string, unknown>, msg?: string) => void;
+  error: (obj: Record<string, unknown>, msg?: string) => void;
+};
+
+export function registerBotHandlers(bot: Bot, log?: BotLog): void {
+  bot.catch((err) => {
+    log?.error({ err }, "telegram bot handler error");
+  });
   bot.command("start", async (ctx) => {
     const payload = typeof ctx.match === "string" ? ctx.match.trim() : "";
     const from = ctx.from;
@@ -132,15 +141,43 @@ export function registerBotHandlers(bot: Bot): void {
   });
 
   bot.on("pre_checkout_query", async (ctx) => {
-    const purchaseId = ctx.preCheckoutQuery.invoice_payload;
-    const purchase = await prisma.purchase.findUnique({
-      where: { id: purchaseId },
-    });
-    if (!purchase || purchase.status !== "pending") {
-      await ctx.answerPreCheckoutQuery(false, "Заказ уже обработан или не найден");
-      return;
+    const started = Date.now();
+    const purchaseId = ctx.preCheckoutQuery.invoice_payload?.trim() ?? "";
+    try {
+      if (!purchaseId) {
+        await ctx.answerPreCheckoutQuery(false, "Некорректный заказ");
+        return;
+      }
+      const purchase = await prisma.purchase.findUnique({
+        where: { id: purchaseId },
+        select: { status: true },
+      });
+      if (!purchase) {
+        log?.warn({ purchaseId }, "pre_checkout: purchase not found");
+        await ctx.answerPreCheckoutQuery(false, "Заказ не найден");
+        return;
+      }
+      if (purchase.status !== "pending") {
+        log?.warn(
+          { purchaseId, status: purchase.status },
+          "pre_checkout: not pending",
+        );
+        await ctx.answerPreCheckoutQuery(false, "Заказ уже обработан");
+        return;
+      }
+      await ctx.answerPreCheckoutQuery(true);
+      log?.info(
+        { purchaseId, ms: Date.now() - started },
+        "pre_checkout ok",
+      );
+    } catch (err) {
+      log?.error({ err, purchaseId }, "pre_checkout failed");
+      try {
+        await ctx.answerPreCheckoutQuery(false, "Ошибка сервера — попробуй снова");
+      } catch {
+        /* ignore */
+      }
     }
-    await ctx.answerPreCheckoutQuery(true);
   });
 
   bot.on("message:successful_payment", async (ctx) => {

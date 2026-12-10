@@ -95,7 +95,7 @@ if (env.TELEGRAM_PROXY?.trim()) {
 }
 
 if (bot) {
-  registerBotHandlers(bot);
+  registerBotHandlers(bot, app.log);
 
   if (env.USE_POLLING) {
     app.log.info("Telegram bot: long polling (dev)");

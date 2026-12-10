@@ -33,7 +33,9 @@ export function shopInvoiceErrorMessage(code: string): string {
 
 export function shopInvoiceErrorFromUnknown(err: unknown): string {
   if (err instanceof Error && err.message.trim()) {
-    return shopInvoiceErrorMessage(err.message.trim());
+    const msg = err.message.trim();
+    if (/[а-яА-ЯёЁ]/.test(msg)) return msg;
+    return shopInvoiceErrorMessage(msg);
   }
   return shopInvoiceErrorMessage("");
 }
