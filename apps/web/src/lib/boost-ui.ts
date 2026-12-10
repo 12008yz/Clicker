@@ -16,6 +16,24 @@ export const BOOST_DURATION_SEC: Record<string, number> = {
   [SKU_ENERGY_CAP_X2_2H]: 2 * 60 * 60,
 };
 
+/** Простое объяснение для детей — экран превью перед покупкой. */
+export function boostKidDescription(sku: string): string {
+  switch (sku) {
+    case SKU_AUTOCLICK_2H:
+      return "Игра сама нажимает за тебя! Каждую секунду приходит золото — можно отдохнуть палец.";
+    case SKU_MULT_X2_1H:
+      return "Всё золото за тапы и награды становится в два раза больше. Суперсила на время!";
+    case SKU_OFFLINE_FULL_8H:
+      return "Пока ты не в игре, копится столько же золота, словно ты играешь. Не теряешь время!";
+    case SKU_ENERGY_REGEN_X3_2H:
+      return "Энергия заряжается в три раза быстрее. Можно тапать чаще и дольше подряд.";
+    case SKU_ENERGY_CAP_X2_2H:
+      return "Запас энергии в два раза больше. Дольше играешь, прежде чем устанешь.";
+    default:
+      return "Особая помощь в игре на ограниченное время.";
+  }
+}
+
 export function boostEffectHeadline(sku: string): string {
   switch (sku) {
     case SKU_AUTOCLICK_2H:

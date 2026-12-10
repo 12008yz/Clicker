@@ -119,6 +119,11 @@
   gap: 5px;
 }
 
+.cashier-topup__boost-list--focus {
+  padding: 0;
+  gap: 6px;
+}
+
 .cashier-topup__skel {
   height: 72px;
   border-radius: var(--radius-md);

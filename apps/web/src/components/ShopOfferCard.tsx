@@ -15,6 +15,8 @@ type Props = {
   onBuy: () => void;
   /** Узкая строка без большого баннера (модалка кассы). */
   variant?: "card" | "strip";
+  /** Строка в кассе: тап открывает превью вместо мгновенной покупки. */
+  onOpenPreview?: () => void;
 };
 
 export function ShopOfferCard({
@@ -22,39 +24,54 @@ export function ShopOfferCard({
   live,
   onBuy,
   variant = "card",
+  onOpenPreview,
 }: Props) {
   const featured = item.sku === SKU_AUTOCLICK_2H;
   const art = boostArtSrc(item.sku);
 
   if (variant === "strip") {
+    const openPreview = onOpenPreview ?? onBuy;
     return (
       <article
         className={[
           "shop-offer-strip",
+          onOpenPreview ? "shop-offer-strip--preview" : "",
           live ? "shop-offer-strip--live" : "",
           featured ? "shop-offer-strip--featured" : "",
         ]
           .filter(Boolean)
           .join(" ")}
       >
-        <BoostArtThumb sku={item.sku} size="xs" />
-        <div className="shop-offer-strip__body">
-          <span className="shop-offer-strip__title">
-            {boostShortTitle(item.sku)}
-            {live && <span className="shop-offer-strip__live">активно</span>}
-          </span>
-          <span className="shop-offer-strip__meta muted small">
-            {formatDurationShort(item.durationSec)}
-          </span>
-        </div>
         <button
           type="button"
-          className="shop-offer-strip__buy"
-          onClick={onBuy}
-          aria-label={`${live ? "Продлить" : "Купить"} за ${item.starsPrice} Stars`}
+          className="shop-offer-strip__main"
+          onClick={openPreview}
+          aria-label={
+            onOpenPreview
+              ? `Подробнее: ${boostShortTitle(item.sku)}`
+              : `${live ? "Продлить" : "Купить"} ${boostShortTitle(item.sku)} за ${item.starsPrice} Stars`
+          }
         >
-          {item.starsPrice}
-          <span aria-hidden>⭐</span>
+          <BoostArtThumb sku={item.sku} size="xs" />
+          <div className="shop-offer-strip__body">
+            <span className="shop-offer-strip__title">
+              {boostShortTitle(item.sku)}
+              {live && <span className="shop-offer-strip__live">активно</span>}
+            </span>
+            <span className="shop-offer-strip__meta muted small">
+              {formatDurationShort(item.durationSec)}
+            </span>
+          </div>
+          {onOpenPreview ? (
+            <span className="shop-offer-strip__chevron" aria-hidden>
+              ›
+            </span>
+          ) : (
+            <span className="shop-offer-strip__buy-inline">
+              {item.starsPrice}
+              <span aria-hidden>⭐</span>
+            </span>
+          )}
         </button>
       </article>
     );

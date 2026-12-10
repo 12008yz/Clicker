@@ -9,6 +9,7 @@ import { createInvoice, fetchShop } from "../api";
 import { shopInvoiceErrorFromUnknown } from "../lib/shopInvoiceError";
 import { BoostArtThumb } from "./BoostArtThumb";
 import { GoldPackCard } from "./GoldPackCard";
+import { BoostPreviewSheet } from "./BoostPreviewSheet";
 import { ShopOfferCard } from "./ShopOfferCard";
 import { useBoostClock } from "../hooks/useBoostClock";
 import {
@@ -24,6 +25,8 @@ type Props = {
   onPurchased: () => void;
   /** Сразу раскрыть блок покупки усилений (с главной). */
   initialBoostsOpen?: boolean;
+  /** Кнопка пакета золота в компактном списке (например «Взять»). */
+  goldCompactBuyLabel?: string;
 };
 
 function isGoldItem(item: ShopItem): boolean {
@@ -38,11 +41,13 @@ export function CashierTopUp({
   me,
   onPurchased,
   initialBoostsOpen = false,
+  goldCompactBuyLabel,
 }: Props) {
   const [items, setItems] = useState<ShopItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [boostsOpen, setBoostsOpen] = useState(initialBoostsOpen);
+  const [previewItem, setPreviewItem] = useState<ShopItem | null>(null);
   const boostsSectionRef = useRef<HTMLDivElement>(null);
   const now = useBoostClock(me.boosts.length);
 
@@ -54,16 +59,7 @@ export function CashierTopUp({
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
-    if (!initialBoostsOpen || loading) return;
-    const id = window.requestAnimationFrame(() => {
-      boostsSectionRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-      });
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, [initialBoostsOpen, loading]);
+  const boostsFocusMode = initialBoostsOpen;
 
   const goldPacks = useMemo(
     () =>
@@ -151,57 +147,100 @@ export function CashierTopUp({
         </ul>
       )}
 
-      <ul className="cashier-topup__grid">
-        {goldPacks.map((item) => (
-          <li key={item.sku}>
-            <GoldPackCard
-              item={item}
-              compact
-              onBuy={() => void buy(item.sku)}
-            />
-          </li>
-        ))}
-      </ul>
+      {!boostsFocusMode && (
+        <>
+          <ul className="cashier-topup__grid">
+            {goldPacks.map((item) => (
+              <li key={item.sku}>
+                <GoldPackCard
+                  item={item}
+                  compact
+                  compactBuyLabel={goldCompactBuyLabel}
+                  onBuy={() => void buy(item.sku)}
+                />
+              </li>
+            ))}
+          </ul>
 
-      {!goldPacks.length && (
+          {!goldPacks.length && (
+            <p className="muted small cashier-topup__empty">
+              Пакеты золота скоро появятся в каталоге.
+            </p>
+          )}
+        </>
+      )}
+
+      {boostItems.length > 0 &&
+        (boostsFocusMode ? (
+          <ul
+            className="cashier-topup__boost-list cashier-topup__boost-list--focus"
+            aria-label="Каталог усилений"
+          >
+            {sortedBoosts.map((item) => (
+              <li key={item.sku}>
+                <ShopOfferCard
+                  item={item}
+                  variant="strip"
+                  live={activeBoosts.some((b) => b.sku === item.sku)}
+                  onBuy={() => void buy(item.sku)}
+                  onOpenPreview={() => setPreviewItem(item)}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="cashier-topup__more" ref={boostsSectionRef}>
+            <button
+              type="button"
+              className="cashier-topup__more-toggle"
+              aria-expanded={boostsOpen}
+              onClick={() => setBoostsOpen((v) => !v)}
+            >
+              <span>Усиления за Stars</span>
+              <span className="cashier-topup__more-count">{boostItems.length}</span>
+              <span
+                className={`cashier-topup__chevron${boostsOpen ? " cashier-topup__chevron--open" : ""}`}
+                aria-hidden
+              >
+                ›
+              </span>
+            </button>
+            {boostsOpen && (
+              <ul className="cashier-topup__boost-list">
+                {sortedBoosts.map((item) => (
+                  <li key={item.sku}>
+                    <ShopOfferCard
+                      item={item}
+                      variant="strip"
+                      live={activeBoosts.some((b) => b.sku === item.sku)}
+                      onBuy={() => void buy(item.sku)}
+                      onOpenPreview={() => setPreviewItem(item)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+
+      {boostsFocusMode && !boostItems.length && (
         <p className="muted small cashier-topup__empty">
-          Пакеты золота скоро появятся в каталоге.
+          Усиления скоро появятся в каталоге.
         </p>
       )}
 
-      {boostItems.length > 0 && (
-        <div className="cashier-topup__more" ref={boostsSectionRef}>
-          <button
-            type="button"
-            className="cashier-topup__more-toggle"
-            aria-expanded={boostsOpen}
-            onClick={() => setBoostsOpen((v) => !v)}
-          >
-            <span>Усиления за Stars</span>
-            <span className="cashier-topup__more-count">{boostItems.length}</span>
-            <span
-              className={`cashier-topup__chevron${boostsOpen ? " cashier-topup__chevron--open" : ""}`}
-              aria-hidden
-            >
-              ›
-            </span>
-          </button>
-          {boostsOpen && (
-            <ul className="cashier-topup__boost-list">
-              {sortedBoosts.map((item) => (
-                <li key={item.sku}>
-                  <ShopOfferCard
-                    item={item}
-                    variant="strip"
-                    live={activeBoosts.some((b) => b.sku === item.sku)}
-                    onBuy={() => void buy(item.sku)}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+      {previewItem ? (
+        <BoostPreviewSheet
+          item={previewItem}
+          live={activeBoosts.some((b) => b.sku === previewItem.sku)}
+          onClose={() => setPreviewItem(null)}
+          onBuy={() => {
+            const sku = previewItem.sku;
+            setPreviewItem(null);
+            void buy(sku);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

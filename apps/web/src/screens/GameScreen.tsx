@@ -1,4 +1,9 @@
-import { useState, type KeyboardEvent, type PointerEvent } from "react";
+import {
+  useEffect,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import {
   REWARD_SHOWCASE_SLIDES,
   coinsToNextLevel,
@@ -129,6 +134,7 @@ export function GameScreen({
   onOpenBoosts,
 }: Props) {
   const [slide, setSlide] = useState(0);
+  const [boostNudge, setBoostNudge] = useState(false);
   const rank = rankForLevel(me.profile.level);
   const hasAutoclick = me.boosts.some((b) => b.sku === "autoclick_2h");
   const coinStack = coinEarnStackMult(me.doubleDayActive, me.boosts);
@@ -160,11 +166,23 @@ export function GameScreen({
       ? "Подождите…"
       : "Нажми — быстрый тап";
 
+  useEffect(() => {
+    if (!boostNudge) return;
+    const id = window.setTimeout(() => setBoostNudge(false), 900);
+    return () => window.clearTimeout(id);
+  }, [boostNudge]);
+
+  const pulseBoostHint = () => {
+    setBoostNudge(false);
+    window.requestAnimationFrame(() => setBoostNudge(true));
+  };
+
   const handleChipPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (!canTapNow()) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (e.pointerType === "touch" && !e.isPrimary) return;
     e.preventDefault();
+    pulseBoostHint();
     onTap();
   };
 
@@ -172,6 +190,7 @@ export function GameScreen({
     if (!canTapNow()) return;
     if (e.key !== "Enter" && e.key !== " ") return;
     e.preventDefault();
+    pulseBoostHint();
     onTap();
   };
 
@@ -397,7 +416,13 @@ export function GameScreen({
           </button>
           <button
             type="button"
-            className="casino-play__action casino-play__action--boost"
+            className={[
+              "casino-play__action",
+              "casino-play__action--boost",
+              boostNudge ? "casino-play__action--nudge" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
             onClick={onOpenBoosts}
             aria-label="Усиления — купить"
           >
