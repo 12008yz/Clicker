@@ -13,6 +13,7 @@
     "db:push": "pnpm --filter @tapforge/api db:push",
     "db:reset-players": "pnpm --filter @tapforge/api exec dotenv -e ../../.env -- tsx ../../scripts/reset-all-player-data.ts",
     "test": "pnpm --filter @tapforge/shared test && node scripts/verify-public-assets.mjs",
+    "check:payments": "powershell -ExecutionPolicy Bypass -File scripts/check-stars-payments.ps1",
     "share-banner:resize": "node scripts/resize-share-banner.mjs"
   },
   "engines": {

@@ -6,6 +6,7 @@ import {
   parseSeasonPremiumSku,
 } from "@tapforge/shared";
 import { createInvoice, fetchShop } from "../api";
+import { shopInvoiceErrorFromUnknown } from "../lib/shopInvoiceError";
 import { BoostArtThumb } from "../components/BoostArtThumb";
 import { GoldPackCard } from "../components/GoldPackCard";
 import { ShopBoostBanner } from "../components/ShopBoostBanner";
@@ -41,7 +42,7 @@ export function ShopScreen({ token, me, onPurchased }: Props) {
     fetchShop()
       .then((rows) => rows.filter((item) => !parseSeasonPremiumSku(item.sku)))
       .then(setItems)
-      .catch(() => setError("shop_load_failed"))
+      .catch(() => setError("Не удалось загрузить лавку."))
       .finally(() => setLoading(false));
   }, []);
 
@@ -93,8 +94,8 @@ export function ShopScreen({ token, me, onPurchased }: Props) {
           "В браузере оплата Stars недоступна. Открой Mini App в Telegram или используй ссылку в новой вкладке.",
         );
       }
-    } catch {
-      setError("invoice_failed");
+    } catch (e) {
+      setError(shopInvoiceErrorFromUnknown(e));
     }
   };
 

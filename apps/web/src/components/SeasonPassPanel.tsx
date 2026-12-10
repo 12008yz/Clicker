@@ -5,6 +5,7 @@ import {
   createInvoice,
   fetchSeasonCurrent,
 } from "../api";
+import { shopInvoiceErrorFromUnknown } from "../lib/shopInvoiceError";
 import "./SeasonPassPanel.css";
 
 type Props = {
@@ -93,8 +94,8 @@ export function SeasonPassPanel({
       } else {
         window.open(invoiceUrl, "_blank", "noopener");
       }
-    } catch {
-      setError("season_invoice_failed");
+    } catch (e) {
+      setError(shopInvoiceErrorFromUnknown(e));
     }
   };
 

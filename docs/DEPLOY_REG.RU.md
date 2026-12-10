@@ -167,7 +167,7 @@ BotFather:
 1. **Bot Settings → Configure Mini App → Enable Mini App** → URL = `WEBAPP_URL` (кнопка «Открыть» в списке чатов)
 2. **Menu Button** → тот же `WEBAPP_URL` (внутри чата; API вызывает `setChatMenuButton` при старте)
 3. **/setdomain** → домен Mini App (без пути)
-3. Stars / payments — по гайду Telegram
+3. Stars / payments — [STARS_PAYMENTS_SETUP.md](./STARS_PAYMENTS_SETUP.md) + `pnpm check:payments`
 
 Проверка webhook:
 
