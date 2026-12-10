@@ -38,8 +38,10 @@ import {
   ShareIcon,
   ShieldIcon,
   SparklesIcon,
+  StatsIcon,
 } from "../components/profile/ProfileIcons";
 import { AdminBroadcastPanel } from "../components/profile/AdminBroadcastPanel";
+import { AdminStatsPanel } from "../components/profile/AdminStatsPanel";
 import { AdminVoucherQueuePanel } from "../components/profile/AdminVoucherQueuePanel";
 import { ProfileInvitePanel } from "../components/profile/ProfileInvitePanel";
 import { ProfileSheet } from "../components/profile/ProfileSheet";
@@ -70,6 +72,7 @@ type SheetId =
   | "about"
   | "broadcast"
   | "voucher-queue"
+  | "stats"
   | null;
 
 export function ProfileScreen({ token, me, onMe }: Props) {
@@ -413,6 +416,12 @@ export function ProfileScreen({ token, me, onMe }: Props) {
           {me.user.isAdmin ? (
             <ProfileMenuSection title="Админ">
               <ProfileMenuRow
+                icon={<StatsIcon />}
+                label="Статистика"
+                hint="Цифры по игре"
+                onClick={() => setSheet("stats")}
+              />
+              <ProfileMenuRow
                 icon={<MegaphoneIcon />}
                 label="Сообщение игрокам"
                 hint="В личку от бота"
@@ -628,6 +637,18 @@ export function ProfileScreen({ token, me, onMe }: Props) {
             ) : null}
           </div>
         )}
+      </ProfileSheet>
+
+      <ProfileSheet
+        open={sheet === "stats"}
+        title="Статистика"
+        size="tall"
+        onClose={() => setSheet(null)}
+      >
+        <AdminStatsPanel
+          token={token}
+          onOpenVoucherQueue={() => setSheet("voucher-queue")}
+        />
       </ProfileSheet>
 
       <ProfileSheet

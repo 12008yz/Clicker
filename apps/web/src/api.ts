@@ -484,6 +484,78 @@ export async function fetchAdminMessagingStats(
   return api<AdminMessagingStats>("/me/admin/messaging/stats", { token });
 }
 
+export type AdminStatsPeriod = "today" | "7d" | "30d";
+
+export type AdminDashboardStats = {
+  period: AdminStatsPeriod;
+  periodTitle: string;
+  timezone: string;
+  generatedAt: string;
+  players: {
+    total: number;
+    notBanned: number;
+    newInPeriod: number;
+    newPreviousPeriod: number;
+    loggedInToday: number;
+    clickedInPeriod: number;
+    clickedPreviousPeriod: number;
+  };
+  activity: {
+    clicksInPeriod: number;
+    clicksPreviousPeriod: number;
+    questsClaimedInPeriod: number;
+    chartDays: {
+      date: string;
+      label: string;
+      players: number;
+      clicks: number;
+    }[];
+  };
+  money: {
+    completedPurchases: number;
+    starsTotal: number;
+    completedPreviousPeriod: number;
+    starsPreviousPeriod: number;
+    pendingPurchases: number;
+    topSkus: {
+      sku: string;
+      title: string;
+      count: number;
+      stars: number;
+    }[];
+  };
+  social: {
+    referralsInPeriod: number;
+    referralsRewardedInPeriod: number;
+    clansTotal: number;
+    playersInClans: number;
+  };
+  loot: {
+    winsInPeriod: number;
+    vouchersPending: number;
+    bySource: { source: string; count: number }[];
+  };
+  week: {
+    weekStart: string;
+    weekEnd: string;
+    playersWithActivity: number;
+  };
+  season: { title: string; premiumBuyers: number } | null;
+  moderation: {
+    banned: number;
+    fraudFlagged: number;
+    comboAnomalies: number;
+  };
+};
+
+export async function fetchAdminDashboardStats(
+  token: string,
+  period: AdminStatsPeriod = "7d",
+): Promise<AdminDashboardStats> {
+  const q = new URLSearchParams({ period });
+  return api<AdminDashboardStats>(`/me/admin/stats?${q}`, { token });
+}
+
 export async function fetchAdminMessagingLookup(
   token: string,
   q: { userId?: string; telegramId?: string; username?: string },
