@@ -11,3 +11,4 @@ coverage
 .turbo
 *.tsbuildinfo
 apps/api/data/broadcast-uploads/
+docs/txt.txt

@@ -5,3 +5,13 @@
 Yqe5VJO2HXtQOf
 
 cd /opt/tapforge && git pull && ./scripts/server-deploy.sh
+
+=============
+
+
+9005676243:AAEgb5bKIzuGYtys50SalqAsjCw_d3Blikk
+
+cd /opt/tapforge
+TOK=$(grep '^BOT_TOKEN=' .env | cut -d= -f2- | tr -d '\r')
+curl -s -m 20 -x socks5://127.0.0.1:40000 "https://api.telegram.org/bot${TOK}/getMyStarBalance"
+echo
