@@ -8,7 +8,7 @@ Webhook (**Telegram → VPS**) может работать **без** прокс
 | Данные | Куда |
 |--------|------|
 | `happ://crypt5/...` из TULIP | **Только в приложение Happ** (Windows/Android). **Не** в `.env`. |
-| `TELEGRAM_PROXY` в `/opt/tapforge/.env` | Адрес **локального SOCKS/HTTP на VPS**, например `socks5://127.0.0.1:10808` |
+| `TELEGRAM_PROXY` в `/opt/tapforge/.env` | Адрес **локального SOCKS/HTTP на VPS**, например `socks5://127.0.0.1:10808` (как у pyBot; Node использует `socks5://`, не только HTTP-прокси) |
 | `BOT_TOKEN` | `/opt/tapforge/.env` — тот же бот, что проверен с ПК |
 
 Ссылка `happ://` **не подставляется** в `TELEGRAM_PROXY`. Сначала на VPS поднимается клиент (sing-box / xray / …), он открывает порт на `127.0.0.1`, и **этот** адрес пишется в `TELEGRAM_PROXY`.
