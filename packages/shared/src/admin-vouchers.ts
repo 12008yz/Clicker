@@ -20,3 +20,5 @@ export type AdminVoucherQueueResponse = {
   /** true, если в ответе не все строки — обнови или сузь фильтр. */
   truncated: boolean;
 };
+
+export type AdminVoucherFulfillResponse = { ok: true };

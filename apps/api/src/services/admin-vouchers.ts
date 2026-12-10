@@ -13,6 +13,7 @@ export async function listAdminVoucherQueue(): Promise<AdminVoucherQueueResponse
   const where = {
     rewardKind: "voucher",
     voucherId: { not: null },
+    voucherFulfilledAt: null,
     user: ELIGIBLE_USER,
   };
 
@@ -56,4 +57,36 @@ export async function listAdminVoucherQueue(): Promise<AdminVoucherQueueResponse
       firstName: r.user.firstName,
     })),
   };
+}
+
+export async function fulfillAdminVoucherWin(
+  winId: string,
+): Promise<{ ok: true } | { ok: false; reason: "not_found" | "already" }> {
+  const row = await prisma.lootWin.findUnique({
+    where: { id: winId },
+    select: {
+      id: true,
+      rewardKind: true,
+      voucherId: true,
+      voucherFulfilledAt: true,
+      user: { select: { bannedAt: true, fraudSuspect: true } },
+    },
+  });
+  if (
+    !row ||
+    row.rewardKind !== "voucher" ||
+    row.voucherId == null ||
+    row.user.bannedAt != null ||
+    row.user.fraudSuspect
+  ) {
+    return { ok: false, reason: "not_found" };
+  }
+  if (row.voucherFulfilledAt != null) {
+    return { ok: false, reason: "already" };
+  }
+  await prisma.lootWin.update({
+    where: { id: winId },
+    data: { voucherFulfilledAt: new Date() },
+  });
+  return { ok: true };
 }

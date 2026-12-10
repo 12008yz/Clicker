@@ -147,11 +147,41 @@
   word-break: break-all;
 }
 
+.admin-vouchers__fulfill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(64, 214, 120, 0.28);
+  background: rgba(64, 214, 120, 0.08);
+  cursor: pointer;
+  user-select: none;
+}
+
+.admin-vouchers__fulfill:has(.admin-vouchers__fulfill-input:disabled) {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.admin-vouchers__fulfill-input {
+  width: 18px;
+  height: 18px;
+  accent-color: #40d678;
+  flex-shrink: 0;
+}
+
+.admin-vouchers__fulfill-text {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
 .admin-vouchers__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
 .admin-vouchers__btn {

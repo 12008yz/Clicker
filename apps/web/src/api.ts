@@ -460,6 +460,16 @@ export async function fetchAdminVoucherQueue(
   return api("/me/admin/voucher-queue", { token });
 }
 
+export async function fulfillAdminVoucher(
+  token: string,
+  winId: string,
+): Promise<import("@tapforge/shared").AdminVoucherFulfillResponse> {
+  return api(`/me/admin/voucher-queue/${encodeURIComponent(winId)}/fulfill`, {
+    token,
+    method: "POST",
+  });
+}
+
 export async function fetchAdminMessagingStats(
   token: string,
 ): Promise<AdminMessagingStats> {

@@ -78,9 +78,12 @@ model LootWin {
   coinsAwarded  BigInt?  @map("coins_awarded")
   diamondsSpent Int      @default(0) @map("diamonds_spent")
   createdAt     DateTime @default(now()) @map("created_at")
+  /** Админ отметил выдачу подарка / ваучера игроку. */
+  voucherFulfilledAt DateTime? @map("voucher_fulfilled_at")
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([voucherFulfilledAt])
   @@map("loot_wins")
 }
 

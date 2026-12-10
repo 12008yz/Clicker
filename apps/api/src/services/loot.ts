@@ -43,6 +43,7 @@ export async function listLootWins(userId: string): Promise<LootWinsResponse> {
     where: {
       userId,
       rewardKind: "voucher",
+      voucherFulfilledAt: null,
     },
     orderBy: { createdAt: "desc" },
     take: 80,

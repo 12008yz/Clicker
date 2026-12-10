@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AdminVoucherQueueItem, LootVoucherId } from "@tapforge/shared";
 import { lootVoucherWithdrawLabel } from "@tapforge/shared";
-import { fetchAdminVoucherQueue } from "../../api";
+import { fetchAdminVoucherQueue, fulfillAdminVoucher } from "../../api";
 import "./AdminVoucherQueuePanel.css";
 
 type Props = {
@@ -57,6 +57,8 @@ export function AdminVoucherQueuePanel({ token }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<VoucherFilter>(FILTER_ALL);
   const [copyHint, setCopyHint] = useState<string | null>(null);
+  const [fulfillingId, setFulfillingId] = useState<string | null>(null);
+  const [fulfillError, setFulfillError] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -87,6 +89,36 @@ export function AdminVoucherQueuePanel({ token }: Props) {
     }
     return map;
   }, [items]);
+
+  const removeFromQueue = (winId: string) => {
+    setItems((prev) => prev.filter((i) => i.winId !== winId));
+    setTotal((n) => Math.max(0, n - 1));
+  };
+
+  const onFulfill = async (
+    winId: string,
+    checkbox?: HTMLInputElement | null,
+  ) => {
+    if (fulfillingId != null) return;
+    setFulfillError(null);
+    setFulfillingId(winId);
+    try {
+      await fulfillAdminVoucher(token, winId);
+      removeFromQueue(winId);
+    } catch (e) {
+      const code = e instanceof Error ? e.message : "";
+      if (code === "already_fulfilled") {
+        removeFromQueue(winId);
+      } else {
+        if (checkbox) checkbox.checked = false;
+        setFulfillError(
+          "Не удалось отметить выдачу. Обнови список и попробуй снова.",
+        );
+      }
+    } finally {
+      setFulfillingId(null);
+    }
+  };
 
   const onCopy = async (hintKey: string, text: string) => {
     try {
@@ -208,6 +240,24 @@ export function AdminVoucherQueuePanel({ token }: Props) {
                 <code className="admin-vouchers__tg-id">{row.telegramId}</code>
               </p>
 
+              <label className="admin-vouchers__fulfill">
+                <input
+                  type="checkbox"
+                  className="admin-vouchers__fulfill-input"
+                  disabled={fulfillingId === row.winId}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      void onFulfill(row.winId, e.target);
+                    }
+                  }}
+                />
+                <span className="admin-vouchers__fulfill-text">
+                  {fulfillingId === row.winId
+                    ? "Сохраняем…"
+                    : "Подарок выдан"}
+                </span>
+              </label>
+
               <div className="admin-vouchers__actions">
                 {atCopy ? (
                   <button
@@ -239,6 +289,9 @@ export function AdminVoucherQueuePanel({ token }: Props) {
 
       {copyHint === "copy_failed" ? (
         <p className="error small">Не удалось скопировать — выдели текст вручную.</p>
+      ) : null}
+      {fulfillError ? (
+        <p className="error small admin-vouchers__error">{fulfillError}</p>
       ) : null}
     </div>
   );
