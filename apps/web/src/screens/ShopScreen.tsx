@@ -12,11 +12,13 @@ import { GoldPackCard } from "../components/GoldPackCard";
 import { ShopBoostBanner } from "../components/ShopBoostBanner";
 import { ShopOfferCard } from "../components/ShopOfferCard";
 import { useBoostClock } from "../hooks/useBoostClock";
+import { BoostActiveDetailSheet } from "../components/BoostActiveDetailSheet";
 import {
   boostChipLabel,
   boostShortTitle,
   formatBoostRemaining,
   mapActiveBoosts,
+  type ActiveBoostView,
 } from "../lib/boost-ui";
 import "./ShopScreen.css";
 
@@ -36,6 +38,7 @@ export function ShopScreen({ token, me, onPurchased }: Props) {
   const [items, setItems] = useState<ShopItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeDetail, setActiveDetail] = useState<ActiveBoostView | null>(null);
   const now = useBoostClock(me.boosts.length);
 
   useEffect(() => {
@@ -130,7 +133,12 @@ export function ShopScreen({ token, me, onPurchased }: Props) {
           <h3 className="shop-section-title">Сейчас работает</h3>
           <ul className="shop-active__list">
             {activeBoosts.map((b) => (
-              <li key={b.sku} className="shop-active__item game-panel">
+              <li key={b.sku}>
+                <button
+                  type="button"
+                  className="shop-active__item game-panel shop-active__item--btn"
+                  onClick={() => setActiveDetail(b)}
+                >
                 <div className="shop-active__row">
                   <BoostArtThumb sku={b.sku} />
                   <div className="shop-active__meta">
@@ -154,11 +162,19 @@ export function ShopScreen({ token, me, onPurchased }: Props) {
                     style={{ width: `${b.pct}%` }}
                   />
                 </div>
+                </button>
               </li>
             ))}
           </ul>
         </section>
       )}
+
+      {activeDetail ? (
+        <BoostActiveDetailSheet
+          boost={activeDetail}
+          onClose={() => setActiveDetail(null)}
+        />
+      ) : null}
 
       <section className="shop-catalog" aria-label="Каталог усилений">
         <h3 className="shop-section-title">Усиления за Stars</h3>

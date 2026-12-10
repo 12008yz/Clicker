@@ -5,7 +5,6 @@ import {
   AUTOCLICK_PER_TICK,
   COMBO_FRAUD_HIT_THRESHOLD,
   OFFLINE_CAP_MS,
-  OFFLINE_PCT_DEFAULT,
   applyXpGain,
   comboMultForStreak,
   comboStateFromStreak,
@@ -16,6 +15,13 @@ import {
   parseComboIntervals,
   serializeComboIntervals,
   activityClicksFromOfflineCoins,
+  offlinePctActive,
+  offlineSyncSeconds,
+  ENERGY_REGEN_MS,
+  effectiveEnergyMax,
+  effectiveEnergyRegenMs,
+  simulateOfflineEnergyFarm,
+  regenEnergy,
 } from "@tapforge/shared";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
@@ -24,6 +30,8 @@ import {
   coinMultFromBoosts,
   hasActiveAutoclick,
   hasActiveOfflineFull,
+  hasActiveOfflineEnergyFarm,
+  getActiveBoosts,
   loadEnergyBoostMods,
 } from "./boost.js";
 import { bumpChestProgress, getChestStatus } from "./chest.js";
@@ -35,10 +43,11 @@ import { invalidateWeekLeaderboardCache } from "./leaderboard.js";
 import { recordQuestActivity } from "./quests.js";
 import { addSeasonXpFromCoins } from "./season.js";
 import { tryGrantSignupMilestoneBonus } from "./signup-milestone.js";
+import {
+  attributeMultBoostEarned,
+  attributeSyncBoostEarnings,
+} from "./boost-earn.js";
 import type { ClickResponse, SyncResponse } from "@tapforge/shared";
-
-/** Офлайн только если игрок не кликал столько миллисекунд. */
-const OFFLINE_IDLE_MS = 60_000;
 
 function hourBucketUtc(d: Date): Date {
   return new Date(
@@ -229,6 +238,10 @@ export async function processClick(
       );
     }
 
+    if (earned > 0n && boostMult > 1) {
+      await attributeMultBoostEarned(tx, userId, earned, boostMult);
+    }
+
     return {
       profile: toGameProfile(updated, { energyMods }),
       earned: earned.toString(),
@@ -256,6 +269,7 @@ export async function processClick(
 
   return {
     ...clickResponse,
+    boosts: await getActiveBoosts(userId),
     streakDays,
     streakFireTier: streakFireTier(streakDays),
     chest: await getChestStatus(userId),
@@ -275,22 +289,20 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
     const now = new Date();
     const energyMods = await loadEnergyBoostMods(userId, tx);
     const regen = applyEnergyRegen(profile, now, energyMods);
+    let syncEnergy = regen.energy;
+    let syncLastEnergyAt = regen.lastEnergyAt;
     const lastSync = profile.lastSyncAt ?? profile.lastActiveAt ?? now;
     let offlineEarned = 0n;
     let autoclickEarned = 0n;
     let nextAutoclickAt = profile.lastAutoclickAt;
     let remainderMilli = profile.earnRemainderMilli;
 
-    const lastActive = profile.lastActiveAt ?? lastSync;
-    const idleMs = now.getTime() - lastActive.getTime();
-    const deltaMs = Math.max(0, now.getTime() - lastSync.getTime());
-    const cappedMs = Math.min(deltaMs, OFFLINE_CAP_MS);
-
     const boostMult = await coinMultFromBoosts(userId, tx);
     const dayMult = await doubleDayCoinMult(now);
     const coinFactor = boostMult * dayMult;
     const autoclick = await hasActiveAutoclick(userId, tx);
     let activityClicks = 0;
+    let offlineUsedEnergyFarm = false;
 
     if (autoclick) {
       const tickFrom = profile.lastAutoclickAt ?? lastSync;
@@ -315,19 +327,57 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
           tickFrom.getTime() + ticks * AUTOCLICK_INTERVAL_MS,
         );
       }
-    } else if (idleMs >= OFFLINE_IDLE_MS && cappedMs > 1000 && lastSync < now) {
-      const offlinePct = (await hasActiveOfflineFull(userId, tx))
-        ? 1
-        : OFFLINE_PCT_DEFAULT;
-      const offlineSeconds = Math.floor(cappedMs / 1000);
-      const offlineSettled = settleClickEarn(
-        profile.level,
-        offlineSeconds,
-        offlinePct * coinFactor,
-        remainderMilli,
-      );
-      offlineEarned = offlineSettled.coins;
-      remainderMilli = offlineSettled.remainderMilli;
+    } else {
+      const offlineSeconds = offlineSyncSeconds({
+        nowMs: now.getTime(),
+        lastSyncMs: lastSync.getTime(),
+        lastActiveMs: profile.lastActiveAt?.getTime() ?? null,
+        offlineCapMs: OFFLINE_CAP_MS,
+      });
+      if (offlineSeconds > 0) {
+        const energyFarm = await hasActiveOfflineEnergyFarm(userId, tx);
+        if (energyFarm) {
+          offlineUsedEnergyFarm = true;
+          const cap = effectiveEnergyMax(profile.energyMax, energyMods);
+          const regenMs = effectiveEnergyRegenMs(ENERGY_REGEN_MS, energyMods);
+          const atWindowStart = applyEnergyRegen(profile, lastSync, energyMods);
+          const farm = simulateOfflineEnergyFarm({
+            level: profile.level,
+            coinFactor,
+            remainderMilli,
+            offlineSeconds,
+            startEnergy: atWindowStart.energy,
+            startLastEnergyAt: atWindowStart.lastEnergyAt,
+            windowStartMs: lastSync.getTime(),
+            energyCap: cap,
+            regenMs,
+          });
+          offlineEarned = farm.coins;
+          remainderMilli = farm.remainderMilli;
+          if (farm.tapsSimulated > 0) activityClicks = farm.tapsSimulated;
+          const tail = regenEnergy(
+            farm.energy,
+            cap,
+            farm.lastEnergyAt,
+            now,
+            regenMs,
+          );
+          syncEnergy = tail.energy;
+          syncLastEnergyAt = tail.lastEnergyAt;
+        } else {
+          const offlinePct = offlinePctActive(
+            await hasActiveOfflineFull(userId, tx),
+          );
+          const offlineSettled = settleClickEarn(
+            profile.level,
+            offlineSeconds,
+            offlinePct * coinFactor,
+            remainderMilli,
+          );
+          offlineEarned = offlineSettled.coins;
+          remainderMilli = offlineSettled.remainderMilli;
+        }
+      }
     }
 
     const totalGain = offlineEarned + autoclickEarned;
@@ -340,16 +390,22 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
         level: leveled.level,
         xp: leveled.xp,
         lastSyncAt: now,
-        lastActiveAt: now,
         lastAutoclickAt: nextAutoclickAt,
-        energy: regen.energy,
-        lastEnergyAt: regen.lastEnergyAt,
+        energy: syncEnergy,
+        lastEnergyAt: syncLastEnergyAt,
         earnRemainderMilli: remainderMilli,
       },
     });
 
     const showSummary = offlineEarned > 0n || autoclickEarned > 0n;
     await addSeasonXpFromCoins(userId, totalGain, tx);
+
+    await attributeSyncBoostEarnings(tx, userId, {
+      boostMult,
+      autoclickEarned,
+      offlineEarned,
+      offlineEnergyFarm: offlineUsedEnergyFarm,
+    });
 
     if (offlineEarned > 0n && activityClicks === 0) {
       activityClicks += activityClicksFromOfflineCoins(offlineEarned);
@@ -375,6 +431,10 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
 
   if (result) {
     invalidateWeekLeaderboardCache();
+    return {
+      ...result,
+      boosts: await getActiveBoosts(userId),
+    };
   }
   return result;
 }

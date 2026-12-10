@@ -33,6 +33,14 @@ export function toGameProfile(
   };
 }
 
-export function toBoostDto(row: { sku: string; expiresAt: Date }): ActiveBoost {
-  return { sku: row.sku, expiresAt: row.expiresAt.toISOString() };
+export function toBoostDto(row: {
+  sku: string;
+  expiresAt: Date;
+  coinsEarned?: bigint;
+}): ActiveBoost {
+  return {
+    sku: row.sku,
+    expiresAt: row.expiresAt.toISOString(),
+    coinsEarned: (row.coinsEarned ?? 0n).toString(),
+  };
 }

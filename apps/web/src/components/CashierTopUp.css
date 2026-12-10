@@ -36,6 +36,24 @@
   font-size: 0.78rem;
 }
 
+.cashier-topup__active-item--btn {
+  width: 100%;
+  margin: 0;
+  padding: 6px 8px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+}
+
+.cashier-topup__active-item--btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 .cashier-topup__active-name {
   font-weight: 700;
   min-width: 0;

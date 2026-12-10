@@ -4,6 +4,9 @@ import type { CoinBoostRow } from "./game.js";
 export const SKU_ENERGY_REGEN_X3_2H = "energy_regen_x3_2h";
 export const SKU_ENERGY_CAP_X2_2H = "energy_cap_x2_2h";
 
+/** Бонус к текущей энергии при каждой покупке/продлении «Двойной запас». */
+export const ENERGY_CAP_BOOST_PURCHASE_BONUS = 500;
+
 export type EnergyBoostMods = {
   regenMult: number;
   maxMult: number;
@@ -45,4 +48,16 @@ export function effectiveEnergyRegenMs(
 /** Секунд до следующей единице энергии (для подсказок в UI). */
 export function secondsPerEnergyUnit(mods: EnergyBoostMods): number {
   return effectiveEnergyRegenMs(ENERGY_REGEN_MS, mods) / 1000;
+}
+
+/** После покупки буста запаса: +bonus, не выше effective cap. */
+export function energyAfterCapBoostPurchase(
+  currentEnergy: number,
+  baseEnergyMax: number,
+  mods: EnergyBoostMods,
+  bonus: number = ENERGY_CAP_BOOST_PURCHASE_BONUS,
+): number {
+  const cap = effectiveEnergyMax(baseEnergyMax, mods);
+  const next = Math.floor(currentEnergy) + Math.max(0, Math.floor(bonus));
+  return Math.min(cap, Math.max(0, next));
 }

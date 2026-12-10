@@ -3,9 +3,12 @@ import {
   SKU_AUTOCLICK_2H,
   SKU_MULT_X2_1H,
   SKU_OFFLINE_FULL_8H,
+  SKU_OFFLINE_ENERGY_8H,
+  SKU_ENERGY_CAP_X2_2H,
   ENERGY_REGEN_MS,
   effectiveEnergyMax,
   effectiveEnergyRegenMs,
+  energyAfterCapBoostPurchase,
   energyBoostMods,
   type EnergyBoostMods,
   type GameProfile,
@@ -49,6 +52,13 @@ export async function hasActiveOfflineFull(
   db: Db = prisma,
 ): Promise<boolean> {
   return hasActiveSku(userId, SKU_OFFLINE_FULL_8H, db);
+}
+
+export async function hasActiveOfflineEnergyFarm(
+  userId: string,
+  db: Db = prisma,
+): Promise<boolean> {
+  return hasActiveSku(userId, SKU_OFFLINE_ENERGY_8H, db);
 }
 
 export async function coinMultFromBoosts(
@@ -107,6 +117,29 @@ export function applyEnergyRegen(
   return regenEnergy(energy, cap, profile.lastEnergyAt, now, regenMs);
 }
 
+async function grantEnergyCapPurchaseBonus(
+  userId: string,
+  db: Db,
+): Promise<void> {
+  const profile = await db.profile.findUnique({ where: { userId } });
+  if (!profile) return;
+  const now = new Date();
+  const mods = await loadEnergyBoostMods(userId, db);
+  const regen = applyEnergyRegen(profile, now, mods);
+  const energy = energyAfterCapBoostPurchase(
+    regen.energy,
+    profile.energyMax,
+    mods,
+  );
+  await db.profile.update({
+    where: { userId },
+    data: {
+      energy,
+      lastEnergyAt: regen.lastEnergyAt,
+    },
+  });
+}
+
 export async function grantBoost(
   userId: string,
   sku: string,
@@ -126,10 +159,13 @@ export async function grantBoost(
       where: { id: existing.id },
       data: { expiresAt },
     });
-    return;
+  } else {
+    await db.userBoost.create({
+      data: { userId, sku, expiresAt },
+    });
   }
 
-  await db.userBoost.create({
-    data: { userId, sku, expiresAt },
-  });
+  if (sku === SKU_ENERGY_CAP_X2_2H) {
+    await grantEnergyCapPurchaseBonus(userId, db);
+  }
 }

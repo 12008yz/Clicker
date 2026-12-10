@@ -32,6 +32,7 @@ export async function bootstrapAppSession(
 ): Promise<AppBootstrapResult> {
   const startedAt = performance.now();
   let syncSummary: AppBootstrapResult["summary"] = null;
+  let syncBoosts: MeResponse["boosts"] | undefined;
   let me: MeResponse | null = null;
   let questsClaimable = false;
   let welcomeCaseAvailable = false;
@@ -39,6 +40,7 @@ export async function bootstrapAppSession(
 
   const syncTask = postSync(token)
     .then((data) => {
+      if (data.boosts?.length) syncBoosts = data.boosts;
       if (data.showSummary) {
         syncSummary = {
           offline: data.offlineEarned,
@@ -77,6 +79,7 @@ export async function bootstrapAppSession(
 
   try {
     me = await fetchMe(token);
+    if (me && syncBoosts) me = { ...me, boosts: syncBoosts };
   } catch {
     me = null;
   }

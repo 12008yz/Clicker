@@ -1,5 +1,5 @@
 import type { MeResponse } from "@tapforge/shared";
-import { fetchMe } from "../api";
+import { fetchMe, postSync } from "../api";
 import {
   hasTelegramWebAppShell,
   loginFromTelegramInitData,
@@ -22,6 +22,7 @@ export async function refreshMeAfterStarsPurchase(
   apply: (me: MeResponse) => void,
 ): Promise<string> {
   try {
+    await postSync(token).catch(() => undefined);
     const fresh = await fetchMe(token);
     apply(fresh);
     return token;
@@ -36,6 +37,7 @@ export async function refreshMeAfterStarsPurchase(
   persistSession(auth.token, auth.me);
   apply(auth.me);
   try {
+    await postSync(auth.token).catch(() => undefined);
     const fresh = await fetchMe(auth.token);
     apply(fresh);
   } catch {

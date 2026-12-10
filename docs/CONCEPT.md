@@ -27,7 +27,10 @@
 |-----|------|------|--------|
 | `autoclick_2h` | 50 | MVP | Пока буст активен — сервер капает очки (см. формулы) |
 | `mult_x2_1h` | 30 | v1.5 | ×2 к кликам, автоклику и офлайну **в окне действия** |
-| `offline_full_8h` | 20 | v1.5 | Офлайн 8ч на 100% online-rate (без буста — 50%) |
+| `offline_full_8h` | 20 | v1.5 | **Оффлайн фарм**: пассив без энергии (100% / база 4% ставки тапа/с) |
+| `offline_energy_8h` | 75 | v1.5 | **Оффлайн: энергия** — в простое тратит энергию, до 1 тапа/с (полная ставка) |
+| `energy_regen_x3_2h` | 39 | v1.5 | Реген энергии ×3 |
+| `energy_cap_x2_2h` | 44 | v1.5 | Лимит энергии ×2, +500 при покупке |
 | `season_premium_{id}` | 99 | v2.5 | Premium track сезона |
 
 Вывод Stars оператором: Fragment / правила Telegram — **вне кода**.
@@ -64,9 +67,10 @@
 ```text
 online_rate     = base_click_value * combo_mult * x2_mult * double_day_mult
 offline_rate    = online_rate_без_combo * offline_pct   # combo не капает офлайн
-offline_pct     = 1.0 если активен offline_full, иначе 0.3
-offline_cap     = 4 часа
-offline_earned  = offline_rate * min(Δt, cap)   # Δt с last_sync_at, серверные часы
+offline_pct     = 1.0 если active offline_full, иначе 0.04 (OFFLINE_PCT_DEFAULT)
+offline_cap     = 4 часа за один sync (длительность буста до 8 ч)
+offline_earned  = offline_rate * seconds   # seconds из offlineSyncSeconds, без комбо
+offline_energy  = при active offline_energy_8h: симуляция 1 тап/с + реген энергии (приоритет над пассивным offline_full)
 
 autoclick       = пока expires_at > now:
                   ticks = floor((now - last_autoclick_at) / AUTOCLICK_INTERVAL)

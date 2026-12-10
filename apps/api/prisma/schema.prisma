@@ -111,11 +111,12 @@ model BoostCatalog {
 }
 
 model UserBoost {
-  id        String   @id @default(cuid())
-  userId    String   @map("user_id")
-  sku       String
-  expiresAt DateTime @map("expires_at")
-  createdAt DateTime @default(now()) @map("created_at")
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  sku         String
+  expiresAt   DateTime @map("expires_at")
+  coinsEarned BigInt   @default(0) @map("coins_earned")
+  createdAt   DateTime @default(now()) @map("created_at")
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, sku])

@@ -127,6 +127,7 @@ export function useTapBurst({
               },
               combo: acceptedClicks > 0 ? res.combo : prev.combo,
               chest: acceptedClicks > 0 ? res.chest : prev.chest,
+              ...(res.boosts ? { boosts: res.boosts } : {}),
               signupMilestone: res.signupMilestoneReward
                 ? {
                     clicks: SIGNUP_MILESTONE_CLICKS,

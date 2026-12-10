@@ -5,7 +5,9 @@ import {
   SKU_ENERGY_REGEN_X3_2H,
   effectiveEnergyMax,
   effectiveEnergyRegenMs,
+  energyAfterCapBoostPurchase,
   energyBoostMods,
+  ENERGY_CAP_BOOST_PURCHASE_BONUS,
 } from "./energy-boost.js";
 import {
   ENERGY_REGEN_MS,
@@ -35,6 +37,25 @@ describe("energyBoostMods", () => {
       { sku: SKU_ENERGY_REGEN_X3_2H, expiresAt: past },
     ]);
     assert.equal(mods.regenMult, 1);
+  });
+});
+
+describe("energyAfterCapBoostPurchase", () => {
+  const capMods = { regenMult: 1, maxMult: 2 };
+
+  it("adds 500 and respects doubled cap", () => {
+    assert.equal(
+      energyAfterCapBoostPurchase(1000, 1000, capMods),
+      1000 + ENERGY_CAP_BOOST_PURCHASE_BONUS,
+    );
+    assert.equal(
+      energyAfterCapBoostPurchase(1800, 1000, capMods),
+      2000,
+    );
+  });
+
+  it("works from partial energy", () => {
+    assert.equal(energyAfterCapBoostPurchase(50, 1000, capMods), 550);
   });
 });
 

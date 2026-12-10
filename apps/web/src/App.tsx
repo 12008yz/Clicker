@@ -170,7 +170,9 @@ export function App() {
       try {
         const data = await postSync(token);
         const fresh = await fetchMe(token);
-        reconcileMeFromServer(fresh);
+        reconcileMeFromServer(
+          data.boosts ? { ...fresh, boosts: data.boosts } : fresh,
+        );
         if (allowSummaryModal && data.showSummary) {
           setSummary({
             offline: data.offlineEarned,

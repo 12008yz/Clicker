@@ -21,6 +21,8 @@ export const ENERGY_PER_TAP = 1;
 export const SKU_AUTOCLICK_2H = "autoclick_2h";
 export const SKU_MULT_X2_1H = "mult_x2_1h";
 export const SKU_OFFLINE_FULL_8H = "offline_full_8h";
+/** Офлайн с тратой энергии (полная ставка тапа, до 1 «клика»/с в простое). */
+export const SKU_OFFLINE_ENERGY_8H = "offline_energy_8h";
 
 /** День ×2 в game_config: 0=Пн … 6=Вс (MSK-календарь). */
 export const DEFAULT_DOUBLE_DAY_WEEKDAY = 2;

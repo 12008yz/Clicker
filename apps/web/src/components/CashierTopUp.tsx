@@ -9,6 +9,7 @@ import { fetchShop } from "../api";
 import { buyStarsSku } from "../lib/openStarsInvoice";
 import { BoostArtThumb } from "./BoostArtThumb";
 import { GoldPackCard } from "./GoldPackCard";
+import { BoostActiveDetailSheet } from "./BoostActiveDetailSheet";
 import { BoostPreviewSheet } from "./BoostPreviewSheet";
 import { ShopOfferCard } from "./ShopOfferCard";
 import { useBoostClock } from "../hooks/useBoostClock";
@@ -16,6 +17,7 @@ import {
   boostChipLabel,
   formatBoostRemaining,
   mapActiveBoosts,
+  type ActiveBoostView,
 } from "../lib/boost-ui";
 import "./CashierTopUp.css";
 
@@ -45,6 +47,7 @@ export function CashierTopUp({
   const [error, setError] = useState<string | null>(null);
   const [boostsOpen, setBoostsOpen] = useState(initialBoostsOpen);
   const [previewItem, setPreviewItem] = useState<ShopItem | null>(null);
+  const [activeDetail, setActiveDetail] = useState<ActiveBoostView | null>(null);
   const now = useBoostClock(me.boosts.length);
 
   useEffect(() => {
@@ -120,14 +123,20 @@ export function CashierTopUp({
       {activeBoosts.length > 0 && (
         <ul className="cashier-topup__active" aria-label="Активные усиления">
           {activeBoosts.map((b) => (
-            <li key={b.sku} className="cashier-topup__active-item">
-              <BoostArtThumb sku={b.sku} size="xs" />
-              <span className="cashier-topup__active-name">
-                {boostChipLabel(b.sku)}
-              </span>
-              <span className="cashier-topup__active-time">
-                {formatBoostRemaining(b.remainingSec)}
-              </span>
+            <li key={b.sku}>
+              <button
+                type="button"
+                className="cashier-topup__active-item cashier-topup__active-item--btn"
+                onClick={() => setActiveDetail(b)}
+              >
+                <BoostArtThumb sku={b.sku} size="xs" />
+                <span className="cashier-topup__active-name">
+                  {boostChipLabel(b.sku)}
+                </span>
+                <span className="cashier-topup__active-time">
+                  {formatBoostRemaining(b.remainingSec)}
+                </span>
+              </button>
             </li>
           ))}
         </ul>
@@ -229,6 +238,13 @@ export function CashierTopUp({
             setPreviewItem(null);
             void buy(sku);
           }}
+        />
+      ) : null}
+
+      {activeDetail ? (
+        <BoostActiveDetailSheet
+          boost={activeDetail}
+          onClose={() => setActiveDetail(null)}
         />
       ) : null}
     </div>

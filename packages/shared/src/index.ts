@@ -7,6 +7,8 @@ export type ComboState = {
 export type ActiveBoost = {
   sku: string;
   expiresAt: string;
+  /** Монеты, начисленные за текущую сессию этого буста (с момента покупки/продления). */
+  coinsEarned: string;
 };
 
 export type GameProfile = {
@@ -61,6 +63,8 @@ export type MeResponse = {
 
 export type ClickResponse = {
   profile: GameProfile;
+  /** Актуальные бусты (coinsEarned) после клика. */
+  boosts?: ActiveBoost[];
   earned: string;
   rejected: number;
   combo: ComboState;
@@ -73,6 +77,7 @@ export type ClickResponse = {
 
 export type SyncResponse = {
   profile: GameProfile;
+  boosts?: ActiveBoost[];
   offlineEarned: string;
   autoclickEarned: string;
   showSummary: boolean;
@@ -96,6 +101,10 @@ export type ShopInvoiceResponse = {
 export const APP_NAME = "TapForge";
 
 export * from "./game.js";
+export * from "./offline-sync.js";
+export * from "./offline-energy-farm.js";
+export * from "./boost-earn.js";
+export * from "./energy-regen.js";
 export * from "./energy-boost.js";
 export * from "./combo.js";
 export * from "./quests.js";

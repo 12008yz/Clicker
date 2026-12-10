@@ -5,6 +5,7 @@ import {
   SKU_ENERGY_REGEN_X3_2H,
   SKU_MULT_X2_1H,
   SKU_OFFLINE_FULL_8H,
+  SKU_OFFLINE_ENERGY_8H,
   applyXpGain,
   GOLD_PACK_CATALOG,
   parseSeasonPremiumSku,
@@ -71,8 +72,18 @@ const BOOST_CATALOG_SEED = [
     sku: SKU_OFFLINE_FULL_8H,
     starsPrice: 20,
     durationSec: 8 * 60 * 60,
-    title: "Офлайн 100% (8 ч)",
-    description: "Пока активен — офлайн капает как в игре, до 8 часов.",
+    title: "Оффлайн фарм (8 ч)",
+    description:
+      "Пока не тапаешь — пассивное золото (до 100% ставки тапа, без энергии). Один заход до 4 ч простоя.",
+    coinsGrant: null,
+  },
+  {
+    sku: SKU_OFFLINE_ENERGY_8H,
+    starsPrice: 75,
+    durationSec: 8 * 60 * 60,
+    title: "Оффлайн: энергия (8 ч)",
+    description:
+      "В простое тратится энергия — до 1 тапа в секунду, полная награда за клик (без комбо). До 4 ч за заход.",
     coinsGrant: null,
   },
   {
@@ -90,7 +101,7 @@ const BOOST_CATALOG_SEED = [
     durationSec: 2 * 60 * 60,
     title: "Двойной запас",
     description:
-      "Лимит энергии ×2 (до 2000) — вдвое больше тапов без ожидания. Сочетается с «Быстрый заряд». 2 часа.",
+      "Лимит энергии ×2 (до 2000), сразу +500 к запасу при покупке. Сочетается с «Быстрый заряд». 2 часа.",
     coinsGrant: null,
   },
 ] as const;
