@@ -158,8 +158,11 @@ curl -X POST "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
   -d "{
     \"url\": \"https://api.ваш-домен.ru/webhook/telegram\",
     \"secret_token\": \"<BOT_SECRET_TOKEN из .env>\",
-    \"drop_pending_updates\": true
+    \"drop_pending_updates\": true,
+    \"allowed_updates\": [\"message\", \"pre_checkout_query\", \"callback_query\"]
   }"
+
+Или на VPS: `bash /opt/tapforge/scripts/set-webhook.sh` (делает то же; `server-deploy.sh` вызывает после рестарта API).
 ```
 
 BotFather:

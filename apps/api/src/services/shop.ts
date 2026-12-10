@@ -14,7 +14,40 @@ import { createStarsInvoiceLink } from "../bot/telegram-outbound.js";
 import { formatTelegramApiError } from "../bot/telegram.js";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
+import { redis } from "../lib/redis.js";
 import { grantBoost } from "./boost.js";
+
+const PENDING_PURCHASE_TTL_SEC = 3600;
+
+function pendingPurchaseRedisKey(purchaseId: string): string {
+  return `shop:purchase:pending:${purchaseId}`;
+}
+
+async function markPurchasePending(purchaseId: string): Promise<void> {
+  try {
+    await redis.setex(pendingPurchaseRedisKey(purchaseId), PENDING_PURCHASE_TTL_SEC, "1");
+  } catch {
+    /* webhook fallback to Postgres */
+  }
+}
+
+export async function isPurchasePendingQuick(
+  purchaseId: string,
+): Promise<boolean> {
+  try {
+    return (await redis.get(pendingPurchaseRedisKey(purchaseId))) === "1";
+  } catch {
+    return false;
+  }
+}
+
+async function clearPurchasePending(purchaseId: string): Promise<void> {
+  try {
+    await redis.del(pendingPurchaseRedisKey(purchaseId));
+  } catch {
+    /* ignore */
+  }
+}
 import { grantSeasonPremium } from "./season.js";
 
 const BOOST_CATALOG_SEED = [
@@ -163,6 +196,7 @@ export async function createShopInvoice(
       starsAmount: item.starsPrice,
     },
   });
+  await markPurchasePending(purchase.id);
 
   try {
     const link = await createStarsInvoiceLink({
@@ -174,6 +208,7 @@ export async function createShopInvoice(
     });
     return { invoiceUrl: link, purchaseId: purchase.id };
   } catch (e) {
+    await clearPurchasePending(purchase.id);
     await prisma.purchase
       .update({
         where: { id: purchase.id },
@@ -211,6 +246,7 @@ export async function fulfillPurchase(
       where: { id: purchaseId },
       data: { status: "completed", telegramPaymentChargeId: chargeId },
     });
+    await clearPurchasePending(purchaseId);
 
     if (item.coinsGrant != null && item.coinsGrant > 0n) {
       await grantCoinsFromPurchase(purchase.userId, item.coinsGrant, tx);

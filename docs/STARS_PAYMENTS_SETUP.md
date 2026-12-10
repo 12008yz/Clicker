@@ -10,10 +10,15 @@
 
 ## 1. BotFather
 
-1. Создай или выбери бота → **Bot Settings** → **Payments**.
-2. Включи приём **Telegram Stars** / цифровых товаров (для Mini App — без внешнего `provider_token`, в коде уже `currency: "XTR"`, `provider_token: ""`).
-3. **Bot Settings** → **Menu Button** → URL Mini App = твой `WEBAPP_URL` (HTTPS).
-4. **/setdomain** — домен, с которого открывается Web App (тот же, что в проде).
+**Stars в BotFather** — при нажатии часто показывается только информационное окно «Telegram Stars» и кнопка *Learn More*. Для **цифровых товаров** (игра, бусты) **отдельно подключать провайдера не нужно**: не Stripe, не ЮKassa, не «включить Stars» как тумблер. Достаточно бота с `BOT_TOKEN`, Mini App и рабочего API (счета в `XTR`, `provider_token` пустой — уже в коде).
+
+Обязательно в @BotFather:
+
+1. **/mybots** → бот → **Bot Settings** → **Configure Mini App** → включить → URL = `WEBAPP_URL` (HTTPS, например `https://novayaglava.space/tapforge/`).
+2. **Bot Settings** → **Menu Button** (если есть) — тот же URL; на проде дополнительно выставляет API (`setChatMenuButton`).
+3. **/setdomain** — домен Mini App **без пути** (например `novayaglava.space`).
+
+Опционально: **/setcommands** с `paysupport` — текст поддержки по оплатам (Telegram рекомендует для ботов со Stars).
 
 Тексты инвойсов — по [COPY_GUIDE.md](./COPY_GUIDE.md) (без слов «вывод», «деньги», «GRAM»).
 
@@ -97,7 +102,7 @@ curl -s http://127.0.0.1:3000/shop
 
 | Симптом | Решение |
 |---------|---------|
-| Крутится «Подождите» на подтверждении Stars | Бот не ответил на `pre_checkout`: проверь webhook (`getWebhookInfo`), `USE_POLLING=0` на проде, `TELEGRAM_PROXY`, в логах API `pre_checkout ok` / `pre_checkout failed` |
+| Крутится «Подождите» на подтверждении Stars | Нет `pre_checkout_query` в **allowed_updates** webhook (после pyBot часто так) → `bash scripts/set-webhook.sh`. Иначе: webhook URL, `TELEGRAM_PROXY`, в `/health` смотри `payments.webhookPreCheckout`, в логах `pre_checkout ok` |
 | После оплаты «Сессия устарела» | Закрой Mini App и открой снова из бота; убедись что `BOT_TOKEN` один на все сервисы; обнови web+api (re-login после Stars) |
 | `invoice_failed` / `bot_not_configured` | Нет `BOT_TOKEN` или API без бота |
 | Оплата прошла, золота нет | Нет webhook/polling → бот не получил `successful_payment` |

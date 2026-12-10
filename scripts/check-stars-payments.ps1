@@ -90,7 +90,21 @@ try {
 if ($env:USE_POLLING -eq "1") {
   Write-Host "INFO: USE_POLLING=1 - dev mode; API must run grammY polling"
 } else {
-  Write-Host "INFO: USE_POLLING=0 - ensure webhook (scripts/set-webhook.ps1)"
+  try {
+    $wh = Invoke-RestMethod "https://api.telegram.org/bot$($env:BOT_TOKEN)/getWebhookInfo"
+    $allowed = $wh.result.allowed_updates
+    $hasPre = ($null -eq $allowed) -or ($allowed.Count -eq 0) -or ($allowed -contains "pre_checkout_query")
+    if (-not $hasPre) {
+      Write-Host "FAIL: webhook allowed_updates без pre_checkout_query — Stars зависнут. Запусти scripts/set-webhook.ps1" -ForegroundColor Red
+      exit 1
+    }
+    Write-Host ("OK: webhook " + $wh.result.url + " pre_checkout=yes")
+    if ($wh.result.last_error_message) {
+      Write-Host ("WARN: last_error_message: " + $wh.result.last_error_message) -ForegroundColor Yellow
+    }
+  } catch {
+    Write-Host "WARN: getWebhookInfo failed" -ForegroundColor Yellow
+  }
 }
 
 Write-Host "Done. Test purchase in Telegram Mini App -> Popolnit." -ForegroundColor Green

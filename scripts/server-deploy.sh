@@ -134,4 +134,13 @@ echo "Проверка на сервере:"
 echo "  grep index- /var/www/tapforge/index.html"
 echo "  curl -fsS https://novayaglava.space/tapforge/index.html | grep index-"
 echo "Если URL другой — сравни с /var/www. При Cloudflare: Purge Cache для /tapforge/*."
-echo "Готово (commit ${GIT_HEAD}). Webhook с ПК: scripts/set-webhook.ps1."
+if [[ -f "$ROOT/scripts/set-webhook.sh" ]]; then
+  echo "=== Telegram webhook (Stars: pre_checkout_query) ==="
+  if bash "$ROOT/scripts/set-webhook.sh"; then
+    echo "Webhook обновлён."
+  else
+    echo "WARN: set-webhook.sh не удался — с ПК: scripts/set-webhook.ps1 или вручную scripts/set-webhook.sh" >&2
+  fi
+fi
+
+echo "Готово (commit ${GIT_HEAD})."

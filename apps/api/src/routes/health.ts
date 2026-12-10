@@ -10,7 +10,16 @@ import { checkRedis } from "../lib/redis.js";
 
 type TelegramProbe = Awaited<ReturnType<typeof probeTelegramBotApi>>;
 
+type WebhookHealth = {
+  url: string | null;
+  preCheckoutAllowed: boolean;
+  lastError: string | null;
+  pendingUpdates: number;
+};
+
 let cachedTelegramProbe: { at: number; value: TelegramProbe } | null = null;
+let cachedWebhookInfo: { at: number; value: WebhookHealth | null } | null =
+  null;
 const TELEGRAM_PROBE_TTL_MS = 60_000;
 
 async function telegramProbeCached(): Promise<TelegramProbe> {
@@ -24,6 +33,42 @@ async function telegramProbeCached(): Promise<TelegramProbe> {
   const value = await probeTelegramBotApi();
   cachedTelegramProbe = { at: now, value };
   return value;
+}
+
+async function webhookHealthCached(): Promise<WebhookHealth | null> {
+  if (env.USE_POLLING || !env.BOT_TOKEN?.trim()) return null;
+  const now = Date.now();
+  if (
+    cachedWebhookInfo &&
+    now - cachedWebhookInfo.at < TELEGRAM_PROBE_TTL_MS
+  ) {
+    return cachedWebhookInfo.value;
+  }
+  try {
+    const { telegramBotApi } = await import("../bot/telegram-outbound.js");
+    const info = await telegramBotApi<{
+      url?: string;
+      allowed_updates?: string[];
+      last_error_message?: string | null;
+      pending_update_count?: number;
+    }>("getWebhookInfo", {});
+    const allowed = info.allowed_updates;
+    const preCheckoutAllowed =
+      !allowed ||
+      allowed.length === 0 ||
+      allowed.includes("pre_checkout_query");
+    const value: WebhookHealth = {
+      url: info.url ?? null,
+      preCheckoutAllowed,
+      lastError: info.last_error_message ?? null,
+      pendingUpdates: info.pending_update_count ?? 0,
+    };
+    cachedWebhookInfo = { at: now, value };
+    return value;
+  } catch {
+    cachedWebhookInfo = { at: now, value: null };
+    return null;
+  }
 }
 
 export async function healthRoutes(app: FastifyInstance) {
@@ -53,6 +98,10 @@ export async function healthRoutes(app: FastifyInstance) {
     let telegramApi: { ok: boolean; botUsername?: string; error?: string } = {
       ok: false,
     };
+    const webhook =
+      starsReady && !env.USE_POLLING
+        ? await webhookHealthCached()
+        : null;
     if (starsReady) {
       telegramApi = await telegramProbeCached();
     }
@@ -70,6 +119,14 @@ export async function healthRoutes(app: FastifyInstance) {
         activeSkus,
         ...(telegramApi.error && !telegramApi.ok
           ? { telegramError: telegramApi.error }
+          : {}),
+        ...(webhook
+          ? {
+              webhookUrl: webhook.url,
+              webhookPreCheckout: webhook.preCheckoutAllowed,
+              webhookLastError: webhook.lastError,
+              webhookPendingUpdates: webhook.pendingUpdates,
+            }
           : {}),
       },
       /** Сверка после деплоя: curl /health | jq .economy */

@@ -4,6 +4,7 @@ import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import {
   fulfillPurchase,
+  isPurchasePendingQuick,
   purchaseFulfillmentKind,
 } from "../services/shop.js";
 
@@ -147,6 +148,20 @@ export function registerBotHandlers(bot: Bot, log?: BotLog): void {
       if (!purchaseId) {
         await ctx.answerPreCheckoutQuery(false, "Некорректный заказ");
         return;
+      }
+      if (await isPurchasePendingQuick(purchaseId)) {
+        const quick = await prisma.purchase.findUnique({
+          where: { id: purchaseId },
+          select: { status: true },
+        });
+        if (quick?.status === "pending") {
+          await ctx.answerPreCheckoutQuery(true);
+          log?.info(
+            { purchaseId, ms: Date.now() - started, via: "redis" },
+            "pre_checkout ok",
+          );
+          return;
+        }
       }
       const purchase = await prisma.purchase.findUnique({
         where: { id: purchaseId },

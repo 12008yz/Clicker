@@ -35,7 +35,12 @@ if (-not $env:PUBLIC_API_URL) { throw "Set PUBLIC_API_URL" }
 $path = if ($env:TELEGRAM_WEBHOOK_PATH) { $env:TELEGRAM_WEBHOOK_PATH } else { "/webhook/telegram" }
 $url = "$($env:PUBLIC_API_URL.TrimEnd('/'))$path"
 
-$body = @{ url = $url; drop_pending_updates = $true }
+$body = @{
+  url = $url
+  drop_pending_updates = $true
+  # Без явного списка Telegram сохраняет старый allowed_updates (часто без pre_checkout).
+  allowed_updates = @("message", "pre_checkout_query", "callback_query")
+}
 if ($env:BOT_SECRET_TOKEN) { $body.secret_token = $env:BOT_SECRET_TOKEN }
 
 $json = $body | ConvertTo-Json -Compress
