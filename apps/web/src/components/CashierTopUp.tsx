@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { MeResponse, ShopItem } from "@tapforge/shared";
 import {
   SKU_AUTOCLICK_2H,
@@ -25,8 +25,6 @@ type Props = {
   onPurchased: () => void;
   /** Сразу раскрыть блок покупки усилений (с главной). */
   initialBoostsOpen?: boolean;
-  /** Кнопка пакета золота в компактном списке (например «Взять»). */
-  goldCompactBuyLabel?: string;
 };
 
 function isGoldItem(item: ShopItem): boolean {
@@ -41,14 +39,12 @@ export function CashierTopUp({
   me,
   onPurchased,
   initialBoostsOpen = false,
-  goldCompactBuyLabel,
 }: Props) {
   const [items, setItems] = useState<ShopItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [boostsOpen, setBoostsOpen] = useState(initialBoostsOpen);
   const [previewItem, setPreviewItem] = useState<ShopItem | null>(null);
-  const boostsSectionRef = useRef<HTMLDivElement>(null);
   const now = useBoostClock(me.boosts.length);
 
   useEffect(() => {
@@ -152,12 +148,7 @@ export function CashierTopUp({
           <ul className="cashier-topup__grid">
             {goldPacks.map((item) => (
               <li key={item.sku}>
-                <GoldPackCard
-                  item={item}
-                  compact
-                  compactBuyLabel={goldCompactBuyLabel}
-                  onBuy={() => void buy(item.sku)}
-                />
+                <GoldPackCard item={item} compact onBuy={() => void buy(item.sku)} />
               </li>
             ))}
           </ul>
@@ -189,7 +180,7 @@ export function CashierTopUp({
             ))}
           </ul>
         ) : (
-          <div className="cashier-topup__more" ref={boostsSectionRef}>
+          <div className="cashier-topup__more">
             <button
               type="button"
               className="cashier-topup__more-toggle"
@@ -205,21 +196,30 @@ export function CashierTopUp({
                 ›
               </span>
             </button>
-            {boostsOpen && (
-              <ul className="cashier-topup__boost-list">
-                {sortedBoosts.map((item) => (
-                  <li key={item.sku}>
-                    <ShopOfferCard
-                      item={item}
-                      variant="strip"
-                      live={activeBoosts.some((b) => b.sku === item.sku)}
-                      onBuy={() => void buy(item.sku)}
-                      onOpenPreview={() => setPreviewItem(item)}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
+            <div
+              className={[
+                "cashier-topup__boost-panel",
+                boostsOpen ? "cashier-topup__boost-panel--open" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              <div className="cashier-topup__boost-panel-inner">
+                <ul className="cashier-topup__boost-list">
+                  {sortedBoosts.map((item) => (
+                    <li key={item.sku}>
+                      <ShopOfferCard
+                        item={item}
+                        variant="strip"
+                        live={activeBoosts.some((b) => b.sku === item.sku)}
+                        onBuy={() => void buy(item.sku)}
+                        onOpenPreview={() => setPreviewItem(item)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
         ))}
 

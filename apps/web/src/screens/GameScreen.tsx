@@ -168,7 +168,7 @@ export function GameScreen({
 
   useEffect(() => {
     if (!boostNudge) return;
-    const id = window.setTimeout(() => setBoostNudge(false), 900);
+    const id = window.setTimeout(() => setBoostNudge(false), 1100);
     return () => window.clearTimeout(id);
   }, [boostNudge]);
 

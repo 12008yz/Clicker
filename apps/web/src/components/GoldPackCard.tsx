@@ -6,8 +6,6 @@ type Props = {
   onBuy: () => void;
   /** Компактная карточка для модалки пополнения. */
   compact?: boolean;
-  /** Подпись на кнопке в компактном виде (по умолчанию — цена в Stars). */
-  compactBuyLabel?: string;
 };
 
 function formatGold(amount: string): string {
@@ -16,12 +14,7 @@ function formatGold(amount: string): string {
   return n.toLocaleString("ru-RU");
 }
 
-export function GoldPackCard({
-  item,
-  onBuy,
-  compact = false,
-  compactBuyLabel,
-}: Props) {
+export function GoldPackCard({ item, onBuy, compact = false }: Props) {
   const gold = item.coinsGrant ?? "0";
 
   if (compact) {
@@ -36,18 +29,10 @@ export function GoldPackCard({
           type="button"
           className="gold-pack__strip-buy"
           onClick={onBuy}
-          aria-label={
-            compactBuyLabel
-              ? `${compactBuyLabel}: ${item.title}`
-              : `Купить ${item.title} за ${item.starsPrice} Stars`
-          }
+          aria-label={`Купить ${item.title} за ${item.starsPrice} Stars`}
         >
-          {compactBuyLabel ?? (
-            <>
-              {item.starsPrice}
-              <span aria-hidden>⭐</span>
-            </>
-          )}
+          {item.starsPrice}
+          <span aria-hidden>⭐</span>
         </button>
       </article>
     );

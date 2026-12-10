@@ -63,11 +63,9 @@ export async function probeTelegramBotApi(): Promise<{
   botUsername?: string;
   error?: string;
 }> {
-  const { createBot } = await import("./telegram-client.js");
-  const bot = createBot();
-  if (!bot) return { ok: false, error: "bot_not_configured" };
+  const { telegramBotApi } = await import("./telegram-outbound.js");
   try {
-    const me = await bot.api.getMe();
+    const me = await telegramBotApi<{ username?: string }>("getMe", {});
     return { ok: true, botUsername: me.username };
   } catch (e) {
     return { ok: false, error: formatTelegramApiError(e) };

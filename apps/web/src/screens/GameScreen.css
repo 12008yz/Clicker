@@ -810,23 +810,29 @@
   border-color: rgba(34, 197, 94, 0.35);
   background: rgba(34, 197, 94, 0.12);
   color: var(--accent-bright);
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.2s ease;
 }
 
 @keyframes casino-boost-nudge {
   0% {
     box-shadow: none;
     border-color: rgba(34, 197, 94, 0.35);
+    transform: scale(1);
   }
-  25% {
-    border-color: rgba(74, 222, 128, 0.85);
+  20% {
+    border-color: rgba(74, 222, 128, 0.75);
     box-shadow:
-      0 0 0 2px rgba(34, 197, 94, 0.25),
-      0 0 18px rgba(34, 197, 94, 0.45);
-    transform: scale(1.02);
+      0 0 0 2px rgba(34, 197, 94, 0.18),
+      0 0 16px rgba(34, 197, 94, 0.32);
+    transform: scale(1.015);
   }
-  55% {
-    border-color: rgba(34, 197, 94, 0.55);
-    box-shadow: 0 0 12px rgba(34, 197, 94, 0.28);
+  45% {
+    border-color: rgba(34, 197, 94, 0.5);
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.22);
     transform: scale(1);
   }
   100% {
@@ -837,7 +843,7 @@
 }
 
 .casino-play__action--boost.casino-play__action--nudge {
-  animation: casino-boost-nudge 0.85s ease-out;
+  animation: casino-boost-nudge 1.05s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

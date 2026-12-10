@@ -63,6 +63,14 @@ curl -s "https://api.telegram.org/bot<TOKEN>/getWebhookInfo"
 .\scripts\check-stars-payments.ps1 -EnvFile .\.env
 ```
 
+На VPS (после `TELEGRAM_PROXY`, как у pyBot — `socks5://127.0.0.1:40000` для WARP):
+
+```bash
+bash /opt/tapforge/scripts/verify-telegram-outbound.sh
+```
+
+Скрипт проверяет **getMe** и **createInvoiceLink** (XTR). Оба должны быть `ok`.
+
 Или вручную:
 
 ```bash

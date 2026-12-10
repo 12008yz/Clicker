@@ -47,7 +47,6 @@ export function CashierModal({
             me={me}
             onPurchased={onPurchased}
             initialBoostsOpen={expandBoosts}
-            goldCompactBuyLabel={expandBoosts ? undefined : "Взять"}
           />
         </div>
       </div>

@@ -8,6 +8,7 @@
   background: rgba(0, 0, 0, 0.55);
   padding: 12px;
   padding-bottom: max(12px, var(--app-safe-bottom));
+  animation: boost-preview-fade-in 0.26s ease-out;
 }
 
 .boost-preview-sheet {
@@ -20,6 +21,34 @@
   background: var(--bg-1);
   box-shadow: var(--shadow-card);
   text-align: center;
+  animation: boost-preview-slide-up 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes boost-preview-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes boost-preview-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boost-preview-backdrop,
+  .boost-preview-sheet {
+    animation: none;
+  }
 }
 
 .boost-preview-sheet__close {

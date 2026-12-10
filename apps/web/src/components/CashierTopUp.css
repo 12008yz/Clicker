@@ -124,6 +124,31 @@
   gap: 6px;
 }
 
+.cashier-topup__boost-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cashier-topup__boost-panel--open {
+  grid-template-rows: 1fr;
+}
+
+.cashier-topup__boost-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cashier-topup__boost-panel {
+    transition: none;
+  }
+
+  .cashier-topup__boost-panel:not(.cashier-topup__boost-panel--open) {
+    display: none;
+  }
+}
+
 .cashier-topup__skel {
   height: 72px;
   border-radius: var(--radius-md);

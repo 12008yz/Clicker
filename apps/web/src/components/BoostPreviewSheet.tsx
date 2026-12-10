@@ -66,7 +66,7 @@ export function BoostPreviewSheet({ item, live, onClose, onBuy }: Props) {
           className="btn-game boost-preview-sheet__buy"
           onClick={onBuy}
         >
-          {live ? "Продлить" : "Купить"}
+          {live ? "Продлить" : "Взять"}
         </button>
       </div>
     </div>

@@ -10,7 +10,8 @@ import {
   parseSeasonPremiumSku,
 } from "@tapforge/shared";
 import type { Prisma } from "@prisma/client";
-import { createBot, formatTelegramApiError } from "../bot/telegram.js";
+import { createStarsInvoiceLink } from "../bot/telegram-outbound.js";
+import { formatTelegramApiError } from "../bot/telegram.js";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { grantBoost } from "./boost.js";
@@ -163,18 +164,14 @@ export async function createShopInvoice(
     },
   });
 
-  const bot = createBot();
-  if (!bot) return { error: "bot_not_configured" };
-
   try {
-    const link = await bot.api.createInvoiceLink(
-      item.title,
-      item.description,
-      purchase.id,
-      "",
-      "XTR",
-      [{ label: item.title, amount: item.starsPrice }],
-    );
+    const link = await createStarsInvoiceLink({
+      title: item.title,
+      description: item.description,
+      payload: purchase.id,
+      starsAmount: item.starsPrice,
+      priceLabel: item.title,
+    });
     return { invoiceUrl: link, purchaseId: purchase.id };
   } catch (e) {
     await prisma.purchase

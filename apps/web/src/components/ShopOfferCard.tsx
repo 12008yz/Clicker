@@ -48,7 +48,7 @@ export function ShopOfferCard({
           onClick={openPreview}
           aria-label={
             onOpenPreview
-              ? `Подробнее: ${boostShortTitle(item.sku)}`
+              ? `Усиление ${boostShortTitle(item.sku)} — описание и взять`
               : `${live ? "Продлить" : "Купить"} ${boostShortTitle(item.sku)} за ${item.starsPrice} Stars`
           }
         >
@@ -63,9 +63,7 @@ export function ShopOfferCard({
             </span>
           </div>
           {onOpenPreview ? (
-            <span className="shop-offer-strip__chevron" aria-hidden>
-              ›
-            </span>
+            <span className="shop-offer-strip__take">Взять</span>
           ) : (
             <span className="shop-offer-strip__buy-inline">
               {item.starsPrice}

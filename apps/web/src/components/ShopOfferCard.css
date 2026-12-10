@@ -173,6 +173,9 @@
   border: 1px solid var(--stroke);
   background: rgba(255, 255, 255, 0.03);
   overflow: hidden;
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease;
 }
 
 .shop-offer-strip__main {
@@ -189,6 +192,7 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: background 0.2s ease;
 }
 
 .shop-offer-strip--preview .shop-offer-strip__main:active {
@@ -252,14 +256,24 @@
   font-variant-numeric: tabular-nums;
 }
 
-.shop-offer-strip__chevron {
+.shop-offer-strip__take {
   flex-shrink: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  font-size: 1.15rem;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  background: rgba(34, 197, 94, 0.14);
+  color: var(--accent-bright);
+  font-size: 0.76rem;
   font-weight: 700;
-  color: var(--text-muted);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.shop-offer-strip--preview .shop-offer-strip__main:active .shop-offer-strip__take {
+  transform: scale(0.97);
 }
