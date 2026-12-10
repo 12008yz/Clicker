@@ -1,37 +1,40 @@
 import { Bot, type ApiClientOptions } from "grammy";
 import { socksDispatcher } from "fetch-socks";
-import { ProxyAgent, fetch as undiciFetch } from "undici";
+import { ProxyAgent, fetch as undiciFetch, setGlobalDispatcher } from "undici";
 import { env } from "../config/env.js";
 
 const CLIENT_TIMEOUT_SEC = 90;
 
-/** undici@6 vs fetch-socks’ undici peer — types differ, runtime is compatible. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-let proxyDispatcher: any;
+let proxyInstalledFor: string | undefined;
 
 function isSocksProxyUrl(proxy: string): boolean {
   return /^socks[45](h)?:\/\//i.test(proxy);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function dispatcherForProxy(proxy: string): any {
+function installTelegramProxy(proxy: string): void {
+  if (proxyInstalledFor === proxy) return;
+  proxyInstalledFor = proxy;
+
   if (isSocksProxyUrl(proxy)) {
     const u = new URL(proxy);
     const type = u.protocol.toLowerCase().startsWith("socks4") ? 4 : 5;
     const port = u.port ? Number(u.port) : 1080;
-    return socksDispatcher({
-      type,
-      host: u.hostname,
-      port,
-      ...(u.username
-        ? {
-            userId: decodeURIComponent(u.username),
-            ...(u.password ? { password: decodeURIComponent(u.password) } : {}),
-          }
-        : {}),
-    });
+    setGlobalDispatcher(
+      socksDispatcher({
+        type,
+        host: u.hostname,
+        port,
+        ...(u.username
+          ? {
+              userId: decodeURIComponent(u.username),
+              ...(u.password ? { password: decodeURIComponent(u.password) } : {}),
+            }
+          : {}),
+      }),
+    );
+    return;
   }
-  return new ProxyAgent(proxy);
+  setGlobalDispatcher(new ProxyAgent(proxy));
 }
 
 function clientOptions(): ApiClientOptions {
@@ -40,18 +43,12 @@ function clientOptions(): ApiClientOptions {
     return { timeoutSeconds: CLIENT_TIMEOUT_SEC };
   }
 
-  if (!proxyDispatcher) {
-    proxyDispatcher = dispatcherForProxy(proxy);
-  }
+  installTelegramProxy(proxy);
 
-  const dispatcher = proxyDispatcher;
   return {
     timeoutSeconds: CLIENT_TIMEOUT_SEC,
-    fetch: ((input: RequestInfo | URL, init?: RequestInit) =>
-      undiciFetch(input as string | URL, {
-        ...(init as Record<string, unknown>),
-        dispatcher,
-      })) as unknown as typeof fetch,
+    // Тот же undici, что и setGlobalDispatcher (fetch-socks требует undici ≥ 7).
+    fetch: undiciFetch as unknown as typeof fetch,
   };
 }
 
