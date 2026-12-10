@@ -247,6 +247,14 @@ export async function fetchLeaderboardWeek(
   return api<LeaderboardWeekResponse>("/leaderboard/week", { token });
 }
 
+export async function fetchLeaderboard(
+  token: string,
+  period: import("@tapforge/shared").LeaderboardPeriod,
+): Promise<LeaderboardWeekResponse> {
+  const params = new URLSearchParams({ period });
+  return api<LeaderboardWeekResponse>(`/leaderboard?${params}`, { token });
+}
+
 export async function fetchPublicPlayer(
   token: string,
   userId: string,

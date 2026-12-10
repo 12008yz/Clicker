@@ -34,6 +34,38 @@ export function weekBoundsForNow(
   return weekBoundsForDateKey(gameDateKey(now, timeZone));
 }
 
+export type MonthBounds = {
+  monthStart: string;
+  monthEnd: string;
+};
+
+/** Календарный месяц в игровом часовом поясе (1‑е … последний день). */
+export function monthBoundsForNow(
+  now: Date,
+  timeZone = "Europe/Moscow",
+): MonthBounds {
+  const key = gameDateKey(now, timeZone);
+  const monthStart = `${key.slice(0, 7)}-01`;
+  const year = Number(key.slice(0, 4));
+  const month = Number(key.slice(5, 7));
+  const lastDay = new Date(Date.UTC(year, month, 0));
+  const monthEnd = lastDay.toISOString().slice(0, 10);
+  return { monthStart, monthEnd };
+}
+
+export type LeaderboardPeriod = "week" | "month" | "all";
+
+export function parseLeaderboardPeriod(
+  raw: string | undefined,
+): LeaderboardPeriod {
+  if (raw === "month" || raw === "all") return raw;
+  return "week";
+}
+
+export function leaderboardPrizesEnabled(period: LeaderboardPeriod): boolean {
+  return period === "week" || period === "month";
+}
+
 export type LeaderboardWeekEntry = {
   userId: string;
   rank: number;
@@ -45,6 +77,11 @@ export type LeaderboardWeekEntry = {
 };
 
 export type LeaderboardWeekResponse = {
+  period: LeaderboardPeriod;
+  /** null для «всё время». */
+  periodStart: string | null;
+  periodEnd: string | null;
+  prizesEnabled: boolean;
   weekStart: string;
   weekEnd: string;
   formula: {

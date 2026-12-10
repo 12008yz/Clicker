@@ -1,17 +1,29 @@
-import type { LeaderboardWeekResponse } from "@tapforge/shared";
+import type { LeaderboardPeriod, LeaderboardWeekResponse } from "@tapforge/shared";
 import "./LeaderboardMeCard.css";
 
 type Me = NonNullable<LeaderboardWeekResponse["me"]>;
 
-type Props = {
-  me: Me;
+const PERIOD_EYEBROW: Record<LeaderboardPeriod, string> = {
+  week: "Твоя неделя",
+  month: "Твой месяц",
+  all: "Твой рейтинг",
 };
 
-export function LeaderboardMeCard({ me }: Props) {
+type Props = {
+  me: Me;
+  period: LeaderboardPeriod;
+  prizesEnabled: boolean;
+};
+
+export function LeaderboardMeCard({ me, period, prizesEnabled }: Props) {
   const score = me.score.toLocaleString("ru-RU");
   const prizeBlocked =
-    me.prizeEligible === false && me.excludedReason === "fraud" && me.score > 0;
-  const inPrizeZone = me.rank != null && me.rank <= 3;
+    prizesEnabled &&
+    me.prizeEligible === false &&
+    me.excludedReason === "fraud" &&
+    me.score > 0;
+  const inPrizeZone =
+    prizesEnabled && me.rank != null && me.rank <= 3;
 
   let rankValue: string;
   let rankCaption: string;
@@ -30,10 +42,15 @@ export function LeaderboardMeCard({ me }: Props) {
   }
 
   return (
-    <div className="leaderboard-me-card" aria-label="Твоя позиция в топе недели">
+    <div
+      className="leaderboard-me-card"
+      aria-label={`Твоя позиция: ${PERIOD_EYEBROW[period]}`}
+    >
       <div className="leaderboard-me-card__sheen" aria-hidden />
       <div className="leaderboard-me-card__head">
-        <span className="leaderboard-me-card__eyebrow">Твоя неделя</span>
+        <span className="leaderboard-me-card__eyebrow">
+          {PERIOD_EYEBROW[period]}
+        </span>
         <div className="leaderboard-me-card__badges">
           {inPrizeZone ? (
             <span className="leaderboard-me-card__pill leaderboard-me-card__pill--hot">

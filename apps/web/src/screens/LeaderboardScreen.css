@@ -9,6 +9,43 @@
   margin: 0 0 6px;
 }
 
+.leaderboard-period-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.leaderboard-period-tabs__btn {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--stroke);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.leaderboard-period-tabs__btn.is-on {
+  border-color: rgba(0, 160, 255, 0.45);
+  background: rgba(0, 120, 255, 0.16);
+}
+
+.leaderboard-alltime-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stroke);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.leaderboard-formula__note {
+  margin: 10px 0 0;
+  line-height: 1.45;
+}
+
 .leaderboard-screen__me {
   margin: 8px 0 0;
   font-size: 0.95rem;

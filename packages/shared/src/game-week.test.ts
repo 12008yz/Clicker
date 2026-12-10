@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { weekBoundsForDateKey, weekBoundsForNow } from "./game-week.js";
+import {
+  monthBoundsForNow,
+  weekBoundsForDateKey,
+  weekBoundsForNow,
+} from "./game-week.js";
 
 describe("weekBoundsForNow", () => {
   it("returns Mon–Sun around a Tuesday in Moscow", () => {
@@ -22,6 +26,17 @@ describe("weekBoundsForNow", () => {
     const bounds = weekBoundsForNow(sun, "Europe/Moscow");
     assert.equal(bounds.weekStart, "2026-03-02");
     assert.equal(bounds.weekEnd, "2026-03-08");
+  });
+});
+
+describe("monthBoundsForNow", () => {
+  it("returns full calendar month in Moscow", () => {
+    const bounds = monthBoundsForNow(
+      new Date("2026-03-15T12:00:00.000Z"),
+      "Europe/Moscow",
+    );
+    assert.equal(bounds.monthStart, "2026-03-01");
+    assert.equal(bounds.monthEnd, "2026-03-31");
   });
 });
 

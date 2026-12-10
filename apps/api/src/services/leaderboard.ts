@@ -1,8 +1,11 @@
 import {
   computeActivityScore,
   gameDateFromKey,
+  leaderboardPrizesEnabled,
+  monthBoundsForNow,
   type ActivityScoreOptions,
   type GameConfigWeights,
+  type LeaderboardPeriod,
   type LeaderboardWeekEntry,
   type LeaderboardWeekResponse,
   type WeeklyScoreInput,
@@ -15,7 +18,10 @@ import { loadGameConfigWeights } from "./game-config.js";
 
 /** COPY_GUIDE — экран «Топ / приз». */
 const PRIZE_COPY =
-  "Мы смотрим на активность за неделю и сами решаем, кому отправить подарок. Это не вывод и не обмен очков. Участие автоматическое. Размер и вид подарка могут меняться; гарантий нет.";
+  "Мы смотрим на активность за период и сами решаем, кому отправить подарок. Это не вывод и не обмен очков. Участие автоматическое. Размер и вид подарка могут меняться; гарантий нет.";
+
+const ALL_TIME_FORMULA_NOTE =
+  "Рейтинг за всё время — только слава в топе, подарки не разыгрываются.";
 
 export type WeeklyRawRow = {
   userId: string;
@@ -48,65 +54,84 @@ function rankBadge(rank: number): LeaderboardWeekEntry["badge"] {
   return null;
 }
 
-type WeekAggregateCache = {
-  weekKey: string;
+type PeriodAggregateCache = {
+  cacheKey: string;
   rows: WeeklyRawRow[];
   expiresAt: number;
 };
 
-let weekAggregateCache: WeekAggregateCache | null = null;
-const WEEK_AGGREGATE_TTL_MS = 20_000;
+let periodAggregateCache: PeriodAggregateCache | null = null;
+const PERIOD_AGGREGATE_TTL_MS = 20_000;
 
 export function invalidateWeekLeaderboardCache(): void {
-  weekAggregateCache = null;
+  periodAggregateCache = null;
 }
 
-export async function getWeekRowsCached(
-  weekStartKey: string,
-  weekEndKey: string,
+function gameDateRangeWhere(
+  periodStart: string | null,
+  periodEnd: string | null,
+): { gte?: Date; lte?: Date } | undefined {
+  if (periodStart == null && periodEnd == null) return undefined;
+  const where: { gte?: Date; lte?: Date } = {};
+  if (periodStart != null) where.gte = gameDateFromKey(periodStart);
+  if (periodEnd != null) where.lte = gameDateFromKey(periodEnd);
+  return where;
+}
+
+export async function getPeriodRowsCached(
+  periodStart: string | null,
+  periodEnd: string | null,
 ): Promise<WeeklyRawRow[]> {
-  const weekKey = `${weekStartKey}:${weekEndKey}`;
+  const cacheKey = `${periodStart ?? "all"}:${periodEnd ?? "all"}`;
   const now = Date.now();
   if (
-    weekAggregateCache &&
-    weekAggregateCache.weekKey === weekKey &&
-    weekAggregateCache.expiresAt > now
+    periodAggregateCache &&
+    periodAggregateCache.cacheKey === cacheKey &&
+    periodAggregateCache.expiresAt > now
   ) {
-    return weekAggregateCache.rows;
+    return periodAggregateCache.rows;
   }
-  const rows = await aggregateWeekScores(weekStartKey, weekEndKey);
-  weekAggregateCache = {
-    weekKey,
+  const rows = await aggregatePeriodScores(periodStart, periodEnd);
+  periodAggregateCache = {
+    cacheKey,
     rows,
-    expiresAt: now + WEEK_AGGREGATE_TTL_MS,
+    expiresAt: now + PERIOD_AGGREGATE_TTL_MS,
   };
   return rows;
 }
 
-export async function aggregateWeekScores(
+/** @deprecated Имя для weekly-snapshot и кланов. */
+export async function getWeekRowsCached(
   weekStartKey: string,
   weekEndKey: string,
 ): Promise<WeeklyRawRow[]> {
-  const weekStart = gameDateFromKey(weekStartKey);
-  const weekEnd = gameDateFromKey(weekEndKey);
+  return getPeriodRowsCached(weekStartKey, weekEndKey);
+}
+
+export async function aggregatePeriodScores(
+  periodStart: string | null,
+  periodEnd: string | null,
+): Promise<WeeklyRawRow[]> {
+  const dateWhere = gameDateRangeWhere(periodStart, periodEnd);
+  const gameDateFilter = dateWhere ? { gameDate: dateWhere } : {};
 
   const [clickRows, questRows, loginRows] = await Promise.all([
     prisma.dailyActivity.groupBy({
       by: ["userId"],
-      where: { gameDate: { gte: weekStart, lte: weekEnd } },
+      where: gameDateFilter,
       _sum: { clicks: true, maxComboTier: true },
     }),
     prisma.dailyQuestProgress.groupBy({
       by: ["userId"],
       where: {
-        gameDate: { gte: weekStart, lte: weekEnd },
+        ...gameDateFilter,
         claimedAt: { not: null },
       },
       _sum: { pointsAwarded: true },
     }),
     prisma.dailyLogin.groupBy({
       by: ["userId"],
-      where: { gameDate: { gte: weekStart, lte: weekEnd } },
+      where: gameDateFilter,
       _count: { _all: true },
     }),
   ]);
@@ -183,6 +208,13 @@ export async function aggregateWeekScores(
     .filter((r): r is WeeklyRawRow => r != null);
 }
 
+export async function aggregateWeekScores(
+  weekStartKey: string,
+  weekEndKey: string,
+): Promise<WeeklyRawRow[]> {
+  return aggregatePeriodScores(weekStartKey, weekEndKey);
+}
+
 export function scoreFromRow(
   row: WeeklyRawRow,
   weights: Awaited<ReturnType<typeof loadGameConfigWeights>>,
@@ -221,13 +253,32 @@ export function rankWeeklyRows(
     .map((item, i) => ({ ...item, rank: i + 1 }));
 }
 
-export async function getLeaderboardWeek(
+function periodBounds(
+  period: LeaderboardPeriod,
+  now: Date,
+): { periodStart: string | null; periodEnd: string | null } {
+  if (period === "month") {
+    const { monthStart, monthEnd } = monthBoundsForNow(now, env.GAME_TIMEZONE);
+    return { periodStart: monthStart, periodEnd: monthEnd };
+  }
+  if (period === "all") {
+    return { periodStart: null, periodEnd: null };
+  }
+  const { weekStart, weekEnd } = weekBoundsForNow(now, env.GAME_TIMEZONE);
+  return { periodStart: weekStart, periodEnd: weekEnd };
+}
+
+export async function getLeaderboard(
+  period: LeaderboardPeriod,
   viewerUserId: string,
   limit = 50,
 ): Promise<LeaderboardWeekResponse> {
   const weights = await loadGameConfigWeights();
-  const { weekStart, weekEnd } = weekBoundsForNow(new Date(), env.GAME_TIMEZONE);
-  const rows = await getWeekRowsCached(weekStart, weekEnd);
+  const now = new Date();
+  const { periodStart, periodEnd } = periodBounds(period, now);
+  const rows = await getPeriodRowsCached(periodStart, periodEnd);
+  const prizesEnabled = leaderboardPrizesEnabled(period);
+  const { weekStart, weekEnd } = weekBoundsForNow(now, env.GAME_TIMEZONE);
 
   const ranked = rankWeeklyRows(rows, weights, LEADERBOARD_SCORE_OPTS);
 
@@ -288,13 +339,24 @@ export async function getLeaderboardWeek(
   }
 
   return {
+    period,
+    periodStart,
+    periodEnd,
+    prizesEnabled,
     weekStart,
     weekEnd,
     formula: {
       ...weights,
-      note: PRIZE_COPY,
+      note: prizesEnabled ? PRIZE_COPY : ALL_TIME_FORMULA_NOTE,
     },
     entries,
     me: viewer,
   };
+}
+
+export async function getLeaderboardWeek(
+  viewerUserId: string,
+  limit = 50,
+): Promise<LeaderboardWeekResponse> {
+  return getLeaderboard("week", viewerUserId, limit);
 }
