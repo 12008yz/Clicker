@@ -54,11 +54,22 @@ try {
   if ($null -eq $p) {
     Write-Host "WARN: /health has no payments block (old API build?)" -ForegroundColor Yellow
   } else {
-    if ($p.starsReady) {
-      Write-Host ("OK: payments.starsReady, activeSkus=" + $p.activeSkus)
-    } else {
+    if (-not $p.starsReady) {
       Write-Host "FAIL: payments.starsReady is false" -ForegroundColor Red
       exit 1
+    }
+    Write-Host ("OK: payments.starsReady, activeSkus=" + $p.activeSkus)
+    if ($null -ne $p.telegramProxy -and -not $p.telegramProxy) {
+      Write-Host "WARN: TELEGRAM_PROXY not set (outbound to Telegram may fail on RU VPS)" -ForegroundColor Yellow
+    }
+    if ($null -ne $p.telegramApiOk) {
+      if ($p.telegramApiOk) {
+        Write-Host ("OK: payments.telegramApiOk bot=" + $p.telegramBot)
+      } else {
+        Write-Host "FAIL: payments.telegramApiOk is false" -ForegroundColor Red
+        if ($p.telegramError) { Write-Host $p.telegramError }
+        exit 1
+      }
     }
   }
 } catch {

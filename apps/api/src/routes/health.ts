@@ -3,9 +3,28 @@ import {
   TAP_BASE_COINS,
 } from "@tapforge/shared";
 import type { FastifyInstance } from "fastify";
+import { probeTelegramBotApi } from "../bot/telegram.js";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { checkRedis } from "../lib/redis.js";
+
+type TelegramProbe = Awaited<ReturnType<typeof probeTelegramBotApi>>;
+
+let cachedTelegramProbe: { at: number; value: TelegramProbe } | null = null;
+const TELEGRAM_PROBE_TTL_MS = 60_000;
+
+async function telegramProbeCached(): Promise<TelegramProbe> {
+  const now = Date.now();
+  if (
+    cachedTelegramProbe &&
+    now - cachedTelegramProbe.at < TELEGRAM_PROBE_TTL_MS
+  ) {
+    return cachedTelegramProbe.value;
+  }
+  const value = await probeTelegramBotApi();
+  cachedTelegramProbe = { at: now, value };
+  return value;
+}
 
 export async function healthRoutes(app: FastifyInstance) {
   app.get("/health", async (_request, reply) => {
@@ -31,6 +50,12 @@ export async function healthRoutes(app: FastifyInstance) {
     }
 
     const starsReady = Boolean(env.BOT_TOKEN?.trim()) && db;
+    let telegramApi: { ok: boolean; botUsername?: string; error?: string } = {
+      ok: false,
+    };
+    if (starsReady) {
+      telegramApi = await telegramProbeCached();
+    }
     const ok = db && redisOk;
     const status = {
       status: ok ? "ok" : "degraded",
@@ -38,8 +63,14 @@ export async function healthRoutes(app: FastifyInstance) {
       redis: redisOk,
       payments: {
         starsReady,
+        telegramApiOk: telegramApi.ok,
+        telegramBot: telegramApi.botUsername ?? null,
+        telegramProxy: Boolean(env.TELEGRAM_PROXY?.trim()),
         telegramUpdates: env.USE_POLLING ? "polling" : "webhook",
         activeSkus,
+        ...(telegramApi.error && !telegramApi.ok
+          ? { telegramError: telegramApi.error }
+          : {}),
       },
       /** Сверка после деплоя: curl /health | jq .economy */
       economy: {

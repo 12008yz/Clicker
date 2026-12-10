@@ -12,9 +12,17 @@ export function shopInvoiceErrorMessage(code: string): string {
       return "Этот товар сейчас недоступен. Обнови страницу или выбери другой пакет.";
     case "invalid_body":
       return "Ошибка запроса. Обнови приложение и попробуй снова.";
+    case "invoice_failed":
+      return (
+        "Сервер не смог создать счёт в Telegram. Обычно на VPS нужен TELEGRAM_PROXY в .env " +
+        "(как для рассылки) и Payments в BotFather. Попробуй через минуту или напиши в поддержку."
+      );
     default:
       if (code.endsWith("_503")) {
         return shopInvoiceErrorMessage("bot_not_configured");
+      }
+      if (code.endsWith("_502")) {
+        return shopInvoiceErrorMessage("invoice_failed");
       }
       if (code.endsWith("_404")) {
         return shopInvoiceErrorMessage("sku_not_found");

@@ -67,7 +67,7 @@ curl -s "https://api.telegram.org/bot<TOKEN>/getWebhookInfo"
 
 ```bash
 curl -s http://127.0.0.1:3000/health
-# поле payments.starsReady должно быть true, activeSkus > 0
+# payments.starsReady true, telegramApiOk true, activeSkus > 0
 curl -s http://127.0.0.1:3000/shop
 ```
 

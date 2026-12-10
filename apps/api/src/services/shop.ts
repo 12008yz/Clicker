@@ -10,7 +10,7 @@ import {
   parseSeasonPremiumSku,
 } from "@tapforge/shared";
 import type { Prisma } from "@prisma/client";
-import { createBot } from "../bot/telegram.js";
+import { createBot, formatTelegramApiError } from "../bot/telegram.js";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { grantBoost } from "./boost.js";
@@ -144,7 +144,9 @@ export async function listShop(): Promise<ShopItem[]> {
 export async function createShopInvoice(
   userId: string,
   sku: string,
-): Promise<ShopInvoiceResponse | { error: string }> {
+): Promise<
+  ShopInvoiceResponse | { error: string; telegramDetail?: string }
+> {
   if (!env.BOT_TOKEN) return { error: "bot_not_configured" };
 
   const item = await prisma.boostCatalog.findFirst({
@@ -163,16 +165,29 @@ export async function createShopInvoice(
 
   const bot = createBot();
   if (!bot) return { error: "bot_not_configured" };
-  const link = await bot.api.createInvoiceLink(
-    item.title,
-    item.description,
-    purchase.id,
-    "",
-    "XTR",
-    [{ label: item.title, amount: item.starsPrice }],
-  );
 
-  return { invoiceUrl: link, purchaseId: purchase.id };
+  try {
+    const link = await bot.api.createInvoiceLink(
+      item.title,
+      item.description,
+      purchase.id,
+      "",
+      "XTR",
+      [{ label: item.title, amount: item.starsPrice }],
+    );
+    return { invoiceUrl: link, purchaseId: purchase.id };
+  } catch (e) {
+    await prisma.purchase
+      .update({
+        where: { id: purchase.id },
+        data: { status: "failed" },
+      })
+      .catch(() => undefined);
+    return {
+      error: "invoice_failed",
+      telegramDetail: formatTelegramApiError(e),
+    };
+  }
 }
 
 export async function fulfillPurchase(

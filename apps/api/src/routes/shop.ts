@@ -21,7 +21,18 @@ export async function shopRoutes(app: FastifyInstance) {
 
     const result = await createShopInvoice(userId, parsed.data.sku);
     if ("error" in result) {
-      const code = result.error === "bot_not_configured" ? 503 : 404;
+      if (result.telegramDetail) {
+        request.log.warn(
+          { sku: parsed.data.sku, detail: result.telegramDetail },
+          "createInvoiceLink failed",
+        );
+      }
+      const code =
+        result.error === "bot_not_configured"
+          ? 503
+          : result.error === "invoice_failed"
+            ? 502
+            : 404;
       return reply.code(code).send({ error: result.error });
     }
     return result;

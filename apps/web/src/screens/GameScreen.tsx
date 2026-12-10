@@ -285,7 +285,7 @@ export function GameScreen({
               aria-valuenow={me.signupMilestone.clicks}
               aria-valuemin={0}
               aria-valuemax={me.signupMilestone.target}
-              aria-label="Клики до подарка"
+              aria-label="Клики до кейса"
             >
               <div
                 className="game-bar__fill game-bar__fill--gems"

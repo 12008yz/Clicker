@@ -10,7 +10,7 @@ export const SIGNUP_MILESTONE_LOOT_SOURCE = "signup_milestone";
 export const SIGNUP_MILESTONE_GRAM_TITLE = "0.1 GRAM";
 
 /** Подпись прогресс-бара до выдачи — без раскрытия номинала. */
-export const SIGNUP_MILESTONE_PROGRESS_LABEL = "Подарок";
+export const SIGNUP_MILESTONE_PROGRESS_LABEL = "Кейс";
 
 export function signupMilestoneLootReward(): LootReward {
   return {

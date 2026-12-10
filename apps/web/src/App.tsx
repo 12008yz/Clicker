@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LegalDocId, LootReward } from "@tapforge/shared";
+import {
+  buildCaseRouletteSequence,
+  LOOT_CASE_STANDARD_ID,
+} from "@tapforge/shared";
 import { LegalOverlay } from "./components/LegalOverlay";
 import { BottomNav, type Tab } from "./components/BottomNav";
 import { SplashScreen } from "./components/SplashScreen";
@@ -21,6 +25,7 @@ import { ProfileScreen } from "./screens/ProfileScreen";
 import { TabPane } from "./components/TabPane";
 import { WalletHeader } from "./components/WalletHeader";
 import { HomeOnboardingTour } from "./components/HomeOnboardingTour";
+import { CaseOpenRoulette } from "./components/CaseOpenRoulette";
 import { LootPrizeReveal } from "./components/LootPrizeReveal";
 import { SLOTS_TAB_ENABLED } from "./lib/features";
 import { isHomeTourCompleted } from "./lib/homeTour";
@@ -94,8 +99,13 @@ export function App() {
     null,
   );
   const [casesAwaitOpen, setCasesAwaitOpen] = useState(false);
-  const [signupMilestoneReveal, setSignupMilestoneReveal] =
+  const [signupMilestoneRoulette, setSignupMilestoneRoulette] = useState<{
+    items: LootReward[];
+    winIndex: number;
+  } | null>(null);
+  const [signupMilestonePrize, setSignupMilestonePrize] =
     useState<LootReward | null>(null);
+  const pendingSignupMilestoneRewardRef = useRef<LootReward | null>(null);
   const skippedInitialSyncRef = useRef(false);
   const skipNextQuestsFetchRef = useRef(false);
 
@@ -117,8 +127,24 @@ export function App() {
     setMe,
     comboTierRef,
     gameActive: tab === "game",
-    onSignupMilestoneReward: (reward) => setSignupMilestoneReveal(reward),
+    onSignupMilestoneReward: (reward) => {
+      pendingSignupMilestoneRewardRef.current = reward;
+      setSignupMilestoneRoulette(
+        buildCaseRouletteSequence(
+          LOOT_CASE_STANDARD_ID,
+          reward,
+          () => Math.random(),
+        ),
+      );
+    },
   });
+
+  const finishSignupMilestoneCase = useCallback(() => {
+    const reward = pendingSignupMilestoneRewardRef.current;
+    pendingSignupMilestoneRewardRef.current = null;
+    setSignupMilestoneRoulette(null);
+    if (reward) setSignupMilestonePrize(reward);
+  }, []);
 
   useEffect(() => {
     const unsub = subscribeAppPreloadProgress(({ done, total }) => {
@@ -533,11 +559,19 @@ export function App() {
         />
       )}
 
-      {signupMilestoneReveal && (
+      {signupMilestoneRoulette && (
+        <CaseOpenRoulette
+          items={signupMilestoneRoulette.items}
+          winIndex={signupMilestoneRoulette.winIndex}
+          onSettled={finishSignupMilestoneCase}
+        />
+      )}
+
+      {signupMilestonePrize && (
         <LootPrizeReveal
-          reward={signupMilestoneReveal}
+          reward={signupMilestonePrize}
           sfxOnShow="questComplete"
-          onClose={() => setSignupMilestoneReveal(null)}
+          onClose={() => setSignupMilestonePrize(null)}
         />
       )}
 
