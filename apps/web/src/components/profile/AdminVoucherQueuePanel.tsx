@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AdminVoucherQueueItem, LootVoucherId } from "@tapforge/shared";
 import { lootVoucherWithdrawLabel } from "@tapforge/shared";
-import { fetchAdminVoucherQueue, fulfillAdminVoucher } from "../../api";
+import {
+  fetchAdminVoucherQueue,
+  fulfillAdminVoucher,
+  sendAdminPlayerContact,
+} from "../../api";
 import "./AdminVoucherQueuePanel.css";
 
 type Props = {
@@ -25,7 +29,11 @@ function formatWhen(iso: string): string {
   }
 }
 
-function openTelegramProfile(row: AdminVoucherQueueItem): void {
+async function openTelegramProfile(
+  token: string,
+  row: AdminVoucherQueueItem,
+  onNoUsername: (msg: string | null) => void,
+): Promise<void> {
   const tg = window.Telegram?.WebApp;
   const cleanUser = row.username?.replace(/^@/, "").trim();
 
@@ -39,14 +47,35 @@ function openTelegramProfile(row: AdminVoucherQueueItem): void {
     return;
   }
 
-  const deep = `tg://user?id=${row.telegramId}`;
+  onNoUsername("Отправляем карточку в чат с ботом…");
   try {
-    tg?.openTelegramLink?.(deep);
-    return;
+    await sendAdminPlayerContact(token, { telegramId: row.telegramId });
+    onNoUsername(null);
+    const hint =
+      "В личке с ботом появилось сообщение — нажми на имя игрока, откроется профиль.";
+    if (tg?.showPopup) {
+      tg.showPopup(
+        {
+          title: "Открой чат с ботом",
+          message: hint,
+          buttons: [{ type: "close", id: "ok" }],
+        },
+        () => {
+          tg.close?.();
+        },
+      );
+    } else if (tg?.showAlert) {
+      tg.showAlert(hint, () => {
+        tg.close?.();
+      });
+    } else {
+      onNoUsername(hint);
+    }
   } catch {
-    /* tg:// не проходит через openTelegramLink — пробуем нативный переход */
+    onNoUsername(
+      "Не удалось отправить карточку. Скопируй Telegram ID и найди игрока через бота вручную.",
+    );
   }
-  window.location.assign(deep);
 }
 
 export function AdminVoucherQueuePanel({ token }: Props) {
@@ -59,6 +88,7 @@ export function AdminVoucherQueuePanel({ token }: Props) {
   const [copyHint, setCopyHint] = useState<string | null>(null);
   const [fulfillingId, setFulfillingId] = useState<string | null>(null);
   const [fulfillError, setFulfillError] = useState<string | null>(null);
+  const [contactHint, setContactHint] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -133,9 +163,10 @@ export function AdminVoucherQueuePanel({ token }: Props) {
   return (
     <div className="admin-vouchers">
       <p className="admin-vouchers__lead muted small">
-        Игроки с правом на подарок (без бана и fraud). Для подарков в Telegram
-        удобен <strong>@username</strong>. Нажми на <strong>карточку игрока</strong> —
-        откроется профиль в Telegram. GRAM — только по TON-адресу в личке.
+        Игроки с правом на подарок (без бана и fraud). Если есть{" "}
+        <strong>@username</strong> — профиль откроется сразу. Без @ бот пришлёт
+        тебе в личку карточку: <strong>нажми на имя в том сообщении</strong> (из
+        мини-приложения по ID профиль не открыть). GRAM — по TON в личке.
       </p>
 
       <div className="admin-vouchers__meta">
@@ -214,7 +245,9 @@ export function AdminVoucherQueuePanel({ token }: Props) {
               <button
                 type="button"
                 className="admin-vouchers__profile-card"
-                onClick={() => openTelegramProfile(row)}
+                onClick={() =>
+                  void openTelegramProfile(token, row, setContactHint)
+                }
               >
                 <span className="admin-vouchers__profile-kicker muted small">
                   Профиль в Telegram
@@ -228,7 +261,7 @@ export function AdminVoucherQueuePanel({ token }: Props) {
                 <span className="admin-vouchers__profile-hint muted small">
                   {atCopy
                     ? "Нажми — откроется чат / профиль"
-                    : "Нет @ · откроется по ID (или скопируй ниже)"}
+                    : "Нет @ · пришлём ссылку в чат с ботом"}
                 </span>
                 <span className="admin-vouchers__profile-arrow" aria-hidden>
                   →
@@ -289,6 +322,9 @@ export function AdminVoucherQueuePanel({ token }: Props) {
 
       {copyHint === "copy_failed" ? (
         <p className="error small">Не удалось скопировать — выдели текст вручную.</p>
+      ) : null}
+      {contactHint ? (
+        <p className="muted small admin-vouchers__contact-hint">{contactHint}</p>
       ) : null}
       {fulfillError ? (
         <p className="error small admin-vouchers__error">{fulfillError}</p>

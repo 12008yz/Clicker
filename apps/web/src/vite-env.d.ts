@@ -25,6 +25,16 @@ interface Window {
       };
       openInvoice: (url: string, callback?: (status: string) => void) => void;
       openTelegramLink?: (url: string) => void;
+      close?: () => void;
+      showAlert?: (message: string, callback?: () => void) => void;
+      showPopup?: (
+        params: {
+          title?: string;
+          message: string;
+          buttons?: { id?: string; type?: string; text?: string }[];
+        },
+        callback?: (buttonId: string) => void,
+      ) => void;
       HapticFeedback?: {
         impactOccurred: (style: "light" | "medium" | "heavy") => void;
       };

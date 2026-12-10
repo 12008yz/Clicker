@@ -5,11 +5,13 @@ import {
   messageSendBodySchema,
 } from "../schemas/admin-message.js";
 import { saveBroadcastUpload } from "../services/admin-broadcast-media.js";
+import { z } from "zod";
 import {
   getMessagingStats,
   listBroadcastRecipientTelegramIds,
   lookupUser,
   sendAdminBroadcast,
+  sendPlayerContactCardToAdmin,
 } from "../services/admin-messaging.js";
 import { requireAppAdminUserId } from "../services/app-admin.js";
 
@@ -51,6 +53,37 @@ export async function meAdminMessagingRoutes(app: FastifyInstance) {
       ...user,
       telegramId: user.telegramId.toString(),
     };
+  });
+
+  const playerContactBody = z
+    .object({
+      userId: z.string().min(1).optional(),
+      telegramId: z.string().min(1).optional(),
+    })
+    .refine((b) => Boolean(b.userId || b.telegramId), {
+      message: "user_required",
+    });
+
+  app.post("/me/admin/messaging/player-contact", async (request, reply) => {
+    const adminUserId = await guardAppAdmin(request, reply);
+    if (!adminUserId) return;
+    const parsed = playerContactBody.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.code(400).send({ error: "invalid_body" });
+    }
+    const result = await sendPlayerContactCardToAdmin(adminUserId, parsed.data);
+    if ("error" in result) {
+      const code =
+        result.error === "bot_not_configured"
+          ? 503
+          : result.error === "not_found"
+            ? 404
+            : result.error === "forbidden"
+              ? 403
+              : 400;
+      return reply.code(code).send({ error: result.error });
+    }
+    return { sent: true };
   });
 
   app.post("/me/admin/messaging/send", async (request, reply) => {

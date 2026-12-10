@@ -595,6 +595,17 @@ export async function sendAdminBroadcast(
   });
 }
 
+export async function sendAdminPlayerContact(
+  token: string,
+  body: { userId?: string; telegramId?: string },
+): Promise<{ sent: true }> {
+  return api<{ sent: true }>("/me/admin/messaging/player-contact", {
+    method: "POST",
+    token,
+    body: JSON.stringify(body),
+  });
+}
+
 export async function uploadAdminBroadcastImage(
   token: string,
   dataUrl: string,

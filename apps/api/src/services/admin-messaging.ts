@@ -265,6 +265,60 @@ export async function lookupUser(q: {
   return null;
 }
 
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/**
+ * Mini App не открывает tg://user?id= — только t.me/@username.
+ * Шлём админу в личку с ботом HTML-упоминание; по тапу на имя открывается профиль.
+ */
+export async function sendPlayerContactCardToAdmin(
+  adminUserId: string,
+  target: { userId?: string; telegramId?: string },
+): Promise<{ sent: true } | { error: string }> {
+  if (!env.BOT_TOKEN) return { error: "bot_not_configured" };
+
+  const admin = await prisma.user.findUnique({
+    where: { id: adminUserId },
+    select: { telegramId: true, bannedAt: true },
+  });
+  if (!admin || admin.bannedAt) return { error: "forbidden" };
+
+  const player = await lookupUser(target);
+  if (!player) return { error: "not_found" };
+
+  const tgId = player.telegramId.toString();
+  const label =
+    player.firstName?.trim() ||
+    (player.username ? `@${player.username.replace(/^@/, "")}` : "Игрок");
+  const safeLabel = escapeHtml(label);
+  const uname = player.username
+    ? `@${escapeHtml(player.username.replace(/^@/, ""))}`
+    : "нет @username";
+
+  const text =
+    `<b>Карточка игрока</b>\n\n` +
+    `Профиль: <a href="tg://user?id=${tgId}">${safeLabel}</a>\n` +
+    `Telegram ID: <code>${tgId}</code>\n` +
+    `Username: ${uname}\n\n` +
+    `<i>Нажми на синее имя выше — откроется профиль в Telegram.</i>`;
+
+  const bot = botOrThrow();
+  try {
+    await bot.api.sendMessage(admin.telegramId.toString(), text, {
+      parse_mode: "HTML",
+      link_preview_options: { is_disabled: true },
+    });
+    return { sent: true };
+  } catch (e) {
+    return { error: telegramSendError(e) };
+  }
+}
+
 export async function sendAdminBroadcast(
   input: AdminMessageSendInput,
 ): Promise<AdminMessageSendResult | { error: string }> {
