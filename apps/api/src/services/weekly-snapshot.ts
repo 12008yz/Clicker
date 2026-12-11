@@ -8,6 +8,7 @@ import {
   type WeeklyRawRow,
 } from "./leaderboard.js";
 import { loadGameConfigWeights } from "./game-config.js";
+import { syncWeeklyPrizeGrantsAfterSnapshot } from "./leaderboard-prize.js";
 
 export async function snapshotWeeklyActivity(
   forWeek?: { weekStart: string; weekEnd: string },
@@ -26,6 +27,8 @@ export async function snapshotWeeklyActivity(
       await upsertWeeklyRow(tx, row, weekStartDate, score, rank, now);
     }
   });
+
+  await syncWeeklyPrizeGrantsAfterSnapshot(bounds.weekStart, bounds.weekEnd);
 
   return { weekStart: bounds.weekStart, rows: ranked.length };
 }

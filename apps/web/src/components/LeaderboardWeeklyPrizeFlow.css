@@ -1,0 +1,62 @@
+.lb-prize-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+}
+
+.lb-prize-intro__backdrop {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: rgba(4, 8, 18, 0.82);
+  cursor: pointer;
+}
+
+.lb-prize-intro__card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 340px);
+  padding: 22px 18px 18px;
+  border-radius: 20px;
+  background: linear-gradient(
+    165deg,
+    rgba(28, 36, 58, 0.98) 0%,
+    rgba(12, 16, 28, 0.98) 100%
+  );
+  border: 1px solid rgba(255, 215, 120, 0.22);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+
+.lb-prize-intro__eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 220, 140, 0.85);
+}
+
+.lb-prize-intro__title {
+  margin: 0 0 10px;
+  font-size: 1.45rem;
+}
+
+.lb-prize-intro__lead {
+  margin: 0 0 16px;
+  line-height: 1.45;
+}
+
+.lb-prize-intro__open {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.lb-prize-intro__later {
+  width: 100%;
+}

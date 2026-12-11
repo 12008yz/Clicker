@@ -198,6 +198,7 @@ export function AdminVoucherQueuePanel({ token }: Props) {
             "stars_voucher",
             "gift_voucher",
             "premium_voucher",
+            "nft_voucher",
           ] as LootVoucherId[]
         ).map((id) => (
           <button

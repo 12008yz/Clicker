@@ -1,4 +1,5 @@
 import { gameDateFromKey, gameDateKey } from "./game-day.js";
+import type { LeaderboardPendingPrize } from "./leaderboard-prize.js";
 import type { EquippedCosmeticView } from "./player.js";
 
 /** Пн=0 … Вс=6. Ключ `YYYY-MM-DD` (полдень UTC в хранилище). */
@@ -93,6 +94,8 @@ export type LeaderboardWeekResponse = {
     note: string;
   };
   entries: LeaderboardWeekEntry[];
+  /** Незабранный кейс топ‑3 за закрытую неделю (вкладка «Неделя»). */
+  pendingLeaderboardPrize?: LeaderboardPendingPrize | null;
   me: {
     rank: number | null;
     score: number;

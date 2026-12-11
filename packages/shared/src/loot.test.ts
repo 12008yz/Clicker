@@ -22,6 +22,8 @@ import {
   lootWheelCoinsExpected,
   pickWeighted,
   rollCase,
+  rollLeaderboardPrize,
+  LOOT_LEADERBOARD_PRIZE_TIERS,
   rollWheel,
   wheelSegmentIndex,
   isLootRewardWithdrawable,
@@ -203,5 +205,21 @@ describe("buildCaseRouletteSequence", () => {
     assert.ok(winIndex >= LOOT_CASE_ROULETTE_WIN_INDEX_MIN);
     assert.ok(winIndex <= LOOT_CASE_ROULETTE_WIN_INDEX_MAX);
     assert.equal(items[winIndex]?.title, reward.title);
+  });
+});
+
+describe("leaderboard prize case", () => {
+  it("has no coin drops in any rank pool", () => {
+    for (const rank of [1, 2, 3] as const) {
+      for (const tier of LOOT_LEADERBOARD_PRIZE_TIERS[rank]) {
+        assert.notEqual(tier.reward.kind, "coins");
+      }
+    }
+  });
+
+  it("rolls vouchers only", () => {
+    const reward = rollLeaderboardPrize(1, () => 0.5);
+    assert.equal(reward.kind, "voucher");
+    assert.ok(reward.voucherId);
   });
 });

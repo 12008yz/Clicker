@@ -15,6 +15,7 @@ import {
   equippedCosmeticByKind,
 } from "../lib/equippedCosmetics";
 import { WeeklyPodium } from "../components/WeeklyPodium";
+import { LeaderboardWeeklyPrizeFlow } from "../components/LeaderboardWeeklyPrizeFlow";
 import "./LeaderboardScreen.css";
 
 const PERIOD_TABS: { id: LeaderboardPeriod; label: string }[] = [
@@ -188,8 +189,18 @@ export function LeaderboardScreen({
             </span>
             <p className="leaderboard-prize__text">
               <strong className="leaderboard-prize__accent">Топ‑3</strong>{" "}
-              {period === "month" ? "в конце месяца" : "в конце недели"} — подарок
-              из витрины: Stars, бонус в лавке или подарок Telegram.
+              {period === "month" ? (
+                <>
+                  в конце месяца — подарок из витрины: Stars, бонус в лавке или
+                  подарок Telegram.
+                </>
+              ) : (
+                <>
+                  в конце недели — призовой кейс здесь, во вкладке «Топ»: подарки,
+                  Stars, GRAM, Premium или NFT, без золота. Чем выше место, тем
+                  лучше шансы.
+                </>
+              )}
             </p>
           </div>
         ) : (
@@ -275,6 +286,17 @@ export function LeaderboardScreen({
         onClose={() => setSelectedUserId(null)}
         onOpenMyProfile={onOpenMyProfile}
       />
+
+      {active &&
+      period === "week" &&
+      dataMatchesPeriod &&
+      data.pendingLeaderboardPrize ? (
+        <LeaderboardWeeklyPrizeFlow
+          token={token}
+          pending={data.pendingLeaderboardPrize}
+          onConsumed={() => void load(true, "week")}
+        />
+      ) : null}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import type {
   ShopItem,
   SyncResponse,
   LeaderboardWeekResponse,
+  LeaderboardPrizeOpenResponse,
   CosmeticItem,
   ReferralLinkResponse,
   ReferralMeResponse,
@@ -259,6 +260,17 @@ export async function fetchLeaderboard(
 ): Promise<LeaderboardWeekResponse> {
   const params = new URLSearchParams({ period });
   return api<LeaderboardWeekResponse>(`/leaderboard?${params}`, { token });
+}
+
+export async function openLeaderboardPrize(
+  token: string,
+  weekStart: string,
+): Promise<LeaderboardPrizeOpenResponse> {
+  return api<LeaderboardPrizeOpenResponse>("/leaderboard/prize/open", {
+    method: "POST",
+    token,
+    body: JSON.stringify({ weekStart }),
+  });
 }
 
 export async function fetchPublicPlayer(

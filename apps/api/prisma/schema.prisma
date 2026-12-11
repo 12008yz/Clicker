@@ -36,6 +36,7 @@ model User {
   seasonProgress     UserSeasonProgress[]
   seasonTierClaims   SeasonTierClaim[]
   lootWins           LootWin[]
+  leaderboardPrizeGrants LeaderboardPrizeGrant[]
 
   @@map("users")
 }
@@ -220,6 +221,21 @@ model GameConfig {
   doubleDayWeekday  Int?   @map("double_day_weekday")
 
   @@map("game_config")
+}
+
+model LeaderboardPrizeGrant {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  period    String    @default("week")
+  weekStart DateTime  @db.Date @map("week_start")
+  rank      Int
+  createdAt DateTime  @default(now()) @map("created_at")
+  openedAt  DateTime? @map("opened_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, period, weekStart])
+  @@index([weekStart, openedAt])
+  @@map("leaderboard_prize_grants")
 }
 
 model WeeklyActivity {

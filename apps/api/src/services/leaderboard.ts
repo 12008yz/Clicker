@@ -15,10 +15,14 @@ import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { equippedCosmeticsByUserIds } from "./cosmetics-equipped.js";
 import { loadGameConfigWeights } from "./game-config.js";
+import { getPendingLeaderboardPrize } from "./leaderboard-prize.js";
 
-/** COPY_GUIDE — экран «Топ / приз». */
-const PRIZE_COPY =
-  "Мы смотрим на активность за период и сами решаем, кому отправить подарок. Это не вывод и не обмен очков. Участие автоматическое. Размер и вид подарка могут меняться; гарантий нет.";
+/** COPY_GUIDE — блок «Как считается» на вкладке «Топ». */
+const WEEK_PRIZE_COPY =
+  "Топ‑3 закрытой недели получают призовой кейс во вкладке «Топ» (подарки, Stars, GRAM, Premium, NFT — без золота). Участие автоматическое; ban и античит без приза.";
+
+const MONTH_PRIZE_COPY =
+  "Топ‑3 месяца — подарок из витрины вручную. Это не обмен очков. Участие автоматическое; ban и античит без приза.";
 
 const ALL_TIME_FORMULA_NOTE =
   "Рейтинг за всё время — только слава в топе, подарки не разыгрываются.";
@@ -342,6 +346,11 @@ export async function getLeaderboard(
     viewer = { ...viewer, excludedReason, prizeEligible };
   }
 
+  const pendingLeaderboardPrize =
+    period === "week"
+      ? await getPendingLeaderboardPrize(viewerUserId)
+      : null;
+
   return {
     period,
     periodStart,
@@ -351,10 +360,15 @@ export async function getLeaderboard(
     weekEnd,
     formula: {
       ...weights,
-      note: prizesEnabled ? PRIZE_COPY : ALL_TIME_FORMULA_NOTE,
+      note: prizesEnabled
+        ? period === "week"
+          ? WEEK_PRIZE_COPY
+          : MONTH_PRIZE_COPY
+        : ALL_TIME_FORMULA_NOTE,
     },
     entries,
     me: viewer,
+    pendingLeaderboardPrize,
   };
 }
 

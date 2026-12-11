@@ -1,4 +1,5 @@
 import { gameDateKey } from "./game-day.js";
+import type { LeaderboardPrizeRank } from "./leaderboard-prize.js";
 
 export const LOOT_WHEEL_COST_COINS = 300;
 export const LOOT_CASE_STANDARD_COST_COINS = 790;
@@ -24,7 +25,8 @@ export type LootVoucherId =
   | "stars_voucher"
   | "gift_voucher"
   | "gram_voucher"
-  | "premium_voucher";
+  | "premium_voucher"
+  | "nft_voucher";
 
 /** Все ваучеры, которые могут выпасть в клубном кейсе. */
 export const LOOT_CASE_VOUCHER_IDS: LootVoucherId[] = [
@@ -55,6 +57,7 @@ const LOOT_REDEEMABLE_VOUCHERS: LootVoucherId[] = [
   "gift_voucher",
   "gram_voucher",
   "premium_voucher",
+  "nft_voucher",
 ];
 
 export function isLootVoucherRedeemable(reward: LootReward): boolean {
@@ -80,6 +83,8 @@ export function lootVoucherEmoji(voucherId: LootVoucherId): string {
       return "💎";
     case "premium_voucher":
       return "👑";
+    case "nft_voucher":
+      return "🎭";
     default:
       return "🎁";
   }
@@ -95,6 +100,8 @@ export function lootVoucherWithdrawLabel(voucherId: LootVoucherId): string {
       return "Вывести GRAM";
     case "premium_voucher":
       return "Оформить Premium";
+    case "nft_voucher":
+      return "Вывести NFT";
     default:
       return "Вывести";
   }
@@ -453,6 +460,169 @@ export const LOOT_STANDARD_CASE_TIERS: LootCaseTier[] = [
   },
 ];
 
+/** Кейс призёра недельного топа — только ваучеры (без золота). */
+export const LOOT_LEADERBOARD_PRIZE_TIERS: Record<
+  LeaderboardPrizeRank,
+  LootCaseTier[]
+> = {
+  1: [
+    {
+      id: "lb1_stars",
+      weight: 36,
+      reward: {
+        kind: "voucher",
+        title: "Telegram Stars",
+        emoji: "⭐",
+        voucherId: "stars_voucher",
+      },
+    },
+    {
+      id: "lb1_gift",
+      weight: 24,
+      reward: {
+        kind: "voucher",
+        title: "Подарок Telegram",
+        emoji: "🎁",
+        voucherId: "gift_voucher",
+      },
+    },
+    {
+      id: "lb1_gram",
+      weight: 16,
+      reward: {
+        kind: "voucher",
+        title: "GRAM",
+        emoji: "💎",
+        voucherId: "gram_voucher",
+      },
+    },
+    {
+      id: "lb1_premium",
+      weight: 14,
+      reward: {
+        kind: "voucher",
+        title: "Premium 1 мес",
+        emoji: "👑",
+        voucherId: "premium_voucher",
+      },
+    },
+    {
+      id: "lb1_nft",
+      weight: 10,
+      reward: {
+        kind: "voucher",
+        title: "NFT",
+        emoji: "🎭",
+        voucherId: "nft_voucher",
+      },
+    },
+  ],
+  2: [
+    {
+      id: "lb2_stars",
+      weight: 42,
+      reward: {
+        kind: "voucher",
+        title: "Telegram Stars",
+        emoji: "⭐",
+        voucherId: "stars_voucher",
+      },
+    },
+    {
+      id: "lb2_gift",
+      weight: 22,
+      reward: {
+        kind: "voucher",
+        title: "Подарок Telegram",
+        emoji: "🎁",
+        voucherId: "gift_voucher",
+      },
+    },
+    {
+      id: "lb2_gram",
+      weight: 14,
+      reward: {
+        kind: "voucher",
+        title: "GRAM",
+        emoji: "💎",
+        voucherId: "gram_voucher",
+      },
+    },
+    {
+      id: "lb2_premium",
+      weight: 12,
+      reward: {
+        kind: "voucher",
+        title: "Premium 1 мес",
+        emoji: "👑",
+        voucherId: "premium_voucher",
+      },
+    },
+    {
+      id: "lb2_nft",
+      weight: 6,
+      reward: {
+        kind: "voucher",
+        title: "NFT",
+        emoji: "🎭",
+        voucherId: "nft_voucher",
+      },
+    },
+  ],
+  3: [
+    {
+      id: "lb3_stars",
+      weight: 48,
+      reward: {
+        kind: "voucher",
+        title: "Telegram Stars",
+        emoji: "⭐",
+        voucherId: "stars_voucher",
+      },
+    },
+    {
+      id: "lb3_gift",
+      weight: 20,
+      reward: {
+        kind: "voucher",
+        title: "Подарок Telegram",
+        emoji: "🎁",
+        voucherId: "gift_voucher",
+      },
+    },
+    {
+      id: "lb3_gram",
+      weight: 12,
+      reward: {
+        kind: "voucher",
+        title: "GRAM",
+        emoji: "💎",
+        voucherId: "gram_voucher",
+      },
+    },
+    {
+      id: "lb3_premium",
+      weight: 10,
+      reward: {
+        kind: "voucher",
+        title: "Premium 1 мес",
+        emoji: "👑",
+        voucherId: "premium_voucher",
+      },
+    },
+    {
+      id: "lb3_nft",
+      weight: 4,
+      reward: {
+        kind: "voucher",
+        title: "NFT",
+        emoji: "🎭",
+        voucherId: "nft_voucher",
+      },
+    },
+  ],
+};
+
 export function pickWeighted<T extends { weight: number }>(
   items: readonly T[],
   rnd: () => number = Math.random,
@@ -481,6 +651,13 @@ export function rollCase(
       ? LOOT_WELCOME_CASE_TIERS
       : LOOT_STANDARD_CASE_TIERS;
   return pickWeighted(pool, rnd).reward;
+}
+
+export function rollLeaderboardPrize(
+  rank: LeaderboardPrizeRank,
+  rnd: () => number = Math.random,
+): LootReward {
+  return pickWeighted(LOOT_LEADERBOARD_PRIZE_TIERS[rank], rnd).reward;
 }
 
 /** Матожидание монет с одного открытия (ваучеры = 0 в балансе). */
@@ -548,6 +725,41 @@ export function buildCaseRouletteSequence(
   const filler = [
     ...tierPool.map((t) => t.reward),
     ...LOOT_CASE_ROULETTE_STUBS,
+  ];
+  const span =
+    LOOT_CASE_ROULETTE_WIN_INDEX_MAX - LOOT_CASE_ROULETTE_WIN_INDEX_MIN + 1;
+  const winIndex =
+    LOOT_CASE_ROULETTE_WIN_INDEX_MIN + Math.floor(rnd() * span);
+  const items: LootReward[] = [];
+  for (let i = 0; i < LOOT_CASE_ROULETTE_LENGTH; i++) {
+    if (i === winIndex) {
+      items.push(winning);
+    } else {
+      items.push(filler[Math.floor(rnd() * filler.length)]!);
+    }
+  }
+  return { items, winIndex };
+}
+
+export const LOOT_LEADERBOARD_PRIZE_ROULETTE_STUBS: LootReward[] = [
+  ...LOOT_CASE_ROULETTE_STUBS,
+  {
+    kind: "voucher",
+    title: "NFT",
+    emoji: "🎭",
+    voucherId: "nft_voucher",
+  },
+];
+
+export function buildLeaderboardPrizeRouletteSequence(
+  rank: LeaderboardPrizeRank,
+  winning: LootReward,
+  rnd: () => number = Math.random,
+): { items: LootReward[]; winIndex: number } {
+  const tierPool = LOOT_LEADERBOARD_PRIZE_TIERS[rank];
+  const filler = [
+    ...tierPool.map((t) => t.reward),
+    ...LOOT_LEADERBOARD_PRIZE_ROULETTE_STUBS,
   ];
   const span =
     LOOT_CASE_ROULETTE_WIN_INDEX_MAX - LOOT_CASE_ROULETTE_WIN_INDEX_MIN + 1;
@@ -640,6 +852,7 @@ const LOOT_SOURCE_LABELS: Record<string, string> = {
   chest_weekly: "Сундук недели",
   slot_spin: "Слот",
   signup_milestone: "Кейс за 250 тапов",
+  leaderboard_prize_week: "Кейс топ‑3 недели",
 };
 
 export function lootWinSourceLabel(source: string): string {
