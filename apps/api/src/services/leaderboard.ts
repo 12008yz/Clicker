@@ -55,16 +55,24 @@ function rankBadge(rank: number): LeaderboardWeekEntry["badge"] {
 }
 
 type PeriodAggregateCache = {
-  cacheKey: string;
   rows: WeeklyRawRow[];
   expiresAt: number;
 };
 
-let periodAggregateCache: PeriodAggregateCache | null = null;
-const PERIOD_AGGREGATE_TTL_MS = 20_000;
+const periodAggregateCaches = new Map<string, PeriodAggregateCache>();
+const PERIOD_AGGREGATE_TTL_MS = 45_000;
 
-export function invalidateWeekLeaderboardCache(): void {
-  periodAggregateCache = null;
+let lastLeaderboardInvalidateAt = 0;
+const LEADERBOARD_INVALIDATE_MIN_MS = 12_000;
+
+/** Сброс агрегатов топа; по умолчанию не чаще раза в 12 с (клики и sync). */
+export function invalidateWeekLeaderboardCache(force = false): void {
+  const now = Date.now();
+  if (!force && now - lastLeaderboardInvalidateAt < LEADERBOARD_INVALIDATE_MIN_MS) {
+    return;
+  }
+  lastLeaderboardInvalidateAt = now;
+  periodAggregateCaches.clear();
 }
 
 function gameDateRangeWhere(
@@ -84,19 +92,15 @@ export async function getPeriodRowsCached(
 ): Promise<WeeklyRawRow[]> {
   const cacheKey = `${periodStart ?? "all"}:${periodEnd ?? "all"}`;
   const now = Date.now();
-  if (
-    periodAggregateCache &&
-    periodAggregateCache.cacheKey === cacheKey &&
-    periodAggregateCache.expiresAt > now
-  ) {
-    return periodAggregateCache.rows;
+  const hit = periodAggregateCaches.get(cacheKey);
+  if (hit && hit.expiresAt > now) {
+    return hit.rows;
   }
   const rows = await aggregatePeriodScores(periodStart, periodEnd);
-  periodAggregateCache = {
-    cacheKey,
+  periodAggregateCaches.set(cacheKey, {
     rows,
     expiresAt: now + PERIOD_AGGREGATE_TTL_MS,
-  };
+  });
   return rows;
 }
 

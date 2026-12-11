@@ -1,7 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { MeResponse } from "@tapforge/shared";
 import { SlotLobbyGrid } from "../components/SlotLobbyGrid";
-import { ForgeSmithSlotGame } from "../slots/ForgeSmithSlotGame";
+
+const ForgeSmithSlotGame = lazy(() =>
+  import("../slots/ForgeSmithSlotGame").then((m) => ({
+    default: m.ForgeSmithSlotGame,
+  })),
+);
 import {
   SLOT_CATALOG,
   isPlayableSlotId,
@@ -65,14 +70,18 @@ export function SlotsScreen({
             <p className="slots-game-bar__provider muted">{activeMeta.provider}</p>
           </div>
         </header>
-        <ForgeSmithSlotGame
-          token={token}
-          coins={me.profile.coins}
-          readProfileCoins={() => BigInt(profileCoinsRef.current)}
-          pendingTaps={pendingTaps}
-          beforeSpend={beforeSpend}
-          onProfile={onProfile}
-        />
+        <Suspense
+          fallback={<p className="muted center slots-screen__loading">Загрузка…</p>}
+        >
+          <ForgeSmithSlotGame
+            token={token}
+            coins={me.profile.coins}
+            readProfileCoins={() => BigInt(profileCoinsRef.current)}
+            pendingTaps={pendingTaps}
+            beforeSpend={beforeSpend}
+            onProfile={onProfile}
+          />
+        </Suspense>
       </div>
     );
   }

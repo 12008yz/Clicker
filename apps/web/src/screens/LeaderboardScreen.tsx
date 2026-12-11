@@ -104,7 +104,6 @@ export function LeaderboardScreen({
     }
     if (!wasActiveRef.current) {
       wasActiveRef.current = true;
-      void load(true, period);
       return;
     }
     if (activityRevision <= 0 && tapQueueClear <= 0) return;

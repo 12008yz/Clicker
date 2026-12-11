@@ -148,6 +148,7 @@ model DailyActivity {
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, gameDate])
+  @@index([gameDate, userId])
   @@map("daily_activity")
 }
 
@@ -161,6 +162,7 @@ model DailyQuestProgress {
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, gameDate, templateId])
+  @@index([gameDate, userId])
   @@map("daily_quests_progress")
 }
 
@@ -171,6 +173,7 @@ model DailyLogin {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, gameDate])
+  @@index([gameDate, userId])
   @@map("daily_logins")
 }
 

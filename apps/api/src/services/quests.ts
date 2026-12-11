@@ -77,11 +77,18 @@ async function ensureClaimRows(
 export async function recordDailyLogin(userId: string, now = new Date()): Promise<void> {
   const key = todayKey(now);
   const gameDate = gameDateFromKey(key);
-  await prisma.dailyLogin.upsert({
+  const existing = await prisma.dailyLogin.findUnique({
     where: { userId_gameDate: { userId, gameDate } },
-    create: { userId, gameDate },
-    update: {},
+    select: { userId: true },
   });
+  if (existing) return;
+  try {
+    await prisma.dailyLogin.create({ data: { userId, gameDate } });
+  } catch (e: unknown) {
+    const code =
+      e && typeof e === "object" && "code" in e ? String((e as { code: string }).code) : "";
+    if (code !== "P2002") throw e;
+  }
 }
 
 export type QuestActivityPatch = {

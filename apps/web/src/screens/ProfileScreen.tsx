@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type {
   ChestClaimResponse,
   ClanMeResponse,
@@ -40,9 +48,21 @@ import {
   SparklesIcon,
   StatsIcon,
 } from "../components/profile/ProfileIcons";
-import { AdminBroadcastPanel } from "../components/profile/AdminBroadcastPanel";
-import { AdminStatsPanel } from "../components/profile/AdminStatsPanel";
-import { AdminVoucherQueuePanel } from "../components/profile/AdminVoucherQueuePanel";
+const AdminBroadcastPanel = lazy(() =>
+  import("../components/profile/AdminBroadcastPanel").then((m) => ({
+    default: m.AdminBroadcastPanel,
+  })),
+);
+const AdminStatsPanel = lazy(() =>
+  import("../components/profile/AdminStatsPanel").then((m) => ({
+    default: m.AdminStatsPanel,
+  })),
+);
+const AdminVoucherQueuePanel = lazy(() =>
+  import("../components/profile/AdminVoucherQueuePanel").then((m) => ({
+    default: m.AdminVoucherQueuePanel,
+  })),
+);
 import { ProfileInvitePanel } from "../components/profile/ProfileInvitePanel";
 import { ProfileSheet } from "../components/profile/ProfileSheet";
 import { WeeklyChestPanel } from "../components/profile/WeeklyChestPanel";
@@ -62,6 +82,7 @@ type Props = {
   token: string;
   me: MeResponse;
   onMe: (me: MeResponse) => void;
+  active?: boolean;
 };
 
 type SheetId =
@@ -75,7 +96,7 @@ type SheetId =
   | "stats"
   | null;
 
-export function ProfileScreen({ token, me, onMe }: Props) {
+export function ProfileScreen({ token, me, onMe, active = true }: Props) {
   const [catalog, setCatalog] = useState<CosmeticItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -103,6 +124,7 @@ export function ProfileScreen({ token, me, onMe }: Props) {
   const [shareBusy, setShareBusy] = useState(false);
   const [shareError, setShareError] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SheetId>(null);
+  const profileLoadedRef = useRef(false);
 
   const load = useCallback(async () => {
     try {
@@ -125,8 +147,10 @@ export function ProfileScreen({ token, me, onMe }: Props) {
   }, [token]);
 
   useEffect(() => {
+    if (!active || profileLoadedRef.current) return;
+    profileLoadedRef.current = true;
     void load();
-  }, [load]);
+  }, [active, load]);
 
   const displayName = useMemo(
     () =>
@@ -645,10 +669,12 @@ export function ProfileScreen({ token, me, onMe }: Props) {
         size="tall"
         onClose={() => setSheet(null)}
       >
-        <AdminStatsPanel
-          token={token}
-          onOpenVoucherQueue={() => setSheet("voucher-queue")}
-        />
+        <Suspense fallback={<p className="muted small">Загрузка…</p>}>
+          <AdminStatsPanel
+            token={token}
+            onOpenVoucherQueue={() => setSheet("voucher-queue")}
+          />
+        </Suspense>
       </ProfileSheet>
 
       <ProfileSheet
@@ -657,7 +683,9 @@ export function ProfileScreen({ token, me, onMe }: Props) {
         size="tall"
         onClose={() => setSheet(null)}
       >
-        <AdminBroadcastPanel token={token} myTelegramId={me.user.telegramId} />
+        <Suspense fallback={<p className="muted small">Загрузка…</p>}>
+          <AdminBroadcastPanel token={token} myTelegramId={me.user.telegramId} />
+        </Suspense>
       </ProfileSheet>
 
       <ProfileSheet
@@ -666,7 +694,9 @@ export function ProfileScreen({ token, me, onMe }: Props) {
         size="tall"
         onClose={() => setSheet(null)}
       >
-        <AdminVoucherQueuePanel token={token} />
+        <Suspense fallback={<p className="muted small">Загрузка…</p>}>
+          <AdminVoucherQueuePanel token={token} />
+        </Suspense>
       </ProfileSheet>
 
       <ProfileSheet

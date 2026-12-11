@@ -63,22 +63,27 @@ function preloadImage(path: string): Promise<void> {
 }
 
 async function runAppPreload(): Promise<void> {
-  const { images, sounds } = appPreloadManifest();
-  const total = images.length + sounds.length;
+  const showcase = showcaseImagePaths();
+  const criticalImages = [...STATIC_IMAGE_PATHS];
+  const deferredImages = showcase;
+  const { sounds } = appPreloadManifest();
+  const splashTotal = criticalImages.length + sounds.length;
   let done = 0;
   const step = () => {
     done += 1;
-    emitProgress(Math.min(done, total), total);
+    emitProgress(Math.min(done, splashTotal), splashTotal);
   };
 
-  emitProgress(0, total);
+  emitProgress(0, splashTotal);
 
-  const imageJobs = images.map((path) => preloadImage(path).then(step));
+  const imageJobs = criticalImages.map((path) => preloadImage(path).then(step));
   const sfxJob = preloadAllSfx().then(() => {
     for (let i = 0; i < sounds.length; i += 1) step();
   });
 
   await Promise.all([...imageJobs, sfxJob]);
+
+  void Promise.all(deferredImages.map((path) => preloadImage(path)));
 
   try {
     await document.fonts?.ready;
@@ -86,7 +91,7 @@ async function runAppPreload(): Promise<void> {
     /* ignore */
   }
 
-  emitProgress(total, total);
+  emitProgress(splashTotal, splashTotal);
 }
 
 /** Один раз качает всё на сплэше; повторные вызовы — тот же promise. */

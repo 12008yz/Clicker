@@ -57,7 +57,10 @@ const COSMETIC_SEED = [
   },
 ] as const;
 
+let cosmeticsSeedDone = false;
+
 export async function ensureCosmeticsSeeded(): Promise<void> {
+  if (cosmeticsSeedDone) return;
   for (const row of COSMETIC_SEED) {
     await prisma.cosmetic.upsert({
       where: { id: row.id },
@@ -65,4 +68,5 @@ export async function ensureCosmeticsSeeded(): Promise<void> {
       update: { title: row.title, description: row.description, kind: row.kind },
     });
   }
+  cosmeticsSeedDone = true;
 }

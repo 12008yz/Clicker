@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import compress from "@fastify/compress";
 import cors from "@fastify/cors";
 import { webhookCallback } from "grammy";
 import { env } from "./config/env.js";
@@ -41,6 +42,11 @@ import { redis } from "./lib/redis.js";
 
 const app = Fastify({
   logger: { level: env.LOG_LEVEL },
+});
+
+await app.register(compress, {
+  global: true,
+  encodings: ["br", "gzip", "deflate"],
 });
 
 await app.register(cors, {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { LegalDocId, LootReward } from "@tapforge/shared";
 import {
   buildCaseRouletteSequence,
@@ -16,12 +16,8 @@ import { fetchLootStatus, fetchMe, postSync } from "./api";
 import { GameScreen } from "./screens/GameScreen";
 import { CashierModal } from "./components/CashierModal";
 import { WithdrawModal } from "./components/WithdrawModal";
-import { SlotsScreen } from "./screens/SlotsScreen";
-import { RewardsScreen } from "./screens/RewardsScreen";
 import { QuestsModal } from "./components/QuestsModal";
 import { fetchQuestsToday } from "./api";
-import { LeaderboardScreen } from "./screens/LeaderboardScreen";
-import { ProfileScreen } from "./screens/ProfileScreen";
 import { TabPane } from "./components/TabPane";
 import { WalletHeader } from "./components/WalletHeader";
 import { HomeOnboardingTour } from "./components/HomeOnboardingTour";
@@ -29,6 +25,7 @@ import { CaseOpenRoulette } from "./components/CaseOpenRoulette";
 import { LootPrizeReveal } from "./components/LootPrizeReveal";
 import { SLOTS_TAB_ENABLED } from "./lib/features";
 import { isHomeTourCompleted } from "./lib/homeTour";
+import { applySyncToMe } from "./lib/applySyncProfile";
 import { bootstrapAppSession } from "./lib/appBoot";
 import { refreshMeAfterStarsPurchase } from "./lib/afterStarsPurchase";
 import {
@@ -42,6 +39,29 @@ import {
   subscribeAppPreloadProgress,
 } from "./lib/preloadAssets";
 import "./App.css";
+
+const ProfileScreen = lazy(() =>
+  import("./screens/ProfileScreen").then((m) => ({ default: m.ProfileScreen })),
+);
+const LeaderboardScreen = lazy(() =>
+  import("./screens/LeaderboardScreen").then((m) => ({
+    default: m.LeaderboardScreen,
+  })),
+);
+const RewardsScreen = lazy(() =>
+  import("./screens/RewardsScreen").then((m) => ({ default: m.RewardsScreen })),
+);
+const SlotsScreen = lazy(() =>
+  import("./screens/SlotsScreen").then((m) => ({ default: m.SlotsScreen })),
+);
+
+function TabPaneFallback() {
+  return (
+    <p className="muted center" style={{ padding: 24 }}>
+      Загрузка…
+    </p>
+  );
+}
 
 const AUTH_ERROR_RU: Record<string, string> = {
   auth_required: "Нужен вход в игру.",
@@ -74,6 +94,9 @@ export function App() {
   const { token, me, setMe, error, loading, refreshMe, applyToken, loginMockDev } =
     useAuth();
   const [tab, setTab] = useState<Tab>("game");
+  const [visitedTabs, setVisitedTabs] = useState<Set<Tab>>(
+    () => new Set<Tab>(["game"]),
+  );
   const [slotInGame, setSlotInGame] = useState(false);
   const [cashierOpen, setCashierOpen] = useState(false);
   const [cashierExpandBoosts, setCashierExpandBoosts] = useState(false);
@@ -164,30 +187,26 @@ export function App() {
     return unsub;
   }, []);
 
-  const runSync = useCallback(
-    async (allowSummaryModal: boolean) => {
-      if (!token) return;
-      try {
-        const data = await postSync(token);
-        const fresh = await fetchMe(token);
-        reconcileMeFromServer(
-          data.boosts ? { ...fresh, boosts: data.boosts } : fresh,
-        );
-        if (allowSummaryModal && data.showSummary) {
-          setSummary({
-            offline: data.offlineEarned,
-            autoclick: data.autoclickEarned,
-          });
-        }
-      } catch {
-        /* ignore heartbeat errors */
-      }
-    },
-    [token, reconcileMeFromServer],
-  );
-
   const queueLenRef = useRef(queueLen);
   queueLenRef.current = queueLen;
+
+  const runSync = useCallback(async (allowSummaryModal: boolean) => {
+    if (!token) return;
+    try {
+      const data = await postSync(token);
+      if (queueLenRef.current <= 0) {
+        setMe((prev) => (prev ? applySyncToMe(prev, data) : prev));
+      }
+      if (allowSummaryModal && data.showSummary) {
+        setSummary({
+          offline: data.offlineEarned,
+          autoclick: data.autoclickEarned,
+        });
+      }
+    } catch {
+      /* ignore heartbeat errors */
+    }
+  }, [token, setMe]);
   const [leaderboardTapClear, setLeaderboardTapClear] = useState(0);
   const prevQueueLenRef = useRef(0);
 
@@ -233,7 +252,8 @@ export function App() {
       });
     };
 
-    void bootstrapAppSession(token)
+    const sessionMe = me;
+    void bootstrapAppSession(token, sessionMe)
       .then((boot) => {
         if (cancelled) return;
         if (boot.me) reconcileMeFromServer(boot.me);
@@ -292,6 +312,19 @@ export function App() {
   }, [token, loading, bootState, runSync, queueLen]);
 
   useEffect(() => {
+    if (!token || bootState !== "ready") return;
+    const id = window.setInterval(() => {
+      if (queueLenRef.current > 0) return;
+      void fetchMe(token)
+        .then(reconcileMeFromServer)
+        .catch(() => {
+          /* ignore */
+        });
+    }, 300_000);
+    return () => window.clearInterval(id);
+  }, [token, bootState, reconcileMeFromServer]);
+
+  useEffect(() => {
     if (me) comboTierRef.current = me.combo.tier;
   }, [me]);
 
@@ -344,19 +377,22 @@ export function App() {
       return;
     }
     let cancelled = false;
-    void fetchQuestsToday(token)
-      .then((data) => {
-        if (cancelled) return;
-        const claimable = data.quests.some(
-          (q) => q.completed && !q.claimed,
-        );
-        setQuestsBadge(claimable);
-      })
-      .catch(() => {
-        /* ignore */
-      });
+    const id = window.setTimeout(() => {
+      void fetchQuestsToday(token)
+        .then((data) => {
+          if (cancelled) return;
+          const claimable = data.quests.some(
+            (q) => q.completed && !q.claimed,
+          );
+          setQuestsBadge(claimable);
+        })
+        .catch(() => {
+          /* ignore */
+        });
+    }, 2_500);
     return () => {
       cancelled = true;
+      window.clearTimeout(id);
     };
   }, [token, bootState, me?.profile.coins]);
 
@@ -379,6 +415,12 @@ export function App() {
       if (next === tab) return;
       if (tabSwitchLock.current) return;
       tabSwitchLock.current = true;
+      setVisitedTabs((prev) => {
+        if (prev.has(next)) return prev;
+        const nextSet = new Set(prev);
+        nextSet.add(next);
+        return nextSet;
+      });
       setTab(next);
       window.setTimeout(() => {
         tabSwitchLock.current = false;
@@ -400,7 +442,15 @@ export function App() {
     const onHash = () => {
       const doc = legalFromHash();
       setLegalDoc(doc);
-      if (doc) setTab("mine");
+      if (doc) {
+        setVisitedTabs((prev) => {
+          if (prev.has("mine")) return prev;
+          const next = new Set(prev);
+          next.add("mine");
+          return next;
+        });
+        setTab("mine");
+      }
     };
     onHash();
     window.addEventListener("hashchange", onHash);
@@ -624,55 +674,72 @@ export function App() {
             }}
           />
         </TabPane>
-        <TabPane visible={tab === "mine"}>
-          <ProfileScreen
-            token={token}
-            me={me}
-            onMe={(next) => setMe(next)}
-          />
-        </TabPane>
-        <TabPane visible={tab === "friends"}>
-          <LeaderboardScreen
-            token={token}
-            active={tab === "friends"}
-            activityRevision={tapSeq}
-            tapQueueClear={leaderboardTapClear}
-            onOpenMyProfile={() => onTab("mine")}
-          />
-        </TabPane>
-        <TabPane visible={tab === "rewards"}>
-          <RewardsScreen
-            token={token}
-            me={me}
-            active={tab === "rewards"}
-            pendingTaps={queueLen}
-            beforeSpend={flushClickQueue}
-            onProfile={({ coins }) =>
-              setMe((prev) =>
-                prev
-                  ? { ...prev, profile: { ...prev.profile, coins } }
-                  : prev,
-              )
-            }
-          />
-        </TabPane>
-        <TabPane visible={tab === "slots"}>
-          <SlotsScreen
-            token={token}
-            me={me}
-            active={tab === "slots"}
-            pendingTaps={queueLen}
-            beforeSpend={flushClickQueue}
-            onInGameChange={setSlotInGame}
-            onProfile={({ coins }) =>
-              setMe((prev) =>
-                prev
-                  ? { ...prev, profile: { ...prev.profile, coins } }
-                  : prev,
-              )
-            }
-          />
-        </TabPane>
+        {visitedTabs.has("mine") ? (
+          <TabPane visible={tab === "mine"}>
+            <Suspense fallback={<TabPaneFallback />}>
+              <ProfileScreen
+                token={token}
+                me={me}
+                active={tab === "mine"}
+                onMe={(next) => setMe(next)}
+              />
+            </Suspense>
+          </TabPane>
+        ) : null}
+        {visitedTabs.has("friends") ? (
+          <TabPane visible={tab === "friends"}>
+            <Suspense fallback={<TabPaneFallback />}>
+              <LeaderboardScreen
+                token={token}
+                active={tab === "friends"}
+                activityRevision={tapSeq}
+                tapQueueClear={leaderboardTapClear}
+                onOpenMyProfile={() => onTab("mine")}
+              />
+            </Suspense>
+          </TabPane>
+        ) : null}
+        {visitedTabs.has("rewards") ? (
+          <TabPane visible={tab === "rewards"}>
+            <Suspense fallback={<TabPaneFallback />}>
+              <RewardsScreen
+                token={token}
+                me={me}
+                active={tab === "rewards"}
+                pendingTaps={queueLen}
+                beforeSpend={flushClickQueue}
+                onProfile={({ coins }) =>
+                  setMe((prev) =>
+                    prev
+                      ? { ...prev, profile: { ...prev.profile, coins } }
+                      : prev,
+                  )
+                }
+              />
+            </Suspense>
+          </TabPane>
+        ) : null}
+        {SLOTS_TAB_ENABLED && visitedTabs.has("slots") ? (
+          <TabPane visible={tab === "slots"}>
+            <Suspense fallback={<TabPaneFallback />}>
+              <SlotsScreen
+                token={token}
+                me={me}
+                active={tab === "slots"}
+                pendingTaps={queueLen}
+                beforeSpend={flushClickQueue}
+                onInGameChange={setSlotInGame}
+                onProfile={({ coins }) =>
+                  setMe((prev) =>
+                    prev
+                      ? { ...prev, profile: { ...prev.profile, coins } }
+                      : prev,
+                  )
+                }
+              />
+            </Suspense>
+          </TabPane>
+        ) : null}
       </main>
 
       {!slotInGame ? <BottomNav tab={tab} onTab={onTab} /> : null}

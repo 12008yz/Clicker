@@ -421,18 +421,25 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
       { now, tx },
     );
 
+    const leaderboardDirty =
+      activityClicks > 0 || offlineEarned > 0n || autoclickEarned > 0n;
+
     return {
       profile: toGameProfile(updated, { energyMods }),
       offlineEarned: offlineEarned.toString(),
       autoclickEarned: autoclickEarned.toString(),
       showSummary,
+      leaderboardDirty,
     };
   });
 
   if (result) {
-    invalidateWeekLeaderboardCache();
+    if (result.leaderboardDirty) {
+      invalidateWeekLeaderboardCache(true);
+    }
+    const { leaderboardDirty: _lb, ...syncPayload } = result;
     return {
-      ...result,
+      ...syncPayload,
       boosts: await getActiveBoosts(userId),
     };
   }

@@ -3,9 +3,20 @@ import {
   DEFAULT_GAME_CONFIG,
   type GameConfigWeights,
 } from "@tapforge/shared";
+import type { GameConfig } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 
+const GAME_CONFIG_CACHE_TTL_MS = 60_000;
+
+let seedDone = false;
+let cachedMain: { row: GameConfig; expiresAt: number } | null = null;
+
+export function invalidateGameConfigCache(): void {
+  cachedMain = null;
+}
+
 export async function ensureGameConfigSeeded(): Promise<void> {
+  if (seedDone) return;
   await prisma.gameConfig.upsert({
     where: { id: "main" },
     create: {
@@ -19,16 +30,26 @@ export async function ensureGameConfigSeeded(): Promise<void> {
     },
     update: {},
   });
+  seedDone = true;
+}
+
+async function loadGameConfigRowCached(): Promise<GameConfig> {
+  await ensureGameConfigSeeded();
+  const now = Date.now();
+  if (cachedMain && cachedMain.expiresAt > now) {
+    return cachedMain.row;
+  }
+  const row = await prisma.gameConfig.findUniqueOrThrow({ where: { id: "main" } });
+  cachedMain = { row, expiresAt: now + GAME_CONFIG_CACHE_TTL_MS };
+  return row;
 }
 
 export async function loadGameConfigRow() {
-  await ensureGameConfigSeeded();
-  return prisma.gameConfig.findUniqueOrThrow({ where: { id: "main" } });
+  return loadGameConfigRowCached();
 }
 
 export async function loadGameConfigWeights(): Promise<GameConfigWeights> {
-  await ensureGameConfigSeeded();
-  const row = await prisma.gameConfig.findUniqueOrThrow({ where: { id: "main" } });
+  const row = await loadGameConfigRowCached();
   return {
     wClicks: row.wClicks,
     wQuests: row.wQuests,
