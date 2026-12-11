@@ -46,7 +46,10 @@ export async function compressBroadcastImageFile(file: File): Promise<File> {
     quality -= 0.06;
   }
 
-  if (!blob) return file;
+  if (!blob) {
+    if (file.size <= TARGET_BYTES) return file;
+    throw new Error("compress_failed");
+  }
 
   const baseName = file.name.replace(/\.[^.]+$/, "") || "broadcast";
   return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });

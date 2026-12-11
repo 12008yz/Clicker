@@ -179,16 +179,29 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
           reader.onerror = () => reject(reader.error ?? new Error("read_failed"));
           reader.readAsDataURL(prepared);
         });
+        if (dataUrl.length > 5_900_000) {
+          setLog(
+            "Даже после сжатия файл слишком большой — выбери другое фото или меньшее разрешение.",
+          );
+          return;
+        }
         const up = await uploadAdminBroadcastImage(token, dataUrl);
         setCustomPhotoUrl("");
         setPhotoUrl(up.url);
         setWithPhoto(true);
       } catch (e) {
         const msg = e instanceof Error ? e.message : "Не загрузилось";
-        if (msg.toLowerCase().includes("too large")) {
+        const low = msg.toLowerCase();
+        if (
+          low.includes("too large") ||
+          msg === "image_too_large" ||
+          msg.includes("invalid_body")
+        ) {
           setLog(
-            "Сервер отклонил размер (нужен деплой с лимитом 8 МБ) — фото уже сжато, попробуй ещё раз после обновления API.",
+            "Файл слишком большой для загрузки — выбери другое фото; на сервере должен быть обновлённый API (лимит 8 МБ).",
           );
+        } else if (msg === "compress_failed" || msg === "read_failed") {
+          setLog("Не удалось обработать картинку — попробуй JPG/PNG поменьше.");
         } else {
           setLog(msg);
         }
