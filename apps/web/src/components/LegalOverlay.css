@@ -57,3 +57,8 @@
   line-height: 1.45;
   color: var(--text);
 }
+
+.legal-overlay__link {
+  color: var(--accent-bright);
+  word-break: break-all;
+}

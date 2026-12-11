@@ -55,7 +55,23 @@ export function LegalOverlay({ docId, onClose }: Props) {
         </header>
         <div className="legal-overlay__body">
           {doc.paragraphs.map((p, i) => (
-            <p key={i}>{p}</p>
+            <p key={i}>
+              {p.split(/(https:\/\/[^\s]+)/g).map((part, j) =>
+                part.startsWith("https://") ? (
+                  <a
+                    key={j}
+                    href={part}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="legal-overlay__link"
+                  >
+                    {part}
+                  </a>
+                ) : (
+                  part
+                ),
+              )}
+            </p>
           ))}
         </div>
       </div>
