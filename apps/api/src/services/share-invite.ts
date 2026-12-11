@@ -53,7 +53,9 @@ export async function createInvitePreparedMessage(
     throw new ShareInviteConfigError("user_not_found", "Пользователь не найден.");
   }
 
-  const { webAppUrl } = await getReferralLink(userId);
+  const { botStartUrl, webAppUrl } = await getReferralLink(userId);
+  // В prepared inline / shareMessage кнопка web_app даёт BUTTON_TYPE_INVALID — только url.
+  const playButtonUrl = botStartUrl ?? webAppUrl;
   const caption =
     `🎁 <b>${APP_NAME}</b> — кликай, качай уровень, награды за активность.\n` +
     `👇 Жми «Играть»`;
@@ -72,7 +74,7 @@ export async function createInvitePreparedMessage(
         [
           {
             text: "Играть",
-            web_app: { url: webAppUrl },
+            url: playButtonUrl,
           },
         ],
       ],
