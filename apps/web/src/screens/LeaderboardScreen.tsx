@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type {
-  ClanLeaderboardResponse,
-  LeaderboardPeriod,
-  LeaderboardWeekEntry,
-  LeaderboardWeekResponse,
+import {
+  leaderboardPrizesEnabled,
+  type ClanLeaderboardResponse,
+  type LeaderboardPeriod,
+  type LeaderboardWeekEntry,
+  type LeaderboardWeekResponse,
 } from "@tapforge/shared";
 import { fetchClanLeaderboard, fetchLeaderboard } from "../api";
 import { PlayerProfileSheet } from "../components/profile/PlayerProfileSheet";
@@ -113,7 +114,10 @@ export function LeaderboardScreen({
 
   const openPlayer = (userId: string) => setSelectedUserId(userId);
 
-  if (loading) {
+  const refreshing = loading && data != null;
+  const prizesEnabled = leaderboardPrizesEnabled(period);
+
+  if (loading && !data) {
     return <p className="muted center">Загрузка топа…</p>;
   }
 
@@ -124,13 +128,19 @@ export function LeaderboardScreen({
   if (!data) return null;
 
   const f = data.formula;
-  const activePeriod = data.period ?? period;
-  const prizesEnabled = data.prizesEnabled ?? activePeriod !== "all";
+  const dataMatchesPeriod = (data.period ?? "week") === period;
+  const showStale = refreshing || (!error && !dataMatchesPeriod);
   const rest = data.entries.filter((e) => e.rank > 3);
   return (
-    <div className="leaderboard-screen">
+    <div
+      className={`leaderboard-screen${
+        showStale ? " leaderboard-screen--refreshing" : ""
+      }`}
+    >
       <header className="leaderboard-screen__head">
-        <h2 className="screen-title">{PERIOD_TITLE[activePeriod]}</h2>
+        <h2 className="screen-title leaderboard-screen__title">
+          {PERIOD_TITLE[period]}
+        </h2>
         <div
           className="leaderboard-period-tabs"
           role="tablist"
@@ -141,9 +151,9 @@ export function LeaderboardScreen({
               key={tab.id}
               type="button"
               role="tab"
-              aria-selected={activePeriod === tab.id}
+              aria-selected={period === tab.id}
               className={`leaderboard-period-tabs__btn${
-                activePeriod === tab.id ? " is-on" : ""
+                period === tab.id ? " is-on" : ""
               }`}
               onClick={() => setPeriod(tab.id)}
             >
@@ -151,99 +161,114 @@ export function LeaderboardScreen({
             </button>
           ))}
         </div>
+        {error && data ? (
+          <p className="leaderboard-screen__refresh-error error small">
+            {error}
+          </p>
+        ) : null}
         {data.me ? (
           <LeaderboardMeCard
             me={data.me}
-            period={activePeriod}
-            prizesEnabled={prizesEnabled}
+            period={period}
+            prizesEnabled={
+              dataMatchesPeriod ? data.prizesEnabled : prizesEnabled
+            }
           />
         ) : null}
       </header>
 
-      {prizesEnabled ? (
-        <div className="leaderboard-prize">
-          <span className="leaderboard-prize__icon" aria-hidden>
-            🎁
-          </span>
-          <p className="leaderboard-prize__text">
-            <strong className="leaderboard-prize__accent">Топ‑3</strong>{" "}
-            {activePeriod === "month"
-              ? "в конце месяца"
-              : "в конце недели"}{" "}
-            — подарок из витрины: Stars, бонус в лавке или подарок Telegram.
+      <div
+        className="leaderboard-screen__body"
+        aria-busy={showStale}
+        key={dataMatchesPeriod && !refreshing ? period : undefined}
+      >
+        {prizesEnabled ? (
+          <div className="leaderboard-prize leaderboard-screen__swap">
+            <span className="leaderboard-prize__icon" aria-hidden>
+              🎁
+            </span>
+            <p className="leaderboard-prize__text">
+              <strong className="leaderboard-prize__accent">Топ‑3</strong>{" "}
+              {period === "month" ? "в конце месяца" : "в конце недели"} — подарок
+              из витрины: Stars, бонус в лавке или подарок Telegram.
+            </p>
+          </div>
+        ) : (
+          <p className="leaderboard-alltime-note muted small leaderboard-screen__swap">
+            Подарки разыгрываются только в топе недели и месяца. Здесь — общий
+            рейтинг за всё время.
           </p>
-        </div>
-      ) : (
-        <p className="leaderboard-alltime-note muted small">
-          Подарки разыгрываются только в топе недели и месяца. Здесь — общий
-          рейтинг за всё время.
-        </p>
-      )}
+        )}
 
-      {data.entries.length === 0 ? (
-        <p className="muted center">Пока пусто. Тапай — место само прилетит.</p>
-      ) : (
-        <>
-          <WeeklyPodium entries={data.entries} onPlayerClick={openPlayer} />
-          {rest.length > 0 && (
-            <>
-              <h3 className="leaderboard-rest__title">Дальше в рейтинге</h3>
+        {data.entries.length === 0 ? (
+          <p className="muted center">Пока пусто. Тапай — место само прилетит.</p>
+        ) : (
+          <>
+            <WeeklyPodium entries={data.entries} onPlayerClick={openPlayer} />
+            {rest.length > 0 && (
+              <>
+                <h3 className="leaderboard-rest__title">Дальше в рейтинге</h3>
+                <ul className="leaderboard-list">
+                  {rest.map((e) => (
+                    <LeaderboardRow
+                      key={e.userId}
+                      entry={e}
+                      onOpen={() => openPlayer(e.userId)}
+                    />
+                  ))}
+                </ul>
+              </>
+            )}
+          </>
+        )}
+
+        <details className="leaderboard-formula muted small">
+          <summary>Как считается активность</summary>
+          <ul>
+            <li>Клики × {f.wClicks}</li>
+            <li>Очки квестов × {f.wQuests}</li>
+            <li>Серия дней (до {f.streakCap}) × {f.wStreak}</li>
+            <li>
+              Комбо-тиеры {COMBO_PERIOD_LABEL[period]} × {f.wCombo}
+            </li>
+          </ul>
+          {f.note ? <p className="leaderboard-formula__note">{f.note}</p> : null}
+        </details>
+
+        {clanData && period === "week" && dataMatchesPeriod && (
+          <section className="leaderboard-clans">
+            <h3>Топ кланов</h3>
+            {clanData.myClan && (
+              <p className="leaderboard-screen__me">
+                Твой клан:{" "}
+                <strong>
+                  {clanData.myClan.score.toLocaleString("ru-RU")}
+                </strong>
+                {clanData.myClan.rank != null
+                  ? ` · ${clanData.myClan.rank} место`
+                  : ""}
+              </p>
+            )}
+            {clanData.entries.length === 0 ? (
+              <p className="muted small">
+                Кланов с активностью за неделю пока нет.
+              </p>
+            ) : (
               <ul className="leaderboard-list">
-                {rest.map((e) => (
-                  <LeaderboardRow
-                    key={e.userId}
-                    entry={e}
-                    onOpen={() => openPlayer(e.userId)}
-                  />
+                {clanData.entries.map((c) => (
+                  <li key={c.clanId} className="leaderboard-row">
+                    <span className="leaderboard-row__rank">{c.rank}</span>
+                    <span className="leaderboard-row__name">{c.title}</span>
+                    <span className="leaderboard-row__score">
+                      {c.score.toLocaleString("ru-RU")}
+                    </span>
+                  </li>
                 ))}
               </ul>
-            </>
-          )}
-        </>
-      )}
-
-      <details className="leaderboard-formula muted small">
-        <summary>Как считается активность</summary>
-        <ul>
-          <li>Клики × {f.wClicks}</li>
-          <li>Очки квестов × {f.wQuests}</li>
-          <li>Серия дней (до {f.streakCap}) × {f.wStreak}</li>
-          <li>
-            Комбо-тиеры {COMBO_PERIOD_LABEL[activePeriod]} × {f.wCombo}
-          </li>
-        </ul>
-        {f.note ? <p className="leaderboard-formula__note">{f.note}</p> : null}
-      </details>
-
-      {clanData && activePeriod === "week" && (
-        <section className="leaderboard-clans">
-          <h3>Топ кланов</h3>
-          {clanData.myClan && (
-            <p className="leaderboard-screen__me">
-              Твой клан:{" "}
-              <strong>{clanData.myClan.score.toLocaleString("ru-RU")}</strong>
-              {clanData.myClan.rank != null
-                ? ` · ${clanData.myClan.rank} место`
-                : ""}
-            </p>
-          )}
-          {clanData.entries.length === 0 ? (
-            <p className="muted small">Кланов с активностью за неделю пока нет.</p>
-          ) : (
-            <ul className="leaderboard-list">
-              {clanData.entries.map((c) => (
-                <li key={c.clanId} className="leaderboard-row">
-                  <span className="leaderboard-row__rank">{c.rank}</span>
-                  <span className="leaderboard-row__name">{c.title}</span>
-                  <span className="leaderboard-row__score">
-                    {c.score.toLocaleString("ru-RU")}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+            )}
+          </section>
+        )}
+      </div>
 
       <PlayerProfileSheet
         token={token}

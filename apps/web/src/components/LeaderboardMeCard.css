@@ -2,6 +2,7 @@
   position: relative;
   margin-top: 12px;
   padding: 14px 16px 16px;
+  transition: opacity 0.28s ease;
   border-radius: var(--radius-xl);
   background: var(--game-panel-bg-raised);
   border: 1px solid var(--home-card-outline);
