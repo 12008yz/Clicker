@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import type { LegalDocId, LootReward } from "@tapforge/shared";
+import { isLegalDocId, type LegalDocId, type LootReward } from "@tapforge/shared";
 import {
   buildCaseRouletteSequence,
   LOOT_CASE_STANDARD_ID,
@@ -85,9 +85,10 @@ function authErrorMessage(code: string | null): string {
 }
 
 function legalFromHash(): LegalDocId | null {
-  if (window.location.hash === "#legal/privacy") return "privacy";
-  if (window.location.hash === "#legal/terms") return "terms";
-  return null;
+  const match = window.location.hash.match(/^#legal\/([a-z]+)$/);
+  if (!match) return null;
+  const id = match[1];
+  return isLegalDocId(id) ? id : null;
 }
 
 export function App() {

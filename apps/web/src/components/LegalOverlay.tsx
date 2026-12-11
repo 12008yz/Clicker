@@ -54,8 +54,8 @@ export function LegalOverlay({ docId, onClose }: Props) {
           </button>
         </header>
         <div className="legal-overlay__body">
-          {doc.paragraphs.map((p) => (
-            <p key={p.slice(0, 32)}>{p}</p>
+          {doc.paragraphs.map((p, i) => (
+            <p key={i}>{p}</p>
           ))}
         </div>
       </div>

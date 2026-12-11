@@ -18,9 +18,12 @@ import type {
 } from "@tapforge/shared";
 import {
   buildCaseRouletteSequence,
+  LEGAL_DOC_IDS,
+  LEGAL_DOC_LABELS,
   LOOT_CASE_STANDARD_ID,
   rankForLevel,
   streakFireTier,
+  type LegalDocId,
 } from "@tapforge/shared";
 import {
   claimChest,
@@ -288,7 +291,7 @@ export function ProfileScreen({ token, me, onMe, active = true }: Props) {
     }
   };
 
-  const openLegal = (kind: "privacy" | "terms") => {
+  const openLegal = (kind: LegalDocId) => {
     setSheet(null);
     window.location.hash = `#legal/${kind}`;
   };
@@ -473,16 +476,14 @@ export function ProfileScreen({ token, me, onMe, active = true }: Props) {
               hint="Без вывода, только игра"
               onClick={() => setSheet("about")}
             />
-            <ProfileMenuRow
-              icon={<ShieldIcon />}
-              label="Конфиденциальность"
-              onClick={() => openLegal("privacy")}
-            />
-            <ProfileMenuRow
-              icon={<BookIcon />}
-              label="Пользовательское соглашение"
-              onClick={() => openLegal("terms")}
-            />
+            {LEGAL_DOC_IDS.map((docId) => (
+              <ProfileMenuRow
+                key={docId}
+                icon={docId === "privacy" ? <ShieldIcon /> : <BookIcon />}
+                label={LEGAL_DOC_LABELS[docId]}
+                onClick={() => openLegal(docId)}
+              />
+            ))}
           </ProfileMenuSection>
         </div>
       </div>
@@ -717,12 +718,16 @@ export function ProfileScreen({ token, me, onMe, active = true }: Props) {
           в «Вывод» — доставим в Telegram, обычно быстрее, максимум 12 часов.
         </p>
         <div className="profile-sheet__legal-actions">
-          <button type="button" className="btn-ghost" onClick={() => openLegal("privacy")}>
-            Конфиденциальность
-          </button>
-          <button type="button" className="btn-ghost" onClick={() => openLegal("terms")}>
-            Пользовательское соглашение
-          </button>
+          {LEGAL_DOC_IDS.map((docId) => (
+            <button
+              key={docId}
+              type="button"
+              className="btn-ghost"
+              onClick={() => openLegal(docId)}
+            >
+              {LEGAL_DOC_LABELS[docId]}
+            </button>
+          ))}
         </div>
         </div>
       </ProfileSheet>
