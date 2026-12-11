@@ -5,6 +5,43 @@ import {
   rollReferralCase,
   settleReferralTapCommission,
 } from "./referral-reward.js";
+import { refereeEligibleForNewReferral } from "./referral.js";
+
+describe("refereeEligibleForNewReferral", () => {
+  const fresh = {
+    totalClicks: 0,
+    streakDays: 0,
+    coins: 0n,
+    diamonds: 0n,
+    lastActiveAt: null,
+  };
+
+  it("allows brand-new profile", () => {
+    assert.equal(refereeEligibleForNewReferral(fresh), true);
+  });
+
+  it("rejects played accounts", () => {
+    assert.equal(
+      refereeEligibleForNewReferral({ ...fresh, streakDays: 2 }),
+      false,
+    );
+    assert.equal(
+      refereeEligibleForNewReferral({ ...fresh, totalClicks: 1 }),
+      false,
+    );
+    assert.equal(
+      refereeEligibleForNewReferral({ ...fresh, coins: 10n }),
+      false,
+    );
+    assert.equal(
+      refereeEligibleForNewReferral({
+        ...fresh,
+        lastActiveAt: new Date("2026-01-01"),
+      }),
+      false,
+    );
+  });
+});
 
 describe("referral case", () => {
   it("has no coin drops", () => {

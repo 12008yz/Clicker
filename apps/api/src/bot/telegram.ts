@@ -2,6 +2,7 @@ import { GrammyError, HttpError, type Bot } from "grammy";
 import { InlineKeyboard } from "grammy";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
+import { isReferralStartParam } from "../services/start-param.js";
 import {
   fulfillPurchase,
   isPurchasePendingQuick,
@@ -100,7 +101,9 @@ export function registerBotHandlers(bot: Bot, log?: BotLog): void {
         update: {
           username: from.username ?? null,
           firstName: from.first_name ?? null,
-          ...(payload ? { pendingStartParam: payload } : {}),
+          ...(payload && !isReferralStartParam(payload)
+            ? { pendingStartParam: payload }
+            : {}),
           comboAnomalyHits: 0,
           fraudSuspect: false,
         },

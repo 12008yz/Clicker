@@ -4,6 +4,7 @@ import {
   REFERRAL_REWARDS_MAX_PER_MONTH,
   REFERRAL_START_PREFIX,
   REFERRAL_TAP_COMMISSION_RATE,
+  refereeEligibleForNewReferral,
   type ReferralInviteStatus,
   type ReferralLinkResponse,
   type ReferralMeResponse,
@@ -15,7 +16,7 @@ import { parseClanChatKey, parseReferrerId } from "./start-param.js";
 import { getPendingReferralCase } from "./referral-case.js";
 
 const REFERRAL_HINT =
-  "Приведи друга: когда он соберёт серию 3 дня — вы оба получите призовой кейс. Плюс 0,2% с его тапов вам навсегда.";
+  "Приведи нового игрока: когда он соберёт серию 3 дня — вы оба получите призовой кейс. Плюс 0,2% с его тапов вам навсегда. Уже играющие по ссылке не засчитываются.";
 
 function refereeDisplayName(user: {
   firstName: string | null;
@@ -112,17 +113,23 @@ export async function tryBindReferralFromPending(
   });
   if (existing) return false;
 
+  const profile = await prisma.profile.findUnique({
+    where: { userId: refereeId },
+    select: {
+      streakDays: true,
+      totalClicks: true,
+      coins: true,
+      diamonds: true,
+      lastActiveAt: true,
+    },
+  });
+  if (!profile || !refereeEligibleForNewReferral(profile)) return false;
+
   try {
     await prisma.referral.create({
       data: { referrerId, refereeId },
     });
-    const profile = await prisma.profile.findUnique({
-      where: { userId: refereeId },
-      select: { streakDays: true },
-    });
-    if (profile) {
-      await tryRewardReferrerForReferee(refereeId, profile.streakDays);
-    }
+    await tryRewardReferrerForReferee(refereeId, profile.streakDays);
     return true;
   } catch {
     return false;

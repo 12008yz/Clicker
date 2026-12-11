@@ -10,6 +10,27 @@ export const REFERRAL_REWARD_COSMETIC_ID = "frame_referral";
 
 export const REFERRAL_REWARD_CASE_LABEL = "Призовой кейс друзьям";
 
+/** Снимок профиля при первой привязке ref_* — только «чистый» новичок. */
+export type ReferralRefereeBindSnapshot = {
+  totalClicks: number;
+  streakDays: number;
+  coins: bigint;
+  diamonds: bigint;
+  /** Уже заходил в игру — не новичок по рефералке. */
+  lastActiveAt: Date | null;
+};
+
+export function refereeEligibleForNewReferral(
+  profile: ReferralRefereeBindSnapshot,
+): boolean {
+  if (profile.lastActiveAt) return false;
+  if (profile.totalClicks > 0) return false;
+  if (profile.streakDays > 0) return false;
+  if (profile.coins > 0n) return false;
+  if (profile.diamonds > 0n) return false;
+  return true;
+}
+
 export type ReferralLinkResponse = {
   startParam: string;
   botStartUrl: string | null;

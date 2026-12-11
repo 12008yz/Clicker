@@ -12,6 +12,7 @@ import { getChestStatus } from "./chest.js";
 import { isDoubleDayActive } from "./game-config-runtime.js";
 import { recordDailyLogin } from "./quests.js";
 import { processPendingStartParam } from "./referral.js";
+import { isReferralStartParam } from "./start-param.js";
 import { isAppAdminTelegramId } from "./app-admin.js";
 import { signupMilestoneStatus } from "./signup-milestone.js";
 
@@ -119,7 +120,10 @@ export async function upsertUserFromTelegram(
       username: tg.username ?? null,
       firstName: tg.first_name ?? null,
       ...(photoUrl ? { photoUrl } : {}),
-      ...(startParam !== null ? { pendingStartParam: startParam } : {}),
+      // ref_* только при первом создании аккаунта; иначе старые игроки попадают в referrals
+      ...(startParam !== null && !isReferralStartParam(startParam)
+        ? { pendingStartParam: startParam }
+        : {}),
     },
     include: { profile: true },
   });
