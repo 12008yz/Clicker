@@ -40,8 +40,12 @@ import { startWeeklyCron } from "./jobs/weekly-cron.js";
 import { prisma } from "./lib/prisma.js";
 import { redis } from "./lib/redis.js";
 
+/** Рассылка: JSON с dataUrl (base64) до ~5.5 МБ при файле 4 МБ. */
+const BODY_LIMIT_BYTES = 8 * 1024 * 1024;
+
 const app = Fastify({
   logger: { level: env.LOG_LEVEL },
+  bodyLimit: BODY_LIMIT_BYTES,
 });
 
 await app.register(compress, {

@@ -7,6 +7,7 @@ import {
   type AdminMessageButtonRow,
   type AdminMessagingStats,
 } from "../../api";
+import { compressBroadcastImageFile } from "../../lib/compressBroadcastImage";
 import "./AdminBroadcastPanel.css";
 
 type Props = {
@@ -160,30 +161,41 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
 
   const onPickPhoto = (file: File | undefined) => {
     if (!file || !file.type.startsWith("image/")) return;
-    if (file.size > 4 * 1024 * 1024) {
-      setLog("Картинка больше 4 МБ — сожми или выбери другую");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      void (async () => {
-        const dataUrl = reader.result;
-        if (typeof dataUrl !== "string") return;
-        setPhotoUploadBusy(true);
-        setLog(null);
-        try {
-          const up = await uploadAdminBroadcastImage(token, dataUrl);
-          setCustomPhotoUrl("");
-          setPhotoUrl(up.url);
-          setWithPhoto(true);
-        } catch (e) {
-          setLog(e instanceof Error ? e.message : "Не загрузилось");
-        } finally {
-          setPhotoUploadBusy(false);
+    void (async () => {
+      setPhotoUploadBusy(true);
+      setLog(null);
+      try {
+        const prepared = await compressBroadcastImageFile(file);
+        if (prepared.size > 4 * 1024 * 1024) {
+          setLog("Картинка больше 4 МБ — выбери другое фото или меньшее разрешение");
+          return;
         }
-      })();
-    };
-    reader.readAsDataURL(file);
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === "string") resolve(reader.result);
+            else reject(new Error("read_failed"));
+          };
+          reader.onerror = () => reject(reader.error ?? new Error("read_failed"));
+          reader.readAsDataURL(prepared);
+        });
+        const up = await uploadAdminBroadcastImage(token, dataUrl);
+        setCustomPhotoUrl("");
+        setPhotoUrl(up.url);
+        setWithPhoto(true);
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : "Не загрузилось";
+        if (msg.toLowerCase().includes("too large")) {
+          setLog(
+            "Сервер отклонил размер (нужен деплой с лимитом 8 МБ) — фото уже сжато, попробуй ещё раз после обновления API.",
+          );
+        } else {
+          setLog(msg);
+        }
+      } finally {
+        setPhotoUploadBusy(false);
+      }
+    })();
   };
 
   const onSend = async () => {
@@ -378,7 +390,8 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
                 </label>
               </div>
               <p className="muted small admin-broadcast__hint">
-                JPG/PNG до 4 МБ. С картинкой — до 1024 символов в тексте.
+                Фото с телефона сожмётся автоматически (до 4 МБ). С картинкой — до
+                1024 символов в тексте.
                 {text.length > 900 && withPhoto
                   ? ` Сейчас: ${text.length}`
                   : ""}
