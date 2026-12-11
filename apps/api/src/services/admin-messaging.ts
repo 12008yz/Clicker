@@ -6,6 +6,7 @@ import {
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import {
+  isHostedBroadcastMediaUrl,
   photoInputForTelegram,
   resolveBroadcastCardUrl,
 } from "./admin-broadcast-media.js";
@@ -86,7 +87,10 @@ async function sendPhotoToChat(
     reply_markup: keyboard,
   };
 
-  if (photoUrl.startsWith("https://")) {
+  const tryTelegramUrlFetch =
+    photoUrl.startsWith("https://") && !isHostedBroadcastMediaUrl(photoUrl);
+
+  if (tryTelegramUrlFetch) {
     try {
       await bot.api.sendPhoto(chatId, photoUrl, opts);
       return;

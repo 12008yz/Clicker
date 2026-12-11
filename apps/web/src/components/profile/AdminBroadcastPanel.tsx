@@ -81,9 +81,6 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
         const s = await fetchAdminMessagingStats(token);
         setStats(s);
         setWebAppUrl(s.webAppUrl);
-        if (s.broadcastCardUrl) {
-          setPhotoUrl(s.broadcastCardUrl);
-        }
         setText(
           "<b>TapForge обновился</b>\n\nНовый дизайн — заходи в игру: слоты, колесо, кейсы.",
         );
@@ -154,12 +151,12 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
     }
   };
 
-  const effectivePhotoUrl =
-    withPhoto && photoUrl
-      ? photoUrl
-      : withPhoto && customPhotoUrl.trim().startsWith("https://")
-        ? customPhotoUrl.trim()
-        : undefined;
+  const effectivePhotoUrl = (() => {
+    if (!withPhoto) return undefined;
+    const custom = customPhotoUrl.trim();
+    if (custom.startsWith("https://")) return custom;
+    return photoUrl ?? undefined;
+  })();
 
   const onPickPhoto = (file: File | undefined) => {
     if (!file || !file.type.startsWith("image/")) return;
@@ -176,6 +173,7 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
         setLog(null);
         try {
           const up = await uploadAdminBroadcastImage(token, dataUrl);
+          setCustomPhotoUrl("");
           setPhotoUrl(up.url);
           setWithPhoto(true);
         } catch (e) {
@@ -191,6 +189,13 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
   const onSend = async () => {
     const trimmed = text.trim();
     if (!trimmed) return;
+
+    if (withPhoto && !effectivePhotoUrl) {
+      setLog(
+        "Включена картинка, но файл не выбран — «Своё фото», «Карточка TapForge» или ссылка HTTPS.",
+      );
+      return;
+    }
 
     if (withPhoto && effectivePhotoUrl && trimmed.length > 1024) {
       setLog("С картинкой текст до 1024 символов — сократи текст");
@@ -349,7 +354,10 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
                   <button
                     type="button"
                     className="admin-broadcast__mini-btn"
-                    onClick={() => setPhotoUrl(stats.broadcastCardUrl)}
+                    onClick={() => {
+                      setCustomPhotoUrl("");
+                      setPhotoUrl(stats.broadcastCardUrl);
+                    }}
                   >
                     Карточка TapForge
                   </button>
@@ -361,7 +369,11 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
                     accept="image/jpeg,image/png,image/webp"
                     hidden
                     disabled={photoUploadBusy}
-                    onChange={(e) => onPickPhoto(e.target.files?.[0])}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      onPickPhoto(file);
+                      e.target.value = "";
+                    }}
                   />
                 </label>
               </div>
@@ -472,7 +484,12 @@ export function AdminBroadcastPanel({ token, myTelegramId }: Props) {
               id="admin-photo-url"
               className="admin-broadcast__input"
               value={customPhotoUrl}
-              onChange={(e) => setCustomPhotoUrl(e.target.value)}
+              onChange={(e) => {
+                setCustomPhotoUrl(e.target.value);
+                if (e.target.value.trim().startsWith("https://")) {
+                  setPhotoUrl(null);
+                }
+              }}
               placeholder="https://..."
             />
           </div>

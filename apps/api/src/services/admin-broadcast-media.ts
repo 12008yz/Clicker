@@ -42,6 +42,12 @@ export function publicMediaUrl(filename: string): string {
   return `${base}/broadcast-media/${filename}`;
 }
 
+/** Загруженное админом фото — шлём байтами с диска, а не URL (иначе Telegram может взять не тот кеш). */
+export function isHostedBroadcastMediaUrl(photoUrl: string): boolean {
+  const apiBase = env.PUBLIC_API_URL.replace(/\/$/, "");
+  return photoUrl.startsWith(`${apiBase}/broadcast-media/`);
+}
+
 export async function saveBroadcastUpload(
   dataUrl: string,
 ): Promise<{ url: string; filename: string }> {
