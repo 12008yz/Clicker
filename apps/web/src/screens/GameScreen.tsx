@@ -25,6 +25,7 @@ import type { TapFloat } from "../hooks/useTapBurst";
 import { comboTapChipCssVars } from "../hooks/useComboDisplay";
 import type { Tab } from "../components/BottomNav";
 import { rankLabel } from "../lib/rankLabel";
+import { fetchOnlinePlayers } from "../api";
 import "./GameScreen.css";
 
 const LOBBY_GAMES: readonly {
@@ -135,6 +136,7 @@ export function GameScreen({
 }: Props) {
   const [slide, setSlide] = useState(0);
   const [boostNudge, setBoostNudge] = useState(false);
+  const [onlineNow, setOnlineNow] = useState<number | null>(null);
   const rank = rankForLevel(me.profile.level);
   const hasAutoclick = me.boosts.some((b) => b.sku === "autoclick_2h");
   const coinStack = coinEarnStackMult(me.doubleDayActive, me.boosts);
@@ -172,6 +174,26 @@ export function GameScreen({
     return () => window.clearTimeout(id);
   }, [boostNudge]);
 
+  useEffect(() => {
+    if (!active) return;
+    let cancelled = false;
+    const refresh = () => {
+      void fetchOnlinePlayers()
+        .then((data) => {
+          if (!cancelled) setOnlineNow(data.online);
+        })
+        .catch(() => {
+          /* keep last value */
+        });
+    };
+    refresh();
+    const id = window.setInterval(refresh, 25_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [active]);
+
   const pulseBoostHint = () => {
     setBoostNudge(false);
     window.requestAnimationFrame(() => setBoostNudge(true));
@@ -200,16 +222,18 @@ export function GameScreen({
         <h1 className="casino-home__title">Главная</h1>
         <div className="casino-home__head-aside">
           <div className="casino-home__live-row">
-            <span className="casino-home__live-badge">
-              <span className="casino-home__live-dot" aria-hidden />
-              Live
-            </span>
+            <p className="casino-home__online" aria-live="polite">
+              Сейчас в приложении:{" "}
+              <strong>
+                {onlineNow != null ? onlineNow.toLocaleString("ru-RU") : "…"}
+              </strong>
+            </p>
             <div className="casino-home__badges-inline">
               {me.doubleDayActive && (
                 <span className="casino-pill casino-pill--gold">×2 день</span>
               )}
               {me.profile.streakDays > 0 && (
-                <span className="casino-pill">🔥 {me.profile.streakDays}</span>
+                <span className="casino-pill">{me.profile.streakDays} дн.</span>
               )}
             </div>
           </div>

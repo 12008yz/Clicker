@@ -43,6 +43,7 @@ import { invalidateWeekLeaderboardCache } from "./leaderboard.js";
 import { recordQuestActivity } from "./quests.js";
 import { addSeasonXpFromCoins } from "./season.js";
 import { tryGrantSignupMilestoneBonus } from "./signup-milestone.js";
+import { touchOnlinePresence } from "./presence.js";
 import {
   attributeMultBoostEarned,
   attributeSyncBoostEarnings,
@@ -259,6 +260,8 @@ export async function processClick(
     await tryUpdateStreakDay(userId);
   }
 
+  void touchOnlinePresence(userId);
+
   const { activityClicks: _ac, ...clickResponse } = result;
 
   const streakRow = await prisma.profile.findUnique({
@@ -437,6 +440,7 @@ export async function processSync(userId: string): Promise<SyncResponse | null> 
     if (result.leaderboardDirty) {
       invalidateWeekLeaderboardCache(true);
     }
+    void touchOnlinePresence(userId);
     const { leaderboardDirty: _lb, ...syncPayload } = result;
     return {
       ...syncPayload,

@@ -56,6 +56,36 @@
   height: 70%;
   background: radial-gradient(circle, rgba(255, 190, 70, 0.12) 0%, transparent 65%);
   pointer-events: none;
+  transition: box-shadow 0.35s ease, background 0.35s ease;
+}
+
+.profile-page__vip--fire-1 .profile-page__vip-glow {
+  background: radial-gradient(circle, rgba(255, 140, 60, 0.22) 0%, transparent 68%);
+  box-shadow: 0 0 36px rgba(255, 120, 40, 0.35);
+}
+
+.profile-page__vip--fire-2 .profile-page__vip-glow {
+  background: radial-gradient(circle, rgba(255, 110, 45, 0.28) 0%, transparent 68%);
+  box-shadow: 0 0 44px rgba(255, 90, 30, 0.42);
+}
+
+.profile-page__vip--fire-3 .profile-page__vip-glow,
+.profile-page__vip--fire-4 .profile-page__vip-glow {
+  background: radial-gradient(circle, rgba(255, 80, 30, 0.34) 0%, transparent 65%);
+  box-shadow: 0 0 52px rgba(255, 60, 20, 0.5);
+}
+
+.profile-page__vip--fire-1 {
+  border-color: rgba(255, 150, 80, 0.28);
+}
+
+.profile-page__vip--fire-2 {
+  border-color: rgba(255, 120, 60, 0.35);
+}
+
+.profile-page__vip--fire-3,
+.profile-page__vip--fire-4 {
+  border-color: rgba(255, 90, 40, 0.42);
 }
 
 .profile-page__vip--frame-frame_bronze {

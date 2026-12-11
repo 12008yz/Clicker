@@ -4,6 +4,7 @@ import { CLICK_BATCH_MAX, CLICK_BATCH_MIN } from "@tapforge/shared";
 import { requireUser } from "../middleware/auth.js";
 import { processClick, processSync } from "../services/game.js";
 import { claimChest } from "../services/chest.js";
+import { getOnlinePlayerCount } from "../services/presence.js";
 import { RateLimitUnavailable } from "../services/rate-limit.js";
 
 const clickBody = z.object({
@@ -11,6 +12,10 @@ const clickBody = z.object({
 });
 
 export async function gameRoutes(app: FastifyInstance) {
+  app.get("/game/online", async () => ({
+    online: await getOnlinePlayerCount(),
+  }));
+
   app.post("/game/click", async (request, reply) => {
     const userId = await requireUser(request, reply);
     if (!userId) return;

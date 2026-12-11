@@ -122,4 +122,5 @@ export * from "./player.js";
 export * from "./gold-packs.js";
 export * from "./slot.js";
 export * from "./signup-milestone.js";
+export * from "./presence.js";
 export * from "./admin-vouchers.js";

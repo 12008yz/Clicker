@@ -201,6 +201,12 @@ export async function postClick(token: string, count = 1): Promise<ClickResponse
   });
 }
 
+export async function fetchOnlinePlayers(): Promise<
+  import("@tapforge/shared").OnlinePlayersResponse
+> {
+  return api("/game/online");
+}
+
 export async function postSync(token: string): Promise<SyncResponse> {
   return api<SyncResponse>("/game/sync", {
     method: "POST",

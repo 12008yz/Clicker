@@ -29,37 +29,19 @@
   gap: 8px;
 }
 
-.casino-home__live-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.65rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.casino-home__online {
+  margin: 0;
+  max-width: 11.5rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.casino-home__online strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
   color: var(--accent-bright);
-  line-height: 1;
-}
-
-.casino-home__live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent-bright);
-  box-shadow: 0 0 10px var(--accent-glow);
-  animation: casino-live-pulse 1.8s ease-in-out infinite;
-}
-
-@keyframes casino-live-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.65;
-    transform: scale(0.88);
-  }
 }
 
 .casino-home__title {

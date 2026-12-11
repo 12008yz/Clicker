@@ -20,6 +20,7 @@ import {
   buildCaseRouletteSequence,
   LOOT_CASE_STANDARD_ID,
   rankForLevel,
+  streakFireTier,
 } from "@tapforge/shared";
 import {
   claimChest,
@@ -162,6 +163,7 @@ export function ProfileScreen({ token, me, onMe, active = true }: Props) {
   const photoUrl = useMemo(() => resolveMyPhotoUrl(me), [me]);
 
   const rank = rankForLevel(me.profile.level);
+  const streakFire = streakFireTier(me.profile.streakDays);
   const titleCosmetic = me.equippedCosmetics.find((c) => c.kind === "title");
   const frameCosmetic = me.equippedCosmetics.find((c) => c.kind === "frame");
   const frameArt = frameCosmetic ? cosmeticFrameAssetUrl(frameCosmetic.id) : null;
@@ -352,6 +354,7 @@ export function ProfileScreen({ token, me, onMe, active = true }: Props) {
           className={[
             "profile-page__vip",
             frameCosmetic ? `profile-page__vip--frame-${frameCosmetic.id}` : "",
+            streakFire > 0 ? `profile-page__vip--fire-${streakFire}` : "",
           ]
             .filter(Boolean)
             .join(" ")}
