@@ -24,6 +24,17 @@ const PERIOD_TABS: { id: LeaderboardPeriod; label: string }[] = [
   { id: "all", label: "Всё время" },
 ];
 
+const COMMUNITY_CHAT_URL = "https://t.me/loveapp_tg";
+
+function openCommunityChat(): void {
+  const tg = window.Telegram?.WebApp;
+  if (tg?.openTelegramLink) {
+    tg.openTelegramLink(COMMUNITY_CHAT_URL);
+    return;
+  }
+  window.open(COMMUNITY_CHAT_URL, "_blank", "noopener,noreferrer");
+}
+
 const PERIOD_TITLE: Record<LeaderboardPeriod, string> = {
   week: "Топ недели",
   month: "Топ месяца",
@@ -187,21 +198,42 @@ export function LeaderboardScreen({
             <span className="leaderboard-prize__icon" aria-hidden>
               🎁
             </span>
-            <p className="leaderboard-prize__text">
-              <strong className="leaderboard-prize__accent">Топ‑3</strong>{" "}
-              {period === "month" ? (
-                <>
-                  в конце месяца — подарок из витрины: Stars, бонус в лавке или
-                  подарок Telegram.
-                </>
-              ) : (
-                <>
-                  в конце недели — призовой кейс здесь, во вкладке «Топ»: подарки,
-                  Stars, GRAM, Premium или NFT, без золота. Чем выше место, тем
-                  лучше шансы.
-                </>
-              )}
-            </p>
+            <div className="leaderboard-prize__copy">
+              <p className="leaderboard-prize__text">
+                <strong className="leaderboard-prize__accent">Топ‑3</strong>{" "}
+                {period === "month" ? (
+                  <>
+                    в конце месяца — подарок из витрины: Stars, бонус в лавке
+                    или подарок Telegram.
+                  </>
+                ) : (
+                  <>
+                    в конце недели — призовой кейс здесь, во вкладке «Топ»:
+                    подарки, Stars, GRAM, Premium или NFT, без золота. Чем выше
+                    место, тем лучше шансы.
+                  </>
+                )}
+              </p>
+              {period === "week" ? (
+                <button
+                  type="button"
+                  className="leaderboard-prize__chat-cta"
+                  onClick={openCommunityChat}
+                >
+                  <span className="leaderboard-prize__chat-cta-icon" aria-hidden>
+                    💬
+                  </span>
+                  <span className="leaderboard-prize__chat-cta-copy">
+                    <span className="leaderboard-prize__chat-cta-title">
+                      Наш чат сообщества
+                    </span>
+                    <span className="leaderboard-prize__chat-cta-sub">
+                      @loveapp_tg · общение, новости и бонусы
+                    </span>
+                  </span>
+                </button>
+              ) : null}
+            </div>
           </div>
         ) : (
           <p className="leaderboard-alltime-note muted small leaderboard-screen__swap">

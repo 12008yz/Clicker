@@ -145,6 +145,14 @@
   line-height: 1.2;
 }
 
+.leaderboard-prize__copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .leaderboard-prize__text {
   margin: 0;
   font-size: 0.82rem;
@@ -155,6 +163,56 @@
 .leaderboard-prize__accent {
   color: var(--brand-cyan);
   font-weight: 700;
+}
+
+.leaderboard-prize__chat-cta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(59, 201, 255, 0.32);
+  background: rgba(59, 201, 255, 0.07);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.12s ease;
+}
+
+.leaderboard-prize__chat-cta:active {
+  background: rgba(59, 201, 255, 0.14);
+  transform: scale(0.99);
+}
+
+.leaderboard-prize__chat-cta-icon {
+  flex-shrink: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.leaderboard-prize__chat-cta-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.leaderboard-prize__chat-cta-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.leaderboard-prize__chat-cta-sub {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--brand-cyan);
+  line-height: 1.3;
 }
 
 .leaderboard-rest__title {
