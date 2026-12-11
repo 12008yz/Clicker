@@ -71,7 +71,8 @@ sudo nginx -t && sudo systemctl reload nginx
 curl -s https://novayaglava.space/health              # pyBot (как раньше)
 curl -s http://127.0.0.1:3001/health                 # TapForge API (PORT в .env)
 bash scripts/verify-telegram-outbound.sh             # getMe через TELEGRAM_PROXY
-curl -s https://novayaglava.space/legal/privacy      # TapForge через nginx
+curl -sI https://novayaglava.space/privacy          # pyBot оферта/ПДн (не LoveApp 404)
+curl -s https://novayaglava.space/legal/privacy      # TapForge краткие тексты (API)
 curl -sI https://novayaglava.space/tapforge/        # Mini App HTML
 # POST не должен отдавать 405 (401 без токена — норма):
 bash scripts/verify-tapforge-proxy.sh http://127.0.0.1:3001
