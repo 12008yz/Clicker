@@ -223,19 +223,16 @@ export function GameScreen({
         <div className="casino-home__head-aside">
           <div className="casino-home__live-row">
             <p className="casino-home__online" aria-live="polite">
-              Сейчас в приложении:{" "}
+              Live{" "}
               <strong>
                 {onlineNow != null ? onlineNow.toLocaleString("ru-RU") : "…"}
               </strong>
             </p>
-            <div className="casino-home__badges-inline">
-              {me.doubleDayActive && (
+            {me.doubleDayActive ? (
+              <div className="casino-home__badges-inline">
                 <span className="casino-pill casino-pill--gold">×2 день</span>
-              )}
-              {me.profile.streakDays > 0 && (
-                <span className="casino-pill">{me.profile.streakDays} дн.</span>
-              )}
-            </div>
+              </div>
+            ) : null}
           </div>
         </div>
       </header>
