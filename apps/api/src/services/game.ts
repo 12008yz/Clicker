@@ -43,6 +43,7 @@ import { invalidateWeekLeaderboardCache } from "./leaderboard.js";
 import { recordQuestActivity } from "./quests.js";
 import { addSeasonXpFromCoins } from "./season.js";
 import { tryGrantSignupMilestoneBonus } from "./signup-milestone.js";
+import { creditReferrerTapCommission } from "./referral-commission.js";
 import { touchOnlinePresence } from "./presence.js";
 import {
   attributeMultBoostEarned,
@@ -241,6 +242,10 @@ export async function processClick(
 
     if (earned > 0n && boostMult > 1) {
       await attributeMultBoostEarned(tx, userId, earned, boostMult);
+    }
+
+    if (earned > 0n) {
+      await creditReferrerTapCommission(tx, userId, earned);
     }
 
     return {

@@ -853,6 +853,7 @@ const LOOT_SOURCE_LABELS: Record<string, string> = {
   slot_spin: "Слот",
   signup_milestone: "Кейс за 250 тапов",
   leaderboard_prize_week: "Кейс топ‑3 недели",
+  referral_milestone: "Кейс за друга",
 };
 
 export function lootWinSourceLabel(source: string): string {

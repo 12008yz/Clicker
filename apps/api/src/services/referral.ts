@@ -1,8 +1,9 @@
 import {
-  REFERRAL_REWARD_COSMETIC_ID,
+  REFERRAL_REWARD_CASE_LABEL,
   REFERRAL_REWARD_STREAK_DAYS,
   REFERRAL_REWARDS_MAX_PER_MONTH,
   REFERRAL_START_PREFIX,
+  REFERRAL_TAP_COMMISSION_RATE,
   type ReferralInviteStatus,
   type ReferralLinkResponse,
   type ReferralMeResponse,
@@ -11,10 +12,10 @@ import { gameDateFromKey, gameDateKey } from "@tapforge/shared";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { parseClanChatKey, parseReferrerId } from "./start-param.js";
-import { ensureCosmeticsSeeded } from "./cosmetics-seed.js";
+import { getPendingReferralCase } from "./referral-case.js";
 
 const REFERRAL_HINT =
-  "Приведи друга — получите косметику, когда друг будет играть несколько дней подряд.";
+  "Приведи друга: когда он соберёт серию 3 дня — вы оба получите призовой кейс. Плюс 0,2% с его тапов вам навсегда.";
 
 function refereeDisplayName(user: {
   firstName: string | null;
@@ -36,13 +37,7 @@ function inviteStatus(
 }
 
 export async function getReferralMe(userId: string): Promise<ReferralMeResponse> {
-  await ensureCosmeticsSeeded();
-  const cosmetic = await prisma.cosmetic.findUnique({
-    where: { id: REFERRAL_REWARD_COSMETIC_ID },
-    select: { title: true },
-  });
-
-  const [rows, invitedTotal, rewardsThisMonth] = await Promise.all([
+  const [rows, invitedTotal, rewardsThisMonth, pendingCase] = await Promise.all([
     prisma.referral.findMany({
       where: { referrerId: userId },
       orderBy: { createdAt: "desc" },
@@ -59,6 +54,7 @@ export async function getReferralMe(userId: string): Promise<ReferralMeResponse>
     }),
     prisma.referral.count({ where: { referrerId: userId } }),
     referrerRewardsThisMonth(userId),
+    getPendingReferralCase(userId),
   ]);
 
   return {
@@ -66,7 +62,9 @@ export async function getReferralMe(userId: string): Promise<ReferralMeResponse>
     rewardsThisMonth,
     rewardsMaxPerMonth: REFERRAL_REWARDS_MAX_PER_MONTH,
     rewardStreakDays: REFERRAL_REWARD_STREAK_DAYS,
-    rewardTitle: cosmetic?.title ?? "Рамка: Союзник",
+    rewardTitle: REFERRAL_REWARD_CASE_LABEL,
+    referralTapCommissionPercent: REFERRAL_TAP_COMMISSION_RATE * 100,
+    pendingCase,
     invites: rows.map((r) => {
       const streakDays = r.referee.profile?.streakDays ?? 0;
       return {
@@ -131,7 +129,6 @@ export async function tryBindReferralFromPending(
   }
 }
 
-/** Первое число текущего месяца в игровом TZ (Europe/Moscow). */
 function monthStartGame(now = new Date()): Date {
   const key = gameDateKey(now, env.GAME_TIMEZONE);
   return gameDateFromKey(`${key.slice(0, 7)}-01`);
@@ -139,15 +136,16 @@ function monthStartGame(now = new Date()): Date {
 
 async function referrerRewardsThisMonth(referrerId: string): Promise<number> {
   const from = monthStartGame();
-  return prisma.referral.count({
+  return prisma.referralCaseGrant.count({
     where: {
-      referrerId,
-      rewardedAt: { gte: from },
+      userId: referrerId,
+      role: "referrer",
+      createdAt: { gte: from },
     },
   });
 }
 
-/** Награда рефереру, когда у друга streak ≥ 3 дней. */
+/** Кейсы обоим, когда у друга streak ≥ 3 дней. */
 export async function tryRewardReferrerForReferee(
   refereeId: string,
   refereeStreakDays: number,
@@ -159,45 +157,49 @@ export async function tryRewardReferrerForReferee(
   });
   if (!row || row.rewardedAt) return;
 
-  const rewards = await referrerRewardsThisMonth(row.referrerId);
-  if (rewards >= REFERRAL_REWARDS_MAX_PER_MONTH) return;
-
-  await ensureCosmeticsSeeded();
-
-  const granted = await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     const current = await tx.referral.findUnique({ where: { refereeId } });
-    if (!current || current.rewardedAt) return false;
+    if (!current || current.rewardedAt) return;
 
-    const monthCount = await tx.referral.count({
+    const monthCount = await tx.referralCaseGrant.count({
       where: {
-        referrerId: current.referrerId,
-        rewardedAt: { gte: monthStartGame() },
+        userId: current.referrerId,
+        role: "referrer",
+        createdAt: { gte: monthStartGame() },
       },
     });
-    if (monthCount >= REFERRAL_REWARDS_MAX_PER_MONTH) return false;
+    const referrerGetsCase =
+      monthCount < REFERRAL_REWARDS_MAX_PER_MONTH;
 
     await tx.referral.update({
       where: { id: current.id },
       data: { rewardedAt: new Date() },
     });
 
-    await tx.userCosmetic.upsert({
-      where: {
-        userId_cosmeticId: {
-          userId: current.referrerId,
-          cosmeticId: REFERRAL_REWARD_COSMETIC_ID,
-        },
+    const grants: {
+      referralId: string;
+      userId: string;
+      role: string;
+    }[] = [
+      {
+        referralId: current.id,
+        userId: current.refereeId,
+        role: "referee",
       },
-      create: {
+    ];
+    if (referrerGetsCase) {
+      grants.push({
+        referralId: current.id,
         userId: current.referrerId,
-        cosmeticId: REFERRAL_REWARD_COSMETIC_ID,
-      },
-      update: {},
-    });
-    return true;
-  });
+        role: "referrer",
+      });
+    }
 
-  void granted;
+    await tx.referralCaseGrant.createMany({
+      data: grants,
+      skipDuplicates: true,
+    });
+  });
 }
 
 export async function processPendingStartParam(

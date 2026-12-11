@@ -37,6 +37,7 @@ model User {
   seasonTierClaims   SeasonTierClaim[]
   lootWins           LootWin[]
   leaderboardPrizeGrants LeaderboardPrizeGrant[]
+  referralCaseGrants     ReferralCaseGrant[]
 
   @@map("users")
 }
@@ -65,6 +66,8 @@ model Profile {
   welcomeCaseOpenedAt  DateTime? @map("welcome_case_opened_at")
   /** Успешные тапы через POST /game/click (для бонуса 250 кликов). */
   totalClicks          Int       @default(0) @map("total_clicks")
+  /** Накопитель для 0.2% комиссии с тапов приглашённых (earned×20 mod 10000). */
+  referralCommissionAcc BigInt  @default(0) @map("referral_commission_acc")
 
   @@map("profiles")
 }
@@ -264,10 +267,26 @@ model Referral {
   rewardedAt  DateTime? @map("rewarded_at")
   referrer    User      @relation("ReferralsMade", fields: [referrerId], references: [id], onDelete: Cascade)
   referee     User      @relation("ReferredBy", fields: [refereeId], references: [id], onDelete: Cascade)
+  caseGrants  ReferralCaseGrant[]
 
   @@unique([referrerId, refereeId])
   @@index([referrerId, rewardedAt])
   @@map("referrals")
+}
+
+model ReferralCaseGrant {
+  id         String    @id @default(cuid())
+  referralId String    @map("referral_id")
+  userId     String    @map("user_id")
+  role       String
+  createdAt  DateTime  @default(now()) @map("created_at")
+  openedAt   DateTime? @map("opened_at")
+  referral   Referral  @relation(fields: [referralId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([referralId, role])
+  @@index([userId, openedAt])
+  @@map("referral_case_grants")
 }
 
 model Clan {

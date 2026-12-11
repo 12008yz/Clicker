@@ -1,8 +1,14 @@
+import type { ReferralPendingCase } from "./referral-reward.js";
+
 export const REFERRAL_START_PREFIX = "ref_";
 export const CLAN_CHAT_START_PREFIX = "chat_";
 export const REFERRAL_REWARD_STREAK_DAYS = 3;
 export const REFERRAL_REWARDS_MAX_PER_MONTH = 20;
+
+/** @deprecated кейс вместо рамки; id оставлен для старых записей в БД */
 export const REFERRAL_REWARD_COSMETIC_ID = "frame_referral";
+
+export const REFERRAL_REWARD_CASE_LABEL = "Призовой кейс друзьям";
 
 export type ReferralLinkResponse = {
   startParam: string;
@@ -28,6 +34,10 @@ export type ReferralMeResponse = {
   rewardsMaxPerMonth: number;
   rewardStreakDays: number;
   rewardTitle: string;
+  /** Постоянный % с тапов приглашённых (отображение). */
+  referralTapCommissionPercent: number;
+  /** Незабранный кейс за серию 3 дня (ты или друг). */
+  pendingCase: ReferralPendingCase | null;
   invites: ReferralInviteEntry[];
 };
 

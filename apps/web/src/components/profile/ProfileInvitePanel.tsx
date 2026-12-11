@@ -14,7 +14,7 @@ function inviteStatusLabel(
   entry: ReferralMeResponse["invites"][0],
   streakNeed: number,
 ): string {
-  if (entry.status === "rewarded") return "Награда получена";
+  if (entry.status === "rewarded") return "Кейсы выданы";
   if (entry.status === "qualified") return "Условие выполнено";
   if (entry.streakDays > 0) {
     return `Серия ${entry.streakDays}/${streakNeed} дн.`;
@@ -47,15 +47,25 @@ export function ProfileInvitePanel({
   }
 
   const streakNeed = stats?.rewardStreakDays ?? 3;
-  const rewardTitle = stats?.rewardTitle ?? "Рамка: Союзник";
+  const rewardTitle = stats?.rewardTitle ?? "Призовой кейс друзьям";
+  const commissionPct = stats?.referralTapCommissionPercent ?? 0.2;
 
   return (
     <div className="profile-invite">
       <div className="profile-invite__reward">
         <p className="profile-invite__reward-title">{rewardTitle}</p>
         <p className="muted small">
-          Когда друг наберёт серию {streakNeed} дня подряд. До{" "}
-          {stats?.rewardsMaxPerMonth ?? 20} наград в месяц.
+          Когда друг наберёт серию {streakNeed} дня подряд — кейс{" "}
+          <strong>вам обоим</strong> (подарки, Stars, GRAM, Premium, NFT, без
+          золота). Плюс{" "}
+          <strong>
+            {commissionPct.toLocaleString("ru-RU", {
+              maximumFractionDigits: 2,
+            })}
+            %
+          </strong>{" "}
+          с его тапов вам навсегда. До {stats?.rewardsMaxPerMonth ?? 20} ваших
+          кейсов в месяц (друг получает свой всегда).
         </p>
         {stats ? (
           <p className="profile-invite__summary small">

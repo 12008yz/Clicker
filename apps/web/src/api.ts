@@ -12,6 +12,7 @@ import type {
   CosmeticItem,
   ReferralLinkResponse,
   ReferralMeResponse,
+  ReferralCaseOpenResponse,
   ShareInvitePreparedResponse,
   ClanMeResponse,
   ClanLeaderboardResponse,
@@ -304,6 +305,17 @@ export async function fetchReferralLink(token: string): Promise<ReferralLinkResp
 
 export async function fetchReferralMe(token: string): Promise<ReferralMeResponse> {
   return api<ReferralMeResponse>("/referral/me", { token });
+}
+
+export async function openReferralCase(
+  token: string,
+  referralId: string,
+): Promise<ReferralCaseOpenResponse> {
+  return api<ReferralCaseOpenResponse>("/referral/case/open", {
+    method: "POST",
+    token,
+    body: JSON.stringify({ referralId }),
+  });
 }
 
 export async function fetchShareInvitePrepared(

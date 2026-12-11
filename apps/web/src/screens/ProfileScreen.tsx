@@ -68,6 +68,7 @@ const AdminVoucherQueuePanel = lazy(() =>
   })),
 );
 import { ProfileInvitePanel } from "../components/profile/ProfileInvitePanel";
+import { ReferralCaseFlow } from "../components/ReferralCaseFlow";
 import { ProfileSheet } from "../components/profile/ProfileSheet";
 import { WeeklyChestPanel } from "../components/profile/WeeklyChestPanel";
 import { CoinIcon } from "../components/CoinIcon";
@@ -150,11 +151,28 @@ export function ProfileScreen({ token, me, onMe, active = true }: Props) {
     }
   }, [token]);
 
+  const refreshReferralMe = useCallback(async () => {
+    try {
+      setReferralMe(await fetchReferralMe(token));
+    } catch {
+      setReferralMe(null);
+    }
+  }, [token]);
+
   useEffect(() => {
     if (!active || profileLoadedRef.current) return;
     profileLoadedRef.current = true;
     void load();
   }, [active, load]);
+
+  useEffect(() => {
+    if (!active) return;
+    void refreshReferralMe();
+  }, [active, refreshReferralMe]);
+
+  useEffect(() => {
+    if (sheet === "invite") void refreshReferralMe();
+  }, [sheet, refreshReferralMe]);
 
   const displayName = useMemo(
     () =>
@@ -200,7 +218,7 @@ export function ProfileScreen({ token, me, onMe, active = true }: Props) {
       ? "Ссылка для друзей"
       : referralMe.invitedTotal > 0
         ? `${referralMe.invitedTotal} пригл.`
-        : "Получи рамку за друга";
+        : "Кейс + 0,2% с тапов";
 
   const frameCosmetics = useMemo(
     () => catalog.filter((c) => c.kind === "frame"),
@@ -731,6 +749,14 @@ export function ProfileScreen({ token, me, onMe, active = true }: Props) {
         </div>
         </div>
       </ProfileSheet>
+
+      {active && referralMe?.pendingCase ? (
+        <ReferralCaseFlow
+          token={token}
+          pending={referralMe.pendingCase}
+          onConsumed={() => void refreshReferralMe()}
+        />
+      ) : null}
     </>
   );
 }

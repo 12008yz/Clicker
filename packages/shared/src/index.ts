@@ -113,6 +113,7 @@ export * from "./game-week.js";
 export * from "./score.js";
 export * from "./streak.js";
 export * from "./referral.js";
+export * from "./referral-reward.js";
 export * from "./share.js";
 export * from "./season.js";
 export * from "./legal.js";
